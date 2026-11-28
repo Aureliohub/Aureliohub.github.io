@@ -8,8 +8,14 @@ générant des exercices de mathématiques pour adultes (programme PAI, Suisse).
 Product owner : Aurelio (Onex/Genève). Répondre en FRANÇAIS.
 
 ───────────────────────────────────────────────────────────────────────────────
-0. OÙ ON EN EST (v552, 28.11.2026) — à lire en premier
+0. OÙ ON EN EST (v553, 28.11.2026) — à lire en premier
 ───────────────────────────────────────────────────────────────────────────────
+v553 — « AUTRES EXERCICES » : SÉRIE ENTIÈREMENT NOUVELLE (28.11, demande
+d'Aurelio). refreshWelcome retient les sous-domaines affichés
+(HOME_PRECEDENTS) ; renderWelcome les place en fin de tirage : ils ne
+reviennent que si les autres ne suffisent pas à remplir six vignettes (cas
+d'une sélection de moins de 12 sous-domaines dans revision.html).
+
 v552 — ACCUEIL : UNE IMAGE PAR NIVEAU ET TIRAGE ÉQUITABLE (28.11, demande
 d'Aurelio). Dans renderWelcome :
  · APERCUS_NIVEAUX[subId][niveau] = fonction (image dessinée) ou 'natif'
@@ -20754,7 +20760,7 @@ const ICONE_ENSEIGNANT = '<svg viewBox="0 0 24 24" width="21" height="21" fill="
 const ICONE_PDF = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJkAAACUCAMAAAC3HHtWAAAAk1BMVEXi5ef////xVkKwt73K0dji6OrxW0jyUDnG2eHlzczmgnrV2t/x8/T19vbxUTzwTDX4u7Xnvr28wsf+8/L84N3yYlD1jID1hXf1kYb4q6L4t7D96ujwQib1mY7++Pf70c3zcWHxSC/zeGn3pJv6ysX72dXy2Nbj1dXtgnfyaFf3sKj6w73UubvV4ebco6HkioPitLFLhhsqAAAElUlEQVR4nO3ca5eaOhQG4ICOtHUa7AAqIgiIbdVezv//dUcS7tlAXIYkq4v308xCzeNOCAEVZAzmKxKWj8Xi4324tVbQyGahsqdow7J3wbLFgp82LHsTLuOv2rBMIKyQ8dMGZQLHfyXjpsmX8dIUyDhpKmR8NCUyLpoa2eLjq64yjqqpko1XTZlstGrqZGM0hbIRmkrZME2pbJCmVjZEUywboKmW9dOUy3qnXPWyvqppIOupmg4yuGpayMCq6SGDqiZPthySAVWTJ1sPytiqyZMNdydbNYmykaJ1aRJlY0Xr0GTKnqNJlY3sn22aXBlaL4fr1qBJlpEsB/KmVDZEUywboKmW9dOUy3pp6mV9NA1kPTQdZDBNCxlI00MG0TSRATRdZCxNGxlD00fWpWkkQ/rKkL4ypK8M6StD+sqQvjKkrwzpK0P6ypC+MqSvDOkrQ/rKkL6ytbYyVF+tnWWiZW8T5jlZ4Lby/fN0+YFAGyxzw9hbyUoc/oBooOxi2tiUFmybEA2SRaklz5XH/slZs5PEgtGsPrNFg2R3W7YMf+OTbWbZLJtls2yWzbJWrORYJklaaxFs2WUsiznm1htpoIPySzK8PQVl3Oyc1gQrDX3/nMc/h/t0lbTb3vqthDGwkHlFhneO0YyTXYtHWdvWFsc9xA3b6m504nhs1V6R2QemhT192OrS3WJs4rLx7hvKcz8KlVkbpoWI9ovnMlsMN4ULSnJIJpA5gUNStL+qZRFN+RLBDvfJgpXY3qSy2zXOs/MpIbRLWeT/3OYJb0UFL7R9KnMOdXzRewCV+TYmsa8BKdqxku3oFsvGu4C+SFLL3MakwU4rgmTlv/u8ak5emEJWVcKOadmuuJYBmKlkmHpiQGZaMenrg61EZppknso9jMw8khnG9fSTWWletCjF9TizHnmMwsdInFqG6S4A9mY5keR7LpUFYRX4JFugLPHzf6OK0ZatTuWDmfnM2UO012XnI931zTMZ5KfGrNFsEGdkF0igmdaJgQ59XZaFZE1xO9GZlrx/QGYS2Q2UGdtJZO3c6+NmZ5yRg/wZ6k3j4rEvLlrm0h2NlRW7R17R4uh0qnIA1kCCZVF2pW2wMjvMH+BcG7MGmTbywBfmBMqcU2gWbQDzGSnZhfwpa6Y9nWn2qVm9d0ZGZxQyzOTJzkfaJc0+6cjwMSQ7bmRLrZkPbClkCSZoHG+iumQayIzs9lgV3g73YqYzsuJp6mWdXK7N1baMccYpy7xi2EmQ2ed8C3Q4Zs/qorA6CcFpLhu9WP7a1YNNFB3AdULqRjXKcU/bY+P5OHQiN51UhnG6gz/AsLxdndSz2s+249119IOPF68F9axHyZY6TzxNmGzCzLJZNstm2TSyTPpnwh7nZ8KBbBiOGVfPdw9u7DXeSWHHX785ZVGYJNV52ORJ8J/lmlP2WOv54b6VL5Pl73/LT0/Iunn/NF3yLzXyjjNAxvzkQWy0lQEwPWTAKOOXrScM5PoXvrM3y2bZLJtls+zfk3He90Do3TnFykTe0ZQr9Q8XRmTSi9a4zcyITOQNap+Djckk92fzbin/A8PQxx30Ei25AAAAAElFTkSuQmCC';
 
 // Numéro de version, affiché en pied de menu.
-const APP_VERSION = '552-R';
+const APP_VERSION = '553-R';
 
 const DOMAINS = [
   {
@@ -26565,8 +26571,13 @@ const HOME_CARDS = {};
 // retrouver LES MÊMES vignettes, pas un nouveau tirage. Le bouton
 // « Autres exercices » est le seul à en redemander un.
 let HOME_HTML = null;
+// Sous-domaines de la série affichée : « Autres exercices » les écarte du
+// tirage suivant (demande d'Aurelio, 28.11). Ils ne reviennent que s'il n'y a
+// pas assez d'autres sous-domaines pour remplir les six vignettes.
+let HOME_PRECEDENTS = new Set();
 
 function refreshWelcome() {
+  HOME_PRECEDENTS = new Set(Object.keys(HOME_CARDS));
   HOME_HTML = null;
   renderMain();
 }
@@ -27012,6 +27023,9 @@ function renderWelcome() {
     const j = Math.floor(Math.random() * (i + 1));
     [melange[i], melange[j]] = [melange[j], melange[i]];
   }
+  // Ceux de la série précédente passent en fin de liste : ils ne servent que
+  // si les autres ne suffisent pas.
+  melange.sort((a, b) => HOME_PRECEDENTS.has(a.sub.id) - HOME_PRECEDENTS.has(b.sub.id));
   const plafond = Math.ceil(NB_CARTES / 2);
   const parDomaine = {};
   const selected = [];
