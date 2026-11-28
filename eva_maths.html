@@ -8,8 +8,15 @@ générant des exercices de mathématiques pour adultes (programme PAI, Suisse).
 Product owner : Aurelio (Onex/Genève). Répondre en FRANÇAIS.
 
 ───────────────────────────────────────────────────────────────────────────────
-0. OÙ ON EN EST (v550, 25.11.2026) — à lire en premier
+0. OÙ ON EN EST (v551, 28.11.2026) — à lire en premier
 ───────────────────────────────────────────────────────────────────────────────
+v551 — ACCUEIL : VIGNETTES DE TOUS NIVEAUX (28.11, demande d'Aurelio). Dans
+renderWelcome, le niveau de chaque vignette est tiré au hasard dans
+niveauxMenu(sub) ; les aperçus DESSINÉS (STATIC_PREVIEWS) et HOME_STATIC_TARGET
+gardent leur niveau fixe. Un niveau qui ne donne pas d'aperçu retombe sur le 1.
+Le titre de la vignette suit le niveau (titreDuSousDomaine). Le clic ouvre ce
+niveau (HOME_CARDS[].niveau, inchangé). Reporté aussi dans revision.html.
+
 v550 — CITERNE, VERSION EN LITRES (25.11, demande d'Aurelio) : « en tout »
 retiré aussi (`faitsN` et l'énoncé de secours). Question `qN` inchangée.
 
@@ -20704,7 +20711,7 @@ const ICONE_ENSEIGNANT = '<svg viewBox="0 0 24 24" width="21" height="21" fill="
 const ICONE_PDF = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJkAAACUCAMAAAC3HHtWAAAAk1BMVEXi5ef////xVkKwt73K0dji6OrxW0jyUDnG2eHlzczmgnrV2t/x8/T19vbxUTzwTDX4u7Xnvr28wsf+8/L84N3yYlD1jID1hXf1kYb4q6L4t7D96ujwQib1mY7++Pf70c3zcWHxSC/zeGn3pJv6ysX72dXy2Nbj1dXtgnfyaFf3sKj6w73UubvV4ebco6HkioPitLFLhhsqAAAElUlEQVR4nO3ca5eaOhQG4ICOtHUa7AAqIgiIbdVezv//dUcS7tlAXIYkq4v308xCzeNOCAEVZAzmKxKWj8Xi4324tVbQyGahsqdow7J3wbLFgp82LHsTLuOv2rBMIKyQ8dMGZQLHfyXjpsmX8dIUyDhpKmR8NCUyLpoa2eLjq64yjqqpko1XTZlstGrqZGM0hbIRmkrZME2pbJCmVjZEUywboKmW9dOUy3qnXPWyvqppIOupmg4yuGpayMCq6SGDqiZPthySAVWTJ1sPytiqyZMNdydbNYmykaJ1aRJlY0Xr0GTKnqNJlY3sn22aXBlaL4fr1qBJlpEsB/KmVDZEUywboKmW9dOUy3pp6mV9NA1kPTQdZDBNCxlI00MG0TSRATRdZCxNGxlD00fWpWkkQ/rKkL4ypK8M6StD+sqQvjKkrwzpK0P6ypC+MqSvDOkrQ/rKkL6ytbYyVF+tnWWiZW8T5jlZ4Lby/fN0+YFAGyxzw9hbyUoc/oBooOxi2tiUFmybEA2SRaklz5XH/slZs5PEgtGsPrNFg2R3W7YMf+OTbWbZLJtls2yWzbJWrORYJklaaxFs2WUsiznm1htpoIPySzK8PQVl3Oyc1gQrDX3/nMc/h/t0lbTb3vqthDGwkHlFhneO0YyTXYtHWdvWFsc9xA3b6m504nhs1V6R2QemhT192OrS3WJs4rLx7hvKcz8KlVkbpoWI9ovnMlsMN4ULSnJIJpA5gUNStL+qZRFN+RLBDvfJgpXY3qSy2zXOs/MpIbRLWeT/3OYJb0UFL7R9KnMOdXzRewCV+TYmsa8BKdqxku3oFsvGu4C+SFLL3MakwU4rgmTlv/u8ak5emEJWVcKOadmuuJYBmKlkmHpiQGZaMenrg61EZppknso9jMw8khnG9fSTWWletCjF9TizHnmMwsdInFqG6S4A9mY5keR7LpUFYRX4JFugLPHzf6OK0ZatTuWDmfnM2UO012XnI931zTMZ5KfGrNFsEGdkF0igmdaJgQ59XZaFZE1xO9GZlrx/QGYS2Q2UGdtJZO3c6+NmZ5yRg/wZ6k3j4rEvLlrm0h2NlRW7R17R4uh0qnIA1kCCZVF2pW2wMjvMH+BcG7MGmTbywBfmBMqcU2gWbQDzGSnZhfwpa6Y9nWn2qVm9d0ZGZxQyzOTJzkfaJc0+6cjwMSQ7bmRLrZkPbClkCSZoHG+iumQayIzs9lgV3g73YqYzsuJp6mWdXK7N1baMccYpy7xi2EmQ2ed8C3Q4Zs/qorA6CcFpLhu9WP7a1YNNFB3AdULqRjXKcU/bY+P5OHQiN51UhnG6gz/AsLxdndSz2s+249119IOPF68F9axHyZY6TzxNmGzCzLJZNstm2TSyTPpnwh7nZ8KBbBiOGVfPdw9u7DXeSWHHX785ZVGYJNV52ORJ8J/lmlP2WOv54b6VL5Pl73/LT0/Iunn/NF3yLzXyjjNAxvzkQWy0lQEwPWTAKOOXrScM5PoXvrM3y2bZLJtls+zfk3He90Do3TnFykTe0ZQr9Q8XRmTSi9a4zcyITOQNap+Djckk92fzbin/A8PQxx30Ei25AAAAAElFTkSuQmCC';
 
 // Numéro de version, affiché en pied de menu.
-const APP_VERSION = '550';
+const APP_VERSION = '551';
 
 const DOMAINS = [
   {
@@ -26614,7 +26621,13 @@ function renderWelcome() {
     // Le niveau est fixé AVANT de produire l'aperçu : sans cela, le générateur
     // tirait au niveau laissé par la session précédente et la vignette ne
     // correspondait plus à ce que le clic ouvrait.
-    const cible = HOME_STATIC_TARGET[sub.id] || { niveau: 1 };
+    // Niveau TIRÉ AU HASARD parmi ceux du sous-domaine (demande d'Aurelio,
+    // 28.11) — sauf pour les aperçus dessinés à la main, qui ne montrent qu'un
+    // niveau : ceux-là gardent leur cible.
+    const nivsAccueil = niveauxMenu(sub);
+    let cible = HOME_STATIC_TARGET[sub.id]
+      || ((typeof STATIC_PREVIEWS[sub.id] === 'function' || !nivsAccueil) ? { niveau: 1 }
+          : { niveau: nivsAccueil[Math.floor(Math.random() * nivsAccueil.length)].niveau });
     state.niveau = cible.niveau;
     if (cible.variant) state.variantParSubId[sub.id] = cible.variant;
     // 1) Si on a un aperçu statique défini, on l'utilise.
@@ -26640,6 +26653,16 @@ function renderWelcome() {
         preview = null;
       }
     }
+    // Un niveau tiré qui ne donne pas d'aperçu lisible : on retombe sur le 1.
+    if (!preview && !HOME_STATIC_TARGET[sub.id] && cible.niveau !== 1) {
+      cible = { niveau: 1 };
+      state.niveau = 1;
+      try {
+        const ex = sub.gen();
+        preview = renderHomePreview(ex, sub);
+        if (preview) exApercu = ex;
+      } catch (e) { preview = null; }
+    }
     if (!preview) return false;
     HOME_CARDS[sub.id] = { ex: exApercu, niveau: cible.niveau, variant: cible.variant || null };
     cardsHtml += `<button class="home-card" data-sub-id="${sub.id}" onclick="selectFromHome('${sub.id}')">
@@ -26647,7 +26670,7 @@ function renderWelcome() {
         <span class="domain-chip ${domain.color || ''}">${domain.icon || domain.num}</span>
         <div class="home-card-titles">
           <div class="home-card-domain">${domain.title}</div>
-          <div class="home-card-sub">${sub.title}</div>
+          <div class="home-card-sub">${titreDuSousDomaine(sub, cible.niveau)}</div>
         </div>
       </div>
       <div class="home-card-preview">${preview}</div>
