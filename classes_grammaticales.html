@@ -2995,9 +2995,11 @@ function wordGroups(){
   return Object.values(g).filter(a=>new Set(a.map(x=>W[x][2])).size>1);
 }
 function drawSeries(n){
+  // Phrases de la partie précédente : jamais reprises tant qu'il en reste d'autres.
+  let last = new Set(); try{ last = new Set(JSON.parse(localStorage.getItem("cg-last")||"[]")); }catch(e){}
   const ACT = ORDER.filter(k=>SEL.has(k)), NA = ACT.length;
   const fresh = a => a.filter(x=>!seen.has(x)).length;
-  const groups = shuffle(wordGroups().map(g=>g.filter(x=>SEL.has(W[x][2]))).filter(g=>new Set(g.map(x=>W[x][2])).size>1)).sort((a,b)=>(fresh(b)>=2)-(fresh(a)>=2));
+  const groups = shuffle(wordGroups().map(g=>g.filter(x=>SEL.has(W[x][2]) && !last.has(x))).filter(g=>new Set(g.map(x=>W[x][2])).size>1)).sort((a,b)=>(fresh(b)>=2)-(fresh(a)>=2));
   const nPairs = Math.min(Math.round(n/5), groups.length), pairs=[], used=new Set();
   for(const grp of groups){
     if(pairs.length>=nPairs) break;
@@ -3012,8 +3014,8 @@ function drawSeries(n){
   ACT.forEach(k=>{
     const all = W.map((w,x)=>x).filter(x=>W[x][2]===k && !used.has(W[x][0].toLowerCase()));
     let fr = all.filter(x=>!seen.has(x));
-    if(fr.length < Math.max(target[k],0)){ W.forEach((w,x)=>{ if(w[2]===k) seen.delete(x); }); fr = all.slice(); }
-    by[k] = shuffle(fr).concat(shuffle(all.filter(x=>!fr.includes(x))));
+    if(fr.length < Math.max(target[k],0)){ W.forEach((w,x)=>{ if(w[2]===k) seen.delete(x); }); fr = all.filter(x=>!last.has(x)); }
+    by[k] = shuffle(fr).concat(shuffle(all.filter(x=>!fr.includes(x) && !last.has(x))), shuffle(all.filter(x=>last.has(x))));
   });
   saveSeen();
   const singles=[], need=n-pairs.length*2;
@@ -3023,8 +3025,9 @@ function drawSeries(n){
     for(const k of ord){ if(singles.length>=need) break; if((relax||target[k]>0) && by[k].length){ singles.push(by[k].shift()); target[k]--; moved=true; } }
     if(!moved){ if(relax) break; relax=true; }
   }
-  const blocks = shuffle(singles.map(x=>[x]).concat(pairs));
-  return blocks.flat().map(x=>W[x]);
+  const blocks = shuffle(singles.map(x=>[x]).concat(pairs)), out = blocks.flat();
+  try{ localStorage.setItem("cg-last", JSON.stringify(out)); }catch(e){}
+  return out.map(x=>W[x]);
 }
 function start(list, first){
   REDO = !!list; if(!list){ BASE = null; CLS = ORDER.filter(k=>SEL.has(k)); }
