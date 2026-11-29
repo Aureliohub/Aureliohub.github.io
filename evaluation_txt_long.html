@@ -351,6 +351,8 @@ ol.corrections li.verif{padding-left:58px;cursor:default}
 ol.corrections li.verif b i{box-shadow:none;font-size:1rem}
 ol.corrections li.verif.ok b i{color:var(--acquis)}
 ol.corrections li.verif.ko b i{color:var(--revision)}
+ol.corrections li.verif.neutre b{color:var(--gris)}
+ol.corrections li.verif.neutre b i{color:var(--gris)}
 ol.corrections li.info{background:none;padding:6px 0 0;cursor:default}
 ol.corrections li.info em{font-size:.88rem}
 .depot.charge{border-style:solid;border-color:var(--acquis);background:#F2FAF5}
@@ -373,7 +375,7 @@ ol.corrections li.info em{font-size:.88rem}
 <header class="tete">
   <span class="pil">Informatique · PAI · traitement de texte</span>
   <div class="tete-texte">
-    <h1 title="v18">Texte long : contrôle de votre mise en forme</h1>
+    <h1 title="v19">Texte long : contrôle de votre mise en forme</h1>
     <p><span class="insecable">Déposez vos fichiers, ils sont analysés dans votre navigateur (rien n’est envoyé sur Internet).</span>
       <span class="insecable">Vous obtenez votre note ainsi que la liste des corrections à apporter.</span></p>
   </div>
@@ -1646,7 +1648,9 @@ async function traiterPDF(f){
     const lignes = [];                           // [réussi, texte]
 
     /* 1. le document mis en forme, et non le texte d'origine */
-    if(sansTexte) lignes.push([false, "Le PDF ne contient aucun texte (seulement des images de pages) : on ne peut pas vérifier qu’il vient du document mis en forme."]);
+    // pages enregistrées comme des images (impression macOS depuis ONLYOFFICE, par exemple) : le texte
+    // n'est pas lisible par le contrôle, ce point n'est donc pas jugé — ce n'est pas une faute de l'apprenant
+    if(sansTexte) lignes.push([null, "Non vérifié : les pages de ce PDF sont enregistrées comme des images."]);
     else {
       const restes = (brut.match(/traîtement/gi) || []).length;
       const entete = norm(brut).match(/généré par ChatGPT_\S*/i);
@@ -1726,7 +1730,7 @@ async function traiterPDF(f){
     // chaque contrôle : un titre court et le constat (« Mise en page : … » → titre « Mise en page »)
     const TITRES = ["Document mis en forme", "Pages A4 remplies", "Table des matières cliquable"];
     z.innerHTML = lignes.map(([r, t], i) =>
-      `<li class="verif ${r ? "ok" : "ko"}"><b><i>${r ? "✓" : "✕"}</i>${TITRES[i]}</b><em>${echapper(t.replace(/^(Mise en page|Table des matières) : /, "").replace(/^./, c => c.toUpperCase()))}</em></li>`).join("") +
+      `<li class="verif ${r === null ? "neutre" : r ? "ok" : "ko"}"><b><i>${r === null ? "–" : r ? "✓" : "✕"}</i>${TITRES[i]}</b><em>${echapper(t.replace(/^(Mise en page|Table des matières) : /, "").replace(/^./, c => c.toUpperCase()))}</em></li>`).join("") +
       `<li class="info"><em>${echapper(f.name)} · ${pluriel(pages.length, "page")}</em></li>`;
     return true;
   }catch(e){
