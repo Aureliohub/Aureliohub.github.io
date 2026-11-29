@@ -8,7 +8,7 @@
 :root{--ink:#1f2933;--mute:#5f6b7a;--line:#d9dee5;--bg:#f5f7fa;--ok:#1d7a46;--okbg:#e5f4eb;--ko:#b42318;--kobg:#fdecea;--warn:#9a6700;--warnbg:#fff6dc;--accent:#1f5f99}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
-main{max-width:920px;margin:0 auto;padding:24px 18px 60px}
+main{max-width:1180px;margin:0 auto;padding:24px 18px 60px}
 h1{font-size:1.6rem;margin:0 0 4px}
 .sub{color:var(--mute);margin:0 0 20px}
 .panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:18px}
@@ -47,8 +47,13 @@ li.warn .lab{color:var(--warn)}
 .todo span{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 8px;margin:3px 4px 3px 0}
 .oldnote{color:var(--mute);font-size:.9rem;margin:-4px 0 10px}
 
-.steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:16px 0 0}
-.steps li{min-width:34px;text-align:center;padding:4px 8px;border-radius:6px;font-size:.85rem;font-weight:700;border:1px solid var(--line);color:var(--mute);background:#fff}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:start}
+.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.content{min-width:0}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.side{position:static;max-height:none}}
+.steps{display:flex;flex-direction:column;gap:4px;list-style:none;padding:0;margin:16px 0 0}
+.steps li{display:grid;grid-template-columns:42px 1fr;gap:6px;align-items:center;padding:5px 8px;border-radius:6px;font-size:.84rem;border:1px solid var(--line);color:var(--mute);background:#fff;line-height:1.25}
+.steps li b{font-weight:700}
 .steps li.done{background:var(--okbg);color:var(--ok);border-color:#b7dfc6}
 .steps li.cur{background:var(--accent);color:#fff;border-color:var(--accent)}
 .mycode{margin:12px 0 0;font-size:.92rem}.mycode:empty{display:none}
@@ -56,6 +61,8 @@ li.warn .lab{color:var(--warn)}
 .stepnum{margin:0;color:var(--mute);font-weight:600;font-size:.9rem}
 .steptitle{margin:2px 0 10px;font-size:1.3rem}
 .todo-list{margin:0 0 12px;padding-left:22px}.todo-list li{margin:4px 0}
+.vwrap{width:75%}
+@media(max-width:760px){.vwrap{width:100%}}
 .video{position:relative;padding-top:56.25%;border-radius:8px;overflow:hidden;background:#000}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vlink{margin:6px 0 0;font-size:.9rem}
@@ -67,6 +74,12 @@ a{color:var(--accent)}
 .resume>summary{cursor:pointer;font-weight:600;color:var(--accent)}
 .coderow{display:flex;gap:10px;margin-top:12px}.coderow input{flex:1}
 .err{color:var(--ko);font-weight:600;margin-top:8px}
+.attbtn{width:100%;margin-top:12px}
+.att h2{margin:0 0 4px}.att table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.92rem}
+.att th,.att td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+.att td.v{color:var(--ok);font-weight:600}.att td.n{color:var(--mute)}
+.att .acts{display:flex;gap:10px;margin-top:8px}
+@media print{body{background:#fff}main{padding:0;max-width:none}.layout{display:block}.side,#out,#steppanel,.resume,h1,.sub,.att .acts{display:none!important}#attest{display:block!important;border:0;padding:0}}
 </style>
 </head>
 <body>
@@ -74,14 +87,17 @@ a{color:var(--accent)}
 <h1>Évaluation Tableur</h1>
 <p class="sub">Suivez les étapes dans l’ordre. Chaque étape validée débloque la suivante.</p>
 
-<section class="panel">
-  <label class="f" for="nom">Prénom et nom</label>
+<div class="layout">
+<aside class="panel side">
+  <label class="f" for="nom">Prénom</label>
   <input type="text" id="nom" autocomplete="off">
   <ol id="steps" class="steps" aria-label="Étapes"></ol>
   <p class="mycode" id="mycode"></p>
-</section>
-
+  <button type="button" id="btnAttest" class="attbtn">Mon attestation</button>
+</aside>
+<div class="content">
 <div id="out"></div>
+<section class="panel" id="attest" hidden></section>
 
 <section class="panel" id="steppanel">
   <div id="stepBody"></div>
@@ -99,6 +115,8 @@ a{color:var(--accent)}
   <div class="coderow"><input type="text" id="code" autocomplete="off" placeholder="ex. TAB-1A2B3"><button type="button" id="useCode">Reprendre</button></div>
   <div id="codeErr" class="err"></div>
 </details>
+</div>
+</div>
 </main>
 
 <script>
@@ -811,26 +829,28 @@ function card(ex,res,open){
 }
 function renderSteps(){
   const cur=current();
-  $('steps').innerHTML=EX.map((ex,i)=>{const cl=isDone(i)?'done':i===cur?'cur':'todo';
-    return `<li class="${cl}" title="${esc(ex.title)}">${isDone(i)?'✓ ':''}${esc(STEPS[ex.id].short)}</li>`;}).join('');
+  $('steps').innerHTML=EX.map((ex,i)=>{const cl=isDone(i)?'done':i===cur?'cur':'later';
+    return `<li class="${cl}"><b>${isDone(i)?'✓ ':''}${esc(STEPS[ex.id].short)}</b><span>${esc(ex.title.split(' – ').slice(1).join(' – '))}</span></li>`;}).join('');
   const n=EX.filter((_,i)=>isDone(i)).length;
   $('mycode').innerHTML=n?`${n} étape(s) validée(s) sur ${EX.length} · Votre code : <b>${encode(state.mask)}</b> <span class="hint">(notez-le si vous changez d’ordinateur)</span>`:'';
 }
+const fname=()=>'Tableur_'+(state.nom?state.nom.replace(/[^\p{L}\p{N}-]+/gu,'_'):'prénom')+'.xlsx';
+const saveTxt=()=>`Enregistrez votre classeur, nommez-le <b>${esc(fname())}</b>, et déposez-le ci-dessous pour l’évaluer.`;
 function renderStep(){
   const i=current();
   if(i>=EX.length){
-    $('stepBody').innerHTML=`<h2 class="steptitle">Toutes les étapes sont validées</h2><p>Bravo ! Vous avez terminé l’évaluation Tableur. Votre code final : <b class="codebig">${encode(state.mask)}</b></p><p class="hint">Vous pouvez encore déposer votre classeur pour voir l’évaluation complète.</p>`;
+    $('stepBody').innerHTML=`<h2 class="steptitle">Toutes les étapes sont validées</h2><p>Bravo ! Vous avez terminé l’évaluation Tableur. Votre code final : <b class="codebig">${encode(state.mask)}</b></p><p>Cliquez sur « Mon attestation » pour l’afficher et l’imprimer.</p><p class="hint">Vous pouvez encore déposer votre classeur pour voir l’évaluation complète.</p>`;
     return;
   }
   const ex=EX[i],s=STEPS[ex.id];let h=`<p class="stepnum">Étape ${i+1} sur ${EX.length}</p><h2 class="steptitle">${esc(ex.title)}</h2><ol class="todo-list">`;
   if(s.video){
-    h+=`<li>Regardez la vidéo.</li><li>Reproduisez l’exercice de la vidéo sur une nouvelle feuille de votre classeur Excel.</li><li>Enregistrez votre classeur au format .xlsx et déposez-le ci-dessous pour l’évaluer.</li></ol>
-    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${s.video}?rel=0" title="${esc(ex.title)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    h+=`<li>Regardez la vidéo.</li><li>${i===0?'Ouvrez un nouveau classeur Excel et reproduisez l’exercice de la vidéo.':'Reproduisez l’exercice de la vidéo sur une nouvelle feuille de votre classeur Excel.'}</li><li>${saveTxt()}</li></ol>
+    <div class="vwrap"><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${s.video}?rel=0" title="${esc(ex.title)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>
     <p class="vlink"><a href="https://youtu.be/${s.video}" target="_blank" rel="noopener">La vidéo ne s’affiche pas ? Ouvrez-la sur YouTube</a></p>`;
   }else{
     h+=`<li>Ouvrez la consigne « ${esc(s.doc)} » dans le <a href="${DRIVE}" target="_blank" rel="noopener">dossier des consignes</a>.</li>`;
     if(s.padlet)h+=`<li>Sur le <a href="${PADLET}" target="_blank" rel="noopener">padlet</a>, utilisez la vignette ${esc(s.padlet)}.</li>`;
-    h+=`<li>Réalisez l’exercice sur une nouvelle feuille de votre classeur Excel.</li><li>Enregistrez votre classeur au format .xlsx et déposez-le ci-dessous pour l’évaluer.</li></ol>`;
+    h+=`<li>Réalisez l’exercice sur une nouvelle feuille de votre classeur Excel.</li><li>${saveTxt()}</li></ol>`;
     if(s.extra)h+=`<p class="hint">${esc(s.extra)}</p>`;
   }
   h+=`<p class="hint">Gardez toujours le même classeur : il regroupe tous vos exercices.</p>`;
@@ -843,7 +863,7 @@ async function handle(file){
   try{wb=await loadWorkbook(await file.arrayBuffer());}catch(e){console.error(e);$('err').textContent='Impossible de lire ce fichier. Vérifiez qu’il s’agit bien d’un classeur Excel (.xlsx), fermé avant le dépôt.';return;}
   const results=EX.map(ex=>{try{return ex.run(wb);}catch(e){console.error(ex.id,e);return null;}});
   const start=current();let i=start;const now=[];
-  while(i<EX.length&&passed(results[i])){state.mask|=(1<<i);now.push(i);i++;}
+  while(i<EX.length&&passed(results[i])){state.mask|=(1<<i);(state.dates=state.dates||{})[EX[i].id]=Date.now();now.push(i);i++;}
   save();
   const d=new Date(),p2=n=>String(n).padStart(2,'0');
   const when=p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear()+' à '+p2(d.getHours())+':'+p2(d.getMinutes());
@@ -866,7 +886,19 @@ async function handle(file){
   $('out').scrollIntoView({behavior:'smooth'});
 }
 $('nom').value=state.nom||'';
-$('nom').oninput=()=>{state.nom=$('nom').value.trim();save();};
+$('nom').oninput=()=>{state.nom=$('nom').value.trim();save();renderStep();if(!$('attest').hidden)renderAttest();};
+const dch=t=>{const d=new Date(t),p2=n=>String(n).padStart(2,'0');return p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear();};
+function renderAttest(){
+  const n=EX.filter((_,i)=>isDone(i)).length,dates=state.dates||{};
+  const rows=EX.map((ex,i)=>`<tr><td>${esc(STEPS[ex.id].short)}</td><td>${esc(ex.title)}</td>${isDone(i)?`<td class="v">Validée${dates[ex.id]?' le '+dch(dates[ex.id]):''}</td>`:'<td class="n">—</td>'}</tr>`).join('');
+  $('attest').innerHTML=`<div class="att"><h2>Attestation – Évaluation Tableur</h2>
+  <p><b>Prénom :</b> ${state.nom?esc(state.nom):'<span class="err">indiquez votre prénom à gauche</span>'}<br><b>Date :</b> ${dch(Date.now())}<br><b>Étapes validées :</b> ${n} sur ${EX.length}${n===EX.length?' – évaluation terminée':''}<br><b>Code :</b> <span class="codebig">${encode(state.mask)}</span></p>
+  <table><thead><tr><th>Étape</th><th>Exercice</th><th>Statut</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="acts"><button type="button" id="attPrint">Imprimer</button><button type="button" id="attClose">Fermer</button></div></div>`;
+  $('attPrint').onclick=()=>window.print();
+  $('attClose').onclick=()=>{$('attest').hidden=true;};
+}
+$('btnAttest').onclick=()=>{renderAttest();$('attest').hidden=false;$('attest').scrollIntoView({behavior:'smooth'});};
 $('useCode').onclick=()=>{const m=decode($('code').value);if(m===null){$('codeErr').textContent='Ce code n’est pas valable. Vérifiez-le.';return;}
   $('codeErr').textContent='';state.mask=m;save();$('out').innerHTML='';renderSteps();renderStep();$('code').value='';document.querySelector('.resume').open=false;$('steppanel').scrollIntoView({behavior:'smooth'});};
 const drop=$('drop'),fi=$('file');
