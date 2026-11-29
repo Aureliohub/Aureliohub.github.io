@@ -68,7 +68,7 @@ section.panneau[hidden]{display:none}
 .bloc-apercu{grid-row:3}
 @media (min-width:1060px){
   .wrap{max-width:1260px}
-  header.tete,#p-grille,#p-aide,#p-eval .depot,#p-eval .erreur{max-width:900px;margin-left:auto;margin-right:auto}
+  header.tete,#p-grille,#p-aide,#p-eval .depots,#p-eval .erreur,#p-eval > .res-pdf{max-width:900px;margin-left:auto;margin-right:auto}
   .deux-col{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:44px;align-items:start}
   .bloc-apercu{grid-column:1;grid-row:1}
   .bloc-corr{grid-column:2;grid-row:1;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;padding:2px 4px 2px 2px}
@@ -95,6 +95,17 @@ a:hover{text-decoration:underline}
   padding:46px 24px;text-align:center;cursor:pointer;transition:background .15s,border-color .15s;
 }
 .depot[hidden]{display:none}
+/* deux champs côte à côte : le document Word (noté) et le PDF (table cliquable) */
+.depots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.depots .num-depot{display:block;font-size:.82rem;color:var(--gris);margin-bottom:8px}
+.pilcrow.pdf-ico{font-size:1.15rem;font-weight:700;letter-spacing:.02em;color:var(--revision);line-height:2.6rem;font-family:var(--sans)}
+body.compact .depot{padding:16px 20px}
+body.compact .depot .pilcrow,body.compact .depot .num-depot{display:none}
+.res-pdf{border-radius:14px;background:var(--gris-fond);padding:16px 20px;margin:14px 0 4px}
+.res-pdf[hidden]{display:none}
+.res-pdf b{display:block;font-weight:590;letter-spacing:-.015em}
+.res-pdf p{margin:6px 0 0;color:var(--encre);font-size:.95rem}
+.res-pdf .etat{font-weight:700}
 .depot:hover,.depot.survol{border-color:var(--bleu);background:#F0F6FE}
 .depot:focus-visible{outline:2px solid var(--bleu);outline-offset:3px}
 .pilcrow{font-family:Georgia,serif;font-size:2.6rem;line-height:1;color:var(--marque);display:block;margin-bottom:10px}
@@ -246,7 +257,9 @@ kbd{font-family:var(--sans);font-size:.82rem;background:var(--gris-fond);border:
 @media print{
   @page{size:A4;margin:0}
   body{background:#fff;font-size:10pt;letter-spacing:0}
-  nav.onglets,.depot,.actions,.noprint{display:none!important}
+  nav.onglets,.depot,.depots,.actions,.noprint{display:none!important}
+  .res-pdf{background:none;padding:2pt 0;margin:4pt 0;font-size:9pt}
+  .res-pdf p{font-size:9pt}
   .wrap{max-width:none;padding:0 20mm}
   .cadre{display:table;table-layout:fixed;width:100%}
   .cadre>thead{display:table-header-group}
@@ -334,8 +347,8 @@ kbd{font-family:var(--sans);font-size:.82rem;background:var(--gris-fond);border:
 <header class="tete">
   <span class="pil">Informatique · PAI · traitement de texte</span>
   <div class="tete-texte">
-    <h1 title="v14">Texte long : contrôle de votre mise en forme</h1>
-    <p><span class="insecable">Déposez votre fichier, il est analysé dans votre navigateur (rien n’est envoyé sur Internet).</span>
+    <h1 title="v15">Texte long : contrôle de votre mise en forme</h1>
+    <p><span class="insecable">Déposez vos fichiers, ils sont analysés dans votre navigateur (rien n’est envoyé sur Internet).</span>
       <span class="insecable">Vous obtenez votre note ainsi que la liste des corrections à apporter.</span></p>
   </div>
 </header>
@@ -349,13 +362,24 @@ kbd{font-family:var(--sans);font-size:.82rem;background:var(--gris-fond);border:
 <!-- ================= ÉVALUATION ================= -->
 <section class="panneau" id="p-eval" role="tabpanel" aria-labelledby="t-eval">
 
-  <div class="depot" id="depot" tabindex="0" role="button" aria-label="Choisir le fichier Word à corriger">
-    <span class="pilcrow" aria-hidden="true">¶</span>
-    <b>Déposez ici votre fichier .docx</b>
-    <span class="aide">ou cliquez pour le choisir — enregistrez d’abord votre document dans Word (Ctrl+S)</span>
+  <div class="depots">
+    <div class="depot" id="depot" tabindex="0" role="button" aria-label="Choisir le fichier Word à corriger">
+      <span class="num-depot">1 · le document Word, noté sur 20</span>
+      <span class="pilcrow" aria-hidden="true">¶</span>
+      <b>Déposez ici votre fichier .docx</b>
+      <span class="aide">ou cliquez pour le choisir — enregistrez d’abord votre document (Ctrl+S)</span>
+    </div>
+    <div class="depot" id="depot-pdf" tabindex="0" role="button" aria-label="Choisir le fichier PDF à contrôler">
+      <span class="num-depot">2 · le PDF, contrôle de la table des matières</span>
+      <span class="pilcrow pdf-ico" aria-hidden="true">PDF</span>
+      <b>Déposez ici votre fichier .pdf</b>
+      <span class="aide">ou cliquez pour le choisir — la table des matières doit être cliquable</span>
+    </div>
   </div>
   <input type="file" id="fichier" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+  <input type="file" id="fichier-pdf" accept=".pdf,application/pdf">
   <div id="probleme" class="erreur" hidden></div>
+  <div id="res-pdf" class="res-pdf" hidden></div>
 
   <div id="resultat" hidden>
     <div class="bandeau">
@@ -394,7 +418,7 @@ kbd{font-family:var(--sans);font-size:.82rem;background:var(--gris-fond);border:
 
     <div class="actions noprint">
       <button class="bouton" onclick="window.print()">Imprimer / enregistrer en PDF</button>
-      <button class="bouton secondaire" id="recommencer">Corriger un autre fichier</button>
+      <button class="bouton secondaire" id="recommencer">Corriger d’autres fichiers</button>
     </div>
   </div>
 </section>
@@ -419,6 +443,7 @@ kbd{font-family:var(--sans);font-size:.82rem;background:var(--gris-fond);border:
   <h3>Remarques non notées, signalées à l’apprenant</h3>
   <ul>
     <li>Mots ou paragraphes modifiés, supprimés ou ajoutés par erreur.</li>
+    <li>Table des matières cliquable dans le PDF (champ 2 de la page de correction).</li>
   </ul>
 </section>
 
@@ -1420,6 +1445,8 @@ function afficher(r, nomFichier){
 
   $("resultat").hidden = false;
   $("depot").hidden = true;
+  // le résultat du PDF, s'il y en a un, se range sous le détail des critères
+  $("detail-criteres").after($("res-pdf"));
   const vue = apercu(r, nums);
   $("apercu-scale").innerHTML = vue.html;
   $("legende-apercu").innerHTML = vue.legende;
@@ -1529,17 +1556,119 @@ async function traiter(f){
     $("probleme").hidden = false;
   }
 }
+/* =========================================================
+   9. Contrôle du PDF : la table des matières est-elle cliquable ?
+   On compte les annotations de lien internes (vers une page du document).
+   Les flux compressés (FlateDecode) sont décompressés, car un PDF récent
+   range souvent ses annotations dans des flux d'objets.
+   ========================================================= */
+async function inflate(bytes){
+  for(const fmt of ["deflate", "deflate-raw"]){
+    try{
+      const flux = new Blob([bytes]).stream().pipeThrough(new DecompressionStream(fmt));
+      return new TextDecoder("latin1").decode(await new Response(flux).arrayBuffer());
+    }catch(e){}
+  }
+  return "";
+}
+function dictAutour(t, i){                       // le dictionnaire << … >> qui contient la position i
+  let d = 0, a = i;
+  for(; a > 0; a--){
+    if(t.startsWith(">>", a - 1)){ d++; a--; continue; }
+    if(t.startsWith("<<", a - 1)){ if(d === 0){ a--; break; } d--; a--; }
+  }
+  let b = i; d = 0;
+  for(; b < t.length; b++){
+    if(t.startsWith("<<", b)){ d++; b++; continue; }
+    if(t.startsWith(">>", b)){ if(d === 0) break; d--; b++; }
+  }
+  return t.slice(a, b + 2);
+}
+async function lirePDF(buf){
+  const u8 = new Uint8Array(buf);
+  const brut = new TextDecoder("latin1").decode(u8);
+  if(!brut.startsWith("%PDF-")) throw new Error("pdf");
+  const textes = [brut];
+  const re = /stream\r?\n/g; let m, n = 0;
+  while((m = re.exec(brut)) && n < 400){
+    const fin = brut.indexOf("endstream", m.index);
+    if(fin < 0) break;
+    const avant = brut.slice(Math.max(0, m.index - 600), m.index);
+    const dict = avant.slice(avant.lastIndexOf("obj"));
+    if(/FlateDecode/.test(dict) && !/\/(Subtype\s*\/Image|Type\s*\/XObject|Length1)/.test(dict) && !/FontFile/.test(dict)){
+      textes.push(await inflate(u8.subarray(m.index + m[0].length, fin)));
+      n++;
+    }
+    re.lastIndex = fin;
+  }
+  let internes = 0, externes = 0, pages = 0;
+  for(const t of textes){
+    for(const l of t.matchAll(/\/Subtype\s*\/Link\b/g)){
+      const d = dictAutour(t, l.index);
+      if(/\/URI\b/.test(d)) externes++;
+      else if(/\/Dest\b|\/GoTo\b|\/A\s/.test(d)) internes++;
+    }
+    pages += (t.match(/\/Type\s*\/Page(?![s\w])/g) || []).length;
+  }
+  const prod = (brut.match(/\/Producer\s*\(([^)]*)\)/) || [])[1] || "";
+  const crea = (brut.match(/\/Creator\s*\(([^)]*)\)/) || [])[1] || "";
+  return { internes, externes, pages, imprime: /Quartz|PDFContext|Print|Skia\/PDF/i.test(prod) && internes === 0, prod, crea };
+}
+async function traiterPDF(f){
+  $("probleme").hidden = true;
+  const z = $("res-pdf");
+  try{
+    const r = await lirePDF(await f.arrayBuffer());
+    const ATTENDU = 19;                            // une entrée par titre stylé
+    let etat, titre, texte;
+    if(r.internes >= ATTENDU){
+      etat = '<span class="etat ok">✓</span>'; titre = "La table des matières est cliquable";
+      texte = "Le PDF contient " + r.internes + " liens vers les pages du document.";
+    }else if(r.internes > 0){
+      etat = '<span class="etat partiel">≈</span>'; titre = "La table des matières n’est que partiellement cliquable";
+      texte = "Le PDF ne contient que " + r.internes + " liens vers les pages du document, alors que la table compte " + ATTENDU +
+              " titres. Mettez la table à jour dans Word, puis enregistrez de nouveau le PDF.";
+    }else{
+      etat = '<span class="etat ko">✕</span>'; titre = "La table des matières n’est pas cliquable";
+      texte = "Le PDF ne contient aucun lien : il a sans doute été fait avec « Imprimer », qui supprime les liens. " +
+              "Refaites-le avec Fichier ▸ Enregistrer sous ▸ PDF (Word) ou Fichier ▸ Télécharger comme ▸ PDF (ONLYOFFICE). " +
+              "Si Word propose « Idéal pour l’impression » ou « Idéal pour la distribution électronique », choisissez la distribution électronique.";
+    }
+    z.innerHTML = `<b>${etat} PDF : ${titre}</b><p>${echapper(texte)}</p><p class="fichier">${echapper(f.name)}` +
+                  (r.pages ? ` · ${r.pages} page${r.pages > 1 ? "s" : ""}` : "") + `</p>`;
+    z.hidden = false;
+    document.body.classList.add("compact");
+
+  }catch(e){
+    $("probleme").textContent = e.message === "pdf"
+      ? "Ce fichier n’est pas un PDF. Enregistrez votre document au format PDF, puis déposez-le dans le champ 2."
+      : "Le PDF n’a pas pu être lu.";
+    $("probleme").hidden = false;
+  }
+}
+
 const depot = $("depot"), champ = $("fichier");
 depot.addEventListener("click", () => champ.click());
 depot.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); champ.click(); } });
 champ.addEventListener("change", () => { if(champ.files[0]) traiter(champ.files[0]); });
 ["dragenter","dragover"].forEach(t => depot.addEventListener(t, e => { e.preventDefault(); depot.classList.add("survol"); }));
 ["dragleave","drop"].forEach(t => depot.addEventListener(t, e => { e.preventDefault(); depot.classList.remove("survol"); }));
-depot.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if(f) traiter(f); });
+const aiguiller = f => /\.pdf$/i.test(f.name) || f.type === "application/pdf" ? traiterPDF(f) : traiter(f);
+depot.addEventListener("drop", e => { for(const f of e.dataTransfer.files) aiguiller(f); });
+const depotPdf = $("depot-pdf"), champPdf = $("fichier-pdf");
+depotPdf.addEventListener("click", () => champPdf.click());
+depotPdf.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); champPdf.click(); } });
+champPdf.addEventListener("change", () => { if(champPdf.files[0]) traiterPDF(champPdf.files[0]); });
+["dragenter","dragover"].forEach(t => depotPdf.addEventListener(t, e => { e.preventDefault(); depotPdf.classList.add("survol"); }));
+["dragleave","drop"].forEach(t => depotPdf.addEventListener(t, e => { e.preventDefault(); depotPdf.classList.remove("survol"); }));
+depotPdf.addEventListener("drop", e => { for(const f of e.dataTransfer.files) aiguiller(f); });
 $("recommencer").addEventListener("click", () => {
-  champ.value = "";
+  champ.value = ""; champPdf.value = "";
   $("resultat").hidden = true;
   $("depot").hidden = false;
+  $("depot-pdf").hidden = false;
+  $("res-pdf").hidden = true;
+  $("probleme").after($("res-pdf"));
   document.body.classList.remove("compact");
 });
 
