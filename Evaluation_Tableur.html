@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Évaluation Tableur – correcteur</title>
+<style>
+:root{--ink:#1f2933;--mute:#5f6b7a;--line:#d9dee5;--bg:#f5f7fa;--ok:#1d7a46;--okbg:#e5f4eb;--ko:#b42318;--kobg:#fdecea;--warn:#9a6700;--warnbg:#fff6dc;--accent:#1f5f99}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+main{max-width:920px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 20px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:18px}
+label.f{display:block;font-weight:600;margin:0 0 6px}
+input[type=text]{width:100%;padding:9px 11px;font-size:1rem;border:1px solid var(--line);border-radius:6px;font-family:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+.hint{font-size:.85rem;color:var(--mute);margin-top:4px}
+#drop{border:2px dashed #9fb3c8;border-radius:10px;padding:26px;text-align:center;cursor:pointer;background:#fbfcfe;margin-top:16px}
+#drop.over{background:#eaf2fb;border-color:var(--accent)}
+#drop strong{color:var(--accent)}
+#err{color:var(--ko);font-weight:600;margin-top:10px}
+.summary{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:baseline}
+.summary .big{font-size:1.25rem;font-weight:700}
+.code{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:12px;background:#eef4fb;border-radius:8px}
+.code b{font-family:ui-monospace,Consolas,monospace;font-size:1.3rem;letter-spacing:.08em}
+button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer}
+h2{font-size:1.15rem;margin:26px 0 10px}
+.ex{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.ex>summary{list-style:none;cursor:pointer;padding:12px 16px;display:flex;gap:12px;align-items:center}
+.ex>summary::-webkit-details-marker{display:none}
+.ex .t{flex:1;font-weight:600}
+.ex .sh{font-weight:400;color:var(--mute);font-size:.88rem}
+.pill{font-size:.82rem;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill.ko{background:var(--kobg);color:var(--ko)}
+.pts{font-variant-numeric:tabular-nums;font-weight:700;min-width:52px;text-align:right}
+.ex ul{margin:0;padding:4px 16px 14px 16px;list-style:none;border-top:1px solid var(--line)}
+.ex li{display:grid;grid-template-columns:24px 1fr;gap:6px;padding:6px 0;border-bottom:1px dashed #edf0f3}
+.ex li:last-child{border-bottom:0}
+.ic{font-weight:800}
+.ic.ok{color:var(--ok)}.ic.ko{color:var(--ko)}.ic.warn{color:var(--warn)}.ic.info{color:var(--mute)}
+.det{display:block;font-size:.88rem;color:var(--mute)}
+li.warn .lab{color:var(--warn)}
+.todo{color:var(--mute);font-size:.92rem}
+.todo span{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 8px;margin:3px 4px 3px 0}
+.oldnote{color:var(--mute);font-size:.9rem;margin:-4px 0 10px}
+
+.steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:16px 0 0}
+.steps li{min-width:34px;text-align:center;padding:4px 8px;border-radius:6px;font-size:.85rem;font-weight:700;border:1px solid var(--line);color:var(--mute);background:#fff}
+.steps li.done{background:var(--okbg);color:var(--ok);border-color:#b7dfc6}
+.steps li.cur{background:var(--accent);color:#fff;border-color:var(--accent)}
+.mycode{margin:12px 0 0;font-size:.92rem}.mycode:empty{display:none}
+.mycode b,.codebig{font-family:ui-monospace,Consolas,monospace;letter-spacing:.06em}
+.stepnum{margin:0;color:var(--mute);font-weight:600;font-size:.9rem}
+.steptitle{margin:2px 0 10px;font-size:1.3rem}
+.todo-list{margin:0 0 12px;padding-left:22px}.todo-list li{margin:4px 0}
+.video{position:relative;padding-top:56.25%;border-radius:8px;overflow:hidden;background:#000}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vlink{margin:6px 0 0;font-size:.9rem}
+a{color:var(--accent)}
+.banner{padding:10px 14px;border-radius:8px;font-weight:600;margin:12px 0}
+.banner.ok{background:var(--okbg);color:var(--ok)}.banner.ko{background:var(--kobg);color:var(--ko)}
+.next{margin:6px 0 0}
+.full{margin-top:16px}.full>summary{cursor:pointer;color:var(--mute);font-weight:600;margin-bottom:10px}
+.resume>summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.coderow{display:flex;gap:10px;margin-top:12px}.coderow input{flex:1}
+.err{color:var(--ko);font-weight:600;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Évaluation Tableur</h1>
+<p class="sub">Suivez les étapes dans l’ordre. Chaque étape validée débloque la suivante.</p>
+
+<section class="panel">
+  <label class="f" for="nom">Prénom et nom</label>
+  <input type="text" id="nom" autocomplete="off">
+  <ol id="steps" class="steps" aria-label="Étapes"></ol>
+  <p class="mycode" id="mycode"></p>
+</section>
+
+<div id="out"></div>
+
+<section class="panel" id="steppanel">
+  <div id="stepBody"></div>
+  <div id="dropwrap">
+    <div id="drop" tabindex="0" role="button">
+      <strong>Cliquez ici</strong> ou glissez votre classeur .xlsx dans ce cadre
+      <input type="file" id="file" accept=".xlsx" hidden>
+    </div>
+    <div id="err" role="alert"></div>
+  </div>
+</section>
+
+<details class="panel resume">
+  <summary>Vous changez d’ordinateur ? Reprenez avec votre code</summary>
+  <div class="coderow"><input type="text" id="code" autocomplete="off" placeholder="ex. TAB-1A2B3"><button type="button" id="useCode">Reprendre</button></div>
+  <div id="codeErr" class="err"></div>
+</details>
+</main>
+
+<script>
+"use strict";
+/* ============================== ZIP ============================== */
+async function readZip(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf),td=new TextDecoder();
+  let eocd=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65600);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}}
+  if(eocd<0) throw new Error('notzip');
+  const n=dv.getUint16(eocd+10,true);let p=dv.getUint32(eocd+16,true);
+  const files=new Map();
+  for(let k=0;k<n;k++){
+    if(dv.getUint32(p,true)!==0x02014b50) break;
+    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    const name=td.decode(u8.subarray(p+46,p+46+nl));
+    files.set(name.toLowerCase(),{name,method,csize,off});p+=46+nl+el+cl;
+  }
+  return {
+    has:name=>files.has(name.toLowerCase()),
+    async text(name){
+      const e=files.get(name.toLowerCase());if(!e) return null;
+      const start=e.off+30+dv.getUint16(e.off+26,true)+dv.getUint16(e.off+28,true);
+      const data=u8.subarray(start,start+e.csize);let out=data;
+      if(e.method===8){const s=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));out=new Uint8Array(await new Response(s).arrayBuffer());}
+      return td.decode(out);
+    }
+  };
+}
+/* ============================== XML ============================== */
+const parseXML=t=>new DOMParser().parseFromString(t,'application/xml');
+const ch=(el,n)=>{if(!el)return null;for(const c of el.children)if(c.localName===n)return c;return null;};
+const chs=(el,n)=>el?[...el.children].filter(c=>c.localName===n):[];
+const all=(el,n)=>el?[...el.getElementsByTagNameNS('*',n)]:[];
+const at=(el,n)=>el?el.getAttribute(n):null;
+const rid=el=>{if(!el)return null;for(const a of el.attributes)if(a.localName==='id'&&/relationships/.test(a.namespaceURI||''))return a.value;return at(el,'r:id');};
+const dirOf=p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')+1):'';
+function resolvePath(base,t){
+  if(t.startsWith('/'))return t.slice(1);
+  const parts=(dirOf(base)+t).split('/'),out=[];
+  for(const s of parts){if(s==='..')out.pop();else if(s!=='.')out.push(s);}
+  return out.join('/');
+}
+async function readRels(z,part){
+  const p=dirOf(part)+'_rels/'+part.slice(dirOf(part).length)+'.rels';
+  const t=await z.text(p);const m=new Map();if(!t)return m;
+  for(const r of all(parseXML(t),'Relationship')){
+    const tm=at(r,'TargetMode');if(tm==='External')continue;
+    m.set(at(r,'Id'),{type:at(r,'Type')||'',target:resolvePath(part,at(r,'Target'))});
+  }
+  return m;
+}
+const relOf=(rels,suffix)=>[...rels.values()].filter(r=>r.type.endsWith(suffix));
+
+/* ============================== Utilitaires ============================== */
+const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[ \s]+/g,' ').trim();
+const nns=s=>norm(s).replace(/ /g,'');
+function colNum(s){let n=0;for(const ch of s.toUpperCase())n=n*26+ch.charCodeAt(0)-64;return n;}
+function colName(n){let s='';while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26);}return s;}
+const addr=(r,c)=>colName(c)+r;
+const approx=(a,b,rel=1e-6)=>typeof a==='number'&&typeof b==='number'&&Math.abs(a-b)<=rel*Math.max(1,Math.abs(b))+1e-9;
+const isNum=v=>typeof v==='number'&&isFinite(v);
+function parseRef(s){
+  let m=s.match(/^(\$?)([A-Z]{1,3})(\$?)(\d+)$/i);
+  if(m)return{absC:!!m[1],c:colNum(m[2]),absR:!!m[3],r:+m[4]};
+  m=s.match(/^(\$?)([A-Z]{1,3})$/i);if(m)return{absC:!!m[1],c:colNum(m[2]),absR:true,r:null,col:true};
+  m=s.match(/^(\$?)(\d+)$/);if(m)return{absR:!!m[1],r:+m[2],c:null,row:true};
+  return null;
+}
+function parseArea(s){
+  if(!s)return null;s=s.trim().replace(/^=/,'');
+  let sheet=null;const m=s.match(/^(?:'((?:[^']|'')+)'|([^!'(),]+))!(.+)$/);
+  if(m){sheet=m[1]!==undefined?m[1].replace(/''/g,"'"):m[2];s=m[3];}
+  const [a,b]=s.split(':');const A=parseRef(a),B=b?parseRef(b):A;if(!A||!B)return null;
+  return{sheet,c1:A.c??1,c2:B.c??16384,r1:A.r??1,r2:B.r??1048576,absR:A.absR,absC:A.absC,absR2:B.absR,absC2:B.absC};
+}
+const inArea=(a,r,c)=>a&&r>=a.r1&&r<=a.r2&&c>=a.c1&&c<=a.c2;
+/* découpe une formule en segments hors chaînes */
+function splitStrings(f){const out=[];let cur='',q=false;for(const chr of f){if(chr==='"'){if(!q){out.push({s:cur,str:false});cur='"';q=true;}else{cur+='"';out.push({s:cur,str:true});cur='';q=false;}}else cur+=chr;}out.push({s:cur,str:q});return out;}
+const REF_RE=/(?<![A-Za-z0-9_.$À-ɏ])(?:(?:'((?:[^']|'')+)'|([A-Za-z_À-ɏ][\w.À-ɏ]*))!)?(\$?[A-Z]{1,3}\$?\d+|\$?[A-Z]{1,3}:\$?[A-Z]{1,3})(?::(\$?[A-Z]{1,3}\$?\d+))?(?![\w(])/g;
+function formulaRefs(f){
+  const out=[];if(!f)return out;
+  for(const seg of splitStrings(f)){if(seg.str)continue;
+    for(const m of seg.s.matchAll(REF_RE)){
+      const sheet=m[1]!==undefined?m[1].replace(/''/g,"'"):(m[2]||null);
+      const txt=m[3]+(m[4]?':'+m[4]:'');const a=parseArea(txt);if(a){a.sheet=sheet;a.txt=txt;out.push(a);}
+    }}
+  return out;
+}
+function shiftFormula(f,dr,dc){
+  return splitStrings(f).map(seg=>seg.str?seg.s:seg.s.replace(/(?<![A-Za-z0-9_.À-ɏ])(\$?)([A-Z]{1,3})(\$?)(\d+)(?![\w(])/g,(all,ac,c,ar,r)=>(ac+(ac?c:colName(colNum(c)+dc))+ar+(ar?r:(+r+dr))))).join('');
+}
+const F=f=>String(f||'').toUpperCase().replace(/_XLFN\.|_XLWS\.|_XLPM\./g,'').replace(/\s+/g,'');
+const hasFn=(f,n)=>new RegExp('(^|[^A-Z0-9_.])'+n.replace('.','\\.')+'\\(').test(F(f));
+const countFn=(f,n)=>(F(f).match(new RegExp('(^|[^A-Z0-9_.])'+n.replace('.','\\.')+'\\(','g'))||[]).length;
+function lev(a,b){const m=a.length,n=b.length;const d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n];}
+const fmtNum=v=>isNum(v)?(Math.round(v*100)/100).toString().replace(/\B(?=(\d{3})+(?!\d))/g,"’"):String(v??'(vide)');
+
+/* ============================== Formats de nombre ============================== */
+const BUILTIN={0:'General',1:'0',2:'0.00',3:'#,##0',4:'#,##0.00',5:'"$"#,##0',6:'"$"#,##0',7:'"$"#,##0.00',8:'"$"#,##0.00',9:'0%',10:'0.00%',11:'0.00E+00',12:'# ?/?',13:'# ??/??',14:'dd/mm/yyyy',15:'d-mmm-yy',16:'d-mmm',17:'mmm-yy',18:'h:mm AM/PM',19:'h:mm:ss AM/PM',20:'h:mm',21:'h:mm:ss',22:'dd/mm/yyyy h:mm',37:'#,##0 ;(#,##0)',38:'#,##0 ;[Red](#,##0)',39:'#,##0.00;(#,##0.00)',40:'#,##0.00;[Red](#,##0.00)',42:'"$"#,##0',44:'"$"#,##0.00',45:'mm:ss',46:'[h]:mm:ss',47:'mmss.0',48:'##0.0E+0',49:'@'};
+function fmtInfo(code){
+  code=code||'General';
+  const first=code.split(';')[0];
+  let cur=null;
+  const br=first.match(/\[\$([^\]-]*)(?:-[0-9A-Fa-f]+)?\]/);
+  if(br&&br[1])cur=br[1];
+  if(!cur){const q=first.match(/"([^"]*)"/g)||[];for(const x of q){const t=x.slice(1,-1).trim();if(/CHF|Fr\.?|€|\$|£|¥|EUR|USD|GBP/i.test(t)){cur=t.match(/CHF|Fr\.?|€|\$|£|¥|EUR|USD|GBP/i)[0];break;}}}
+  const bare=first.replace(/"[^"]*"/g,'').replace(/\[[^\]]*\]/g,'').replace(/\\./g,'');
+  if(!cur){const m=bare.match(/[€$£¥]/);if(m)cur=m[0];}
+  const pct=/%/.test(bare);
+  const date=/[dyj]/i.test(bare)||(/m/i.test(bare)&&!/[0#]/.test(bare));
+  const dayName=/dddd|jjjj|aaaa/i.test(bare.replace(/yyyy/ig,''))||/\[\$-F800\]/i.test(code);
+  const dm=bare.match(/\.([0#?]+)/);const dec=dm?dm[1].length:0;
+  return{code,cur:cur?norm(cur).replace(/^fr\.?$/,'chf').toUpperCase():null,pct,date:date&&!pct,dayName,dec};
+}
+
+/* ============================== Lecture du classeur ============================== */
+function fontOf(el){
+  if(!el)return{};
+  const flag=n=>{const c=ch(el,n);if(!c)return false;const v=at(c,'val');return v===null||!/^(0|false|none)$/i.test(v);};
+  const col=ch(el,'color');
+  return{name:at(ch(el,'name')||ch(el,'rFont'),'val')||'',sz:+(at(ch(el,'sz'),'val')||0),b:flag('b'),i:flag('i'),u:flag('u'),strike:flag('strike'),
+    color:col?(at(col,'rgb')?'rgb:'+at(col,'rgb').toUpperCase().slice(-6):at(col,'theme')!==null?'theme:'+at(col,'theme')+(at(col,'tint')&&+at(col,'tint')!==0?'/'+(+at(col,'tint')).toFixed(2):''):at(col,'indexed')!==null?'idx:'+at(col,'indexed'):at(col,'auto')?'auto':''):''};
+}
+async function loadWorkbook(buf){
+  const z=await readZip(buf);
+  let wbPath='xl/workbook.xml';
+  const root=await readRels(z,'');
+  const od=relOf(root,'/officeDocument')[0];if(od)wbPath=od.target;
+  const wbt=await z.text(wbPath);if(!wbt)throw new Error('noworkbook');
+  const wbx=parseXML(wbt),wbRels=await readRels(z,wbPath);
+  // chaînes partagées
+  const ss=[];
+  const ssr=relOf(wbRels,'/sharedStrings')[0];
+  if(ssr){const x=parseXML(await z.text(ssr.target));for(const si of chs(x.documentElement,'si')){
+    const rs=chs(si,'r');
+    if(rs.length)ss.push({text:rs.map(r=>(ch(r,'t')||{}).textContent||'').join(''),runs:rs.map(r=>({text:(ch(r,'t')||{}).textContent||'',font:fontOf(ch(r,'rPr'))}))});
+    else ss.push({text:(ch(si,'t')||{}).textContent||''});
+  }}
+  // styles
+  const st={fonts:[],fills:[],xfs:[],numFmts:{}};
+  const str=relOf(wbRels,'/styles')[0];
+  if(str){const x=parseXML(await z.text(str.target));
+    for(const n of all(x,'numFmt'))st.numFmts[at(n,'numFmtId')]=at(n,'formatCode');
+    st.fonts=chs(all(x,'fonts')[0],'font').map(fontOf);
+    st.fills=chs(all(x,'fills')[0],'fill').map(f=>{const p=ch(f,'patternFill');if(ch(f,'gradientFill'))return{has:true,desc:'dégradé'};const t=at(p,'patternType');const fg=ch(p,'fgColor');return{has:!!t&&t!=='none',desc:fg?(at(fg,'rgb')||'thème '+at(fg,'theme')):''};});
+    st.xfs=chs(all(x,'cellXfs')[0],'xf').map(xf=>{const al=ch(xf,'alignment');return{numFmtId:+(at(xf,'numFmtId')||0),fontId:+(at(xf,'fontId')||0),fillId:+(at(xf,'fillId')||0),
+      align:{indent:+(at(al,'indent')||0),rot:+(at(al,'textRotation')||0),wrap:/^(1|true)$/i.test(at(al,'wrapText')||''),h:at(al,'horizontal')||''}};});
+  }
+  const defFont=st.fonts[0]||{name:'Calibri',sz:11,color:'theme:1'};
+  const wb={sheets:[],styles:st,defFont,names:{},pivots:[],charts:[]};
+  wb.xf=cell=>{const x=st.xfs[cell?cell.s:0]||st.xfs[0]||{numFmtId:0,fontId:0,fillId:0,align:{}};
+    return{fmt:fmtInfo(st.numFmts[x.numFmtId]??BUILTIN[x.numFmtId]??'General'),font:st.fonts[x.fontId]||defFont,fill:st.fills[x.fillId]||{has:false},align:x.align||{}};};
+  for(const dn of all(wbx,'definedName'))wb.names[norm(at(dn,'name'))]=dn.textContent;
+  for(const s of all(wbx,'sheet')){
+    const rel=wbRels.get(rid(s));if(!rel)continue;
+    const sh=await loadSheet(z,rel.target,at(s,'name'),ss,wb,rel.type.endsWith('/chartsheet'));
+    wb.sheets.push(sh);
+  }
+  wb.sheet=name=>wb.sheets.find(s=>s.name===name)||wb.sheets.find(s=>norm(s.name)===norm(name));
+  return wb;
+}
+function sqrefAreas(sq){return String(sq||'').trim().split(/\s+/).filter(Boolean).map(parseArea).filter(Boolean);}
+async function loadSheet(z,path,name,ss,wb,isChart){
+  const sh={name,cells:new Map(),cf:[],dv:[],autoFilter:null,hidden:new Set(),charts:[],pivots:[]};
+  const t=await z.text(path);const x=parseXML(t||'<x/>');const rels=await readRels(z,path);
+  if(!isChart){
+    const shared={},pend=[];
+    for(const row of all(x,'row')){
+      const rn=+at(row,'r');if(/^(1|true)$/.test(at(row,'hidden')||''))sh.hidden.add(rn);
+      let cc=0;
+      for(const c of chs(row,'c')){
+        const ref=at(c,'r');let r=rn,col;
+        if(ref){const p=parseRef(ref);r=p.r;col=p.c;}else col=cc+1;cc=col;
+        const tp=at(c,'t'),vEl=ch(c,'v'),fEl=ch(c,'f');
+        const cell={r,c:col,s:+(at(c,'s')||0),v:null,text:'',f:null,runs:null};
+        const v=vEl?vEl.textContent:null;
+        if(tp==='s'&&v!==null){const e=ss[+v]||{text:''};cell.v=e.text;cell.runs=e.runs||null;}
+        else if(tp==='inlineStr'){const is=ch(c,'is');const rs=chs(is,'r');cell.v=is?(rs.length?rs.map(r=>(ch(r,'t')||{}).textContent).join(''):(ch(is,'t')||{}).textContent||''):'';if(rs.length)cell.runs=rs.map(r=>({text:(ch(r,'t')||{}).textContent||'',font:fontOf(ch(r,'rPr'))}));}
+        else if(tp==='str')cell.v=v??'';
+        else if(tp==='b')cell.v=v==='1';
+        else if(tp==='e')cell.v={err:v};
+        else if(v!==null&&v!=='')cell.v=+v;
+        if(fEl){const ft=fEl.textContent;const si=at(fEl,'si');
+          if(at(fEl,'t')==='shared'&&si!==null){if(ft){shared[si]={f:ft,r,c:col};cell.f=ft;}else pend.push([cell,si]);}
+          else if(ft)cell.f=ft;}
+        cell.text=typeof cell.v==='string'?cell.v:(cell.v===null?'':String(cell.v));
+        sh.cells.set(r+','+col,cell);
+      }
+    }
+    for(const [cell,si] of pend){const m=shared[si];if(m)cell.f=shiftFormula(m.f,cell.r-m.r,cell.c-m.c);}
+    for(const cf of all(x,'conditionalFormatting')){
+      const sq=at(cf,'sqref')||(ch(cf,'sqref')||{}).textContent;
+      for(const rule of chs(cf,'cfRule'))sh.cf.push({areas:sqrefAreas(sq),type:at(rule,'type')});
+    }
+    for(const d of all(x,'dataValidation')){
+      const sq=at(d,'sqref')||(ch(d,'sqref')||{}).textContent;
+      sh.dv.push({areas:sqrefAreas(sq),type:at(d,'type'),f1:((ch(d,'formula1')||{}).textContent||'').trim()});
+    }
+    const af=all(x,'autoFilter')[0];
+    if(af)sh.autoFilter=readFilter(af,all(x,'sortState')[0]);
+    for(const tr of relOf(rels,'/table')){
+      const tx=parseXML(await z.text(tr.target)||'<x/>');const taf=all(tx,'autoFilter')[0];
+      if(taf&&!sh.autoFilter)sh.autoFilter=readFilter(taf,all(tx,'sortState')[0]);
+    }
+    for(const pr of relOf(rels,'/pivotTable'))sh.pivots.push(await loadPivot(z,pr.target));
+    wb.pivots.push(...sh.pivots);
+  }
+  for(const dr of relOf(rels,'/drawing')){
+    const drels=await readRels(z,dr.target);
+    for(const cr of relOf(drels,'/chart')){const c=await loadChart(z,cr.target);if(c){c.host=name;sh.charts.push(c);wb.charts.push(c);}}
+  }
+  sh.at=(r,c)=>sh.cells.get(r+','+c)||null;
+  sh.val=(r,c)=>{const x=sh.at(r,c);return x?x.v:null;};
+  sh.txt=(r,c)=>{const x=sh.at(r,c);return x?x.text:'';};
+  sh.list=()=>[...sh.cells.values()].sort((a,b)=>a.r-b.r||a.c-b.c);
+  sh.find=pred=>sh.list().filter(c=>c.text!==''&&pred(c));
+  sh.findN=s=>sh.find(c=>nns(c.text)===nns(s));
+  sh.findStart=s=>sh.find(c=>nns(c.text).startsWith(nns(s)));
+  sh.right=(r,c,max=4)=>{for(let k=1;k<=max;k++){const x=sh.at(r,c+k);if(x&&(x.text!==''||x.f))return x;}return null;};
+  sh.empty=(r,c)=>{const x=sh.at(r,c);return !x||(x.text===''&&!x.f);};
+  return sh;
+}
+function readFilter(af,ss){
+  const f={ref:parseArea(at(af,'ref')),cols:[],sort:null};
+  for(const fc of chs(af,'filterColumn')){
+    const t10=ch(fc,'top10');
+    f.cols.push({id:+at(fc,'colId'),top10:t10?{top:at(t10,'top')!=='0',val:+(at(t10,'val')||10),percent:at(t10,'percent')==='1'}:null,other:!t10});
+  }
+  ss=ss||ch(af,'sortState');
+  if(ss){const sc=ch(ss,'sortCondition');if(sc)f.sort={area:parseArea(at(sc,'ref')),desc:/^(1|true)$/.test(at(sc,'descending')||'')};}
+  return f;
+}
+async function loadChart(z,path){
+  const t=await z.text(path);if(!t)return null;const x=parseXML(t);
+  const chart=all(x,'chart').find(e=>ch(e,'plotArea'))||all(x,'chart')[0];
+  const pa=ch(chart,'plotArea');if(!pa)return null;
+  const groups=[...pa.children].filter(e=>/Chart$/.test(e.localName)).map(g=>({
+    kind:g.localName,grouping:at(ch(g,'grouping'),'val')||'',barDir:at(ch(g,'barDir'),'val')||'',
+    series:chs(g,'ser').map(s=>{const f=n=>{const e=ch(s,n);const ff=e?all(e,'f')[0]:null;return ff?ff.textContent:null;};
+      return{tx:f('tx'),cat:f('cat')||f('xVal'),val:f('val')||f('yVal')};})
+  }));
+  const titled=!!ch(chart,'title')&&at(ch(chart,'autoTitleDeleted'),'val')!=='1';
+  return{groups,titled,autoDel:at(ch(chart,'autoTitleDeleted'),'val')==='1'};
+}
+async function loadPivot(z,path){
+  const x=parseXML(await z.text(path)||'<x/>');const rels=await readRels(z,path);
+  let fields=[];const cr=relOf(rels,'/pivotCacheDefinition')[0];
+  if(cr){const cx=parseXML(await z.text(cr.target)||'<x/>');fields=all(cx,'cacheField').map(f=>{const si=ch(f,'sharedItems');return{name:at(f,'name')||'',items:si?[...si.children].map(i=>at(i,'v')):[]};});}
+  const pfs=all(x,'pivotField');
+  const idx=list=>list.map(e=>+at(e,'x')).filter(i=>i>=0);
+  const name=i=>fields[i]?fields[i].name:'?';
+  const rows=idx(all(all(x,'rowFields')[0],'field')).map(name);
+  const cols=idx(all(all(x,'colFields')[0],'field')).map(name);
+  const pages=all(all(x,'pageFields')[0],'pageField').map(p=>{const fi=+at(p,'fld');const it=at(p,'item');let sel=null;
+    const items=pfs[fi]?chs(ch(pfs[fi],'items'),'item').filter(i=>at(i,'x')!==null):[];const fl=fields[fi];
+    const lab=ii=>ii&&fl?fl.items[+at(ii,'x')]??null:null;
+    if(it!==null)sel=lab(items[+it]);
+    else{const vis=items.filter(i=>!/^(1|true)$/.test(at(i,'h')||''));if(vis.length===1&&items.length>1)sel=lab(vis[0]);}
+    return{name:name(fi),sel};});
+  const data=all(all(x,'dataFields')[0],'dataField').map(d=>({name:name(+at(d,'fld')),fn:at(d,'subtotal')||'sum'}));
+  return{name:at(x.documentElement,'name')||'TCD',rows,cols,pages,data};
+}
+
+/* ============================== Aides d'évaluation ============================== */
+const C=(label,ok,detail='')=>({label,ok:!!ok,detail,kind:'check'});
+const W=(label,detail='')=>({label,detail,kind:'warn'});
+const I=(label,detail='')=>({label,detail,kind:'info'});
+function refsCell(f,sheetName,r,c){return formulaRefs(f).some(a=>(!a.sheet||norm(a.sheet)===norm(sheetName))&&inArea(a,r,c));}
+function hasFill(wb,cell){return cell?wb.xf(cell).fill.has:false;}
+function best(cands){
+  let b=null;
+  for(const k of cands){if(!k)continue;const pts=k.checks.filter(x=>x.kind==='check'),ok=pts.filter(x=>x.ok).length;k.score=ok/(pts.length||1);if(!b||k.score>b.score)b=k;}
+  return b;
+}
+const listAddr=cells=>cells.slice(0,4).map(x=>addr(x.r,x.c)).join(', ')+(cells.length>4?'…':'');
+
+/* ============================== Exercices ============================== */
+const EX=[];
+const def=(id,title,run)=>EX.push({id,title,run});
+
+/* ---------- Vidéo 1 ---------- */
+def('v1','Vidéo 1 – Mise en forme d’un tableau',wb=>best(wb.sheets.flatMap(sh=>sh.findStart('ventes par region').map(T=>{
+  const ck=[];const f=wb.xf(T).font;
+  const runsBU=T.runs&&T.runs.filter(r=>r.text.trim()).every(r=>r.font.b&&r.font.u);
+  ck.push(C('« Ventes par région : » en gras et souligné',(f.b&&f.u)||runsBU,(f.b?'':'pas en gras ')+(f.u?'':'pas souligné')));
+  const H=sh.find(c=>nns(c.text)==='region'&&c.r>T.r)[0];
+  if(!H){ck.push(C('Tableau avec la colonne « Région »',false,'colonne « Région » introuvable'));return{sheet:sh.name,checks:ck};}
+  const gap=H.r-T.r;
+  const emptyRow=gap===2&&sh.empty(T.r+1,H.c)&&sh.empty(T.r+1,H.c+1);
+  ck.push(C('Une ligne vide entre le titre et le tableau',emptyRow,gap<2?'pas de ligne vide':gap>2?(gap-1)+' lignes vides':''));
+  const vc=H.c+1;const rows=[];
+  for(let r=H.r+1;r<H.r+30;r++){const t=sh.txt(r,H.c);if(!t||norm(t).startsWith('total'))break;rows.push(r);}
+  const tr=rows.length?rows[rows.length-1]+1:H.r+1;const tot=sh.at(tr,vc);
+  ck.push(C('Titre du tableau en couleur',hasFill(wb,H)&&hasFill(wb,sh.at(H.r,vc)),'cellules '+addr(H.r,H.c)+' et '+addr(H.r,vc)));
+  const leftOk=rows.length&&rows.every(r=>hasFill(wb,sh.at(r,H.c)));
+  ck.push(C('Colonne de gauche en couleur',leftOk,rows.length?'':'aucune région trouvée'));
+  ck.push(C('Total en couleur',hasFill(wb,tot)||hasFill(wb,sh.at(tr,H.c)),'cellule '+addr(tr,vc)));
+  const money=[...rows.map(r=>sh.at(r,vc)),tot].filter(Boolean);
+  const bad=money.filter(x=>{const i=wb.xf(x).fmt;return !(i.cur&&i.dec===0);});
+  ck.push(C('Format monétaire sans centimes',money.length===rows.length+1&&!bad.length,bad.length?'à revoir : '+listAddr(bad):''));
+  const curs=new Set(money.map(x=>wb.xf(x).fmt.cur).filter(Boolean));
+  ck.push(C('Une seule devise',curs.size===1,curs.size>1?'devises : '+[...curs].join(', '):curs.size?'':'aucune devise'));
+  let okSum=false,d='';
+  if(!tot||!tot.f)d='le total doit être une formule';
+  else{const cover=rows.every(r=>refsCell(tot.f,sh.name,r,vc));const exp=rows.reduce((s,r)=>s+(+sh.val(r,vc)||0),0);
+    okSum=cover&&(hasFn(tot.f,'SUM')||/\+/.test(tot.f))&&(tot.v===null||approx(tot.v,exp));
+    d=okSum?'':!cover?'la formule n’additionne pas toutes les régions':'résultat attendu '+fmtNum(exp);}
+  ck.push(C('Total calculé par addition ou SOMME',okSum,d));
+  return{sheet:sh.name,checks:ck};
+}))));
+
+/* ---------- Vidéo 2 ---------- */
+const V2WORDS=['suivi','des','ventes','mondiales','zone','pays','en','millions','chf','coût','de','production','europe','asie','france','allemagne','espagne','chine','japon','taïwan','taiwan','coefficient'];
+def('v2','Vidéo 2 – Référence absolue',wb=>best(wb.sheets.filter(sh=>sh.findStart('coefficient').length&&sh.findStart('cout de production').length).map(sh=>{
+  const ck=[];const L=sh.findStart('coefficient')[0];const K=sh.right(L.r,L.c,3);
+  const H=sh.findStart('cout de production')[0];const S=sh.find(c=>c.r===H.r&&norm(c.text).startsWith('ventes'))[0];
+  const sc=S?S.c:H.c-1;const rows=[];
+  for(let r=H.r+1;r<H.r+40;r++){if(sh.empty(r,sc)&&sh.empty(r,H.c))break;rows.push(r);}
+  const cells=rows.map(r=>sh.at(r,H.c));
+  if(!K){ck.push(C('Cellule du coefficient',false,'aucune valeur à droite de « Coefficient »'));return{sheet:sh.name,checks:ck};}
+  const miss=rows.filter((r,i)=>!cells[i]||!cells[i].f||!refsCell(cells[i].f,sh.name,K.r,K.c));
+  ck.push(C('Les coûts de production utilisent la cellule du coefficient',rows.length>=6&&!miss.length,miss.length?'à revoir : '+listAddr(miss.map(r=>({r,c:H.c}))):rows.length<6?rows.length+' lignes sur 6':''));
+  const notAbs=rows.filter((r,i)=>{const c=cells[i];if(!c||!c.f)return true;const rs=formulaRefs(c.f).filter(a=>inArea(a,K.r,K.c)&&(!a.sheet||norm(a.sheet)===norm(sh.name)));return !rs.length||!rs.every(a=>a.absR&&a.absC);});
+  ck.push(C('Référence absolue avec les $ (ex. $'+colName(K.c)+'$'+K.r+')',rows.length&&!notAbs.length,notAbs.length?'à revoir : '+listAddr(notAbs.map(r=>({r,c:H.c}))):''));
+  const noRow=rows.filter((r,i)=>!cells[i]||!cells[i].f||!refsCell(cells[i].f,sh.name,r,sc));
+  ck.push(C('Chaque ligne multiplie ses propres ventes',rows.length&&!noRow.length,noRow.length?'à revoir : '+listAddr(noRow.map(r=>({r,c:H.c}))):''));
+  const warns=new Map();
+  for(const c of sh.list())if(typeof c.v==='string'&&!c.f)for(const w of c.v.split(/[\s:()!,.;\-]+/).filter(w=>w.length>=3&&!/\d/.test(w))){
+    const lw=w.toLowerCase();if(V2WORDS.includes(lw))continue;
+    let bw=null,bd=9;for(const ref of V2WORDS){const d=lev(lw,ref);if(d<bd){bd=d;bw=ref;}}
+    if(bw&&bd<=2&&bw.length>=4)warns.set(w,bw);}
+  for(const [w,b] of warns)ck.push(W('Orthographe : « '+w+' »','vouliez-vous écrire « '+b.charAt(0).toUpperCase()+b.slice(1)+' » ?'));
+  return{sheet:sh.name,checks:ck};
+})));
+
+/* ---------- Vidéo 3 ---------- */
+def('v3','Vidéo 3 – Mise en forme du texte',wb=>best(wb.sheets.filter(sh=>sh.find(c=>/facile/.test(norm(c.text))).length>=3).map(sh=>{
+  const ck=[];const cells=sh.list().filter(c=>c.text!=='');
+  const F_=c=>wb.xf(c).font;const D=wb.defFont;
+  const fonts=new Set(cells.map(c=>norm(F_(c).name)).filter(Boolean));
+  cells.forEach(c=>(c.runs||[]).forEach(r=>r.font.name&&fonts.add(norm(r.font.name))));
+  ck.push(Object.assign(C('Plusieurs polices différentes',fonts.size>=2,'polices trouvées : '+[...fonts].join(', ')),{keep:true}));
+  ck.push(C('Une cellule en gras',cells.some(c=>F_(c).b)));
+  ck.push(C('Une cellule en italique',cells.some(c=>F_(c).i)));
+  const runOnly=k=>!cells.some(c=>F_(c)[k])&&cells.some(c=>(c.runs||[]).some(r=>r.text.trim()&&r.font[k]))?'un mot mis en forme ne suffit pas : appliquez-le à toute la cellule':'';
+  for(const [k,l] of [['b','Une cellule en gras'],['i','Une cellule en italique']]){const x=ck.find(y=>y.label===l);if(!x.ok)x.detail=runOnly(k);}
+  ck.push(C('Une cellule soulignée',cells.some(c=>F_(c).u),runOnly('u')));
+  const plain=new Set(['',D.color||'','theme:1','rgb:000000','idx:64','idx:8','auto']);
+  ck.push(C('Une cellule avec une police de couleur',cells.some(c=>!plain.has(F_(c).color))));
+  ck.push(C('Une cellule avec une police plus grande',cells.some(c=>F_(c).sz>(D.sz||11))));
+  const mixed=cells.some(c=>{if(!c.runs)return false;const sig=new Set(c.runs.filter(r=>r.text.trim()).map(r=>JSON.stringify([r.font.b,r.font.i,r.font.u,r.font.sz,norm(r.font.name),r.font.color,r.font.strike])));return sig.size>=2;});
+  ck.push(C('Une cellule avec des mots mis en forme différemment',mixed,mixed?'':'mettez en forme un seul mot à l’intérieur d’une cellule'));
+  ck.push(C('Un nombre en retrait',cells.some(c=>isNum(c.v)&&wb.xf(c).align.indent>0)));
+  ck.push(C('Un texte en diagonale',cells.some(c=>{const r=wb.xf(c).align.rot;return r>0&&r!==90&&r!==180&&r!==255;})));
+  ck.push(C('Une partie du texte sur une deuxième ligne',cells.some(c=>typeof c.v==='string'&&/\n/.test(c.v))));
+  return{sheet:sh.name,checks:ck};
+})));
+
+/* ---------- 3 Formats ---------- */
+def('t3','Tableur 3 – Format des données',wb=>best(wb.sheets.flatMap(sh=>sh.findN('Nombre avec deux décimales').map(A=>{
+  const lab=n=>sh.find(c=>c.c===A.c&&c.r>=A.r&&c.r<=A.r+8&&nns(c.text)===nns(n))[0];
+  const L={dec:A,mon:lab('Monétaire'),date:lab('Date'),jour:lab('Date avec jour'),pct:lab('Pourcentage')};
+  const ck=[];const fc=k=>L[k]?sh.at(L[k].r,L[k].c+1):null;const src=k=>L[k]?sh.at(L[k].r,L[k].c-1):null;
+  const keys=Object.keys(L);
+  const notCopied=keys.filter(k=>{const a=fc(k),b=src(k);return !a||!b||!(approx(a.v,b.v)||a.v===b.v);});
+  ck.push(C('Données copiées dans la colonne D',!notCopied.length,notCopied.length?'à revoir : '+notCopied.map(k=>L[k]?addr(L[k].r,L[k].c+1):k).join(', '):''));
+  const fi=k=>fc(k)?wb.xf(fc(k)).fmt:fmtInfo('General');
+  ck.push(C('Nombre avec deux décimales',fi('dec').dec===2&&!fi('dec').cur&&!fi('dec').pct&&!fi('dec').date,'format actuel : '+fi('dec').code));
+  ck.push(C('Monétaire',!!fi('mon').cur,'format actuel : '+fi('mon').code));
+  ck.push(C('Date',fi('date').date&&!fi('date').dayName,'format actuel : '+fi('date').code));
+  ck.push(C('Date avec jour',fi('jour').date&&fi('jour').dayName,'format actuel : '+fi('jour').code));
+  ck.push(C('Pourcentage',fi('pct').pct,'format actuel : '+fi('pct').code));
+  ck.forEach(x=>{if(x.ok&&x.detail.startsWith('format'))x.detail='';});
+  return{sheet:sh.name,checks:ck};
+}))));
+
+/* ---------- 4 Remplissage ---------- */
+const JOURS=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+const MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
+def('t4','Tableur 4 – Remplissage automatique',wb=>best(wb.sheets.filter(sh=>sh.findN('Jours').length&&sh.findN('Mois').length).map(sh=>{
+  const ck=[];
+  const seq=(head,exp,label)=>{const H=sh.find(c=>norm(c.text)===head||norm(c.text).startsWith(head))[0];
+    if(!H)return C(label,false,'colonne introuvable');
+    const bad=[];for(let k=0;k<12;k++){const v=sh.val(H.r+1+k,H.c);if(!exp(v,k))bad.push(addr(H.r+1+k,H.c));}
+    return C(label,!bad.length,bad.length?(bad.length===12?'colonne vide ou incorrecte':'à revoir : '+bad.slice(0,4).join(', ')+(bad.length>4?'…':'')):'');};
+  ck.push(seq('texte',v=>norm(v)==='texte','Texte (12 lignes)'));
+  ck.push(seq('nombres',(v,k)=>v===12+k,'Nombres de 12 à 23'));
+  ck.push(seq('texte +',(v,k)=>nns(v)==='texte'+(k+1),'Texte 1 à Texte 12'));
+  ck.push(seq('jours',(v,k)=>norm(v)===JOURS[k%7],'Jours de la semaine'));
+  ck.push(seq('mois',(v,k)=>norm(v)===MOIS[k],'Mois de janvier à décembre'));
+  return{sheet:sh.name,checks:ck};
+})));
+
+/* ---------- 5 Formules ---------- */
+def('t5','Tableur 5 – Formules',wb=>best(wb.sheets.flatMap(sh=>sh.findN('addition').map(A=>{
+  const ops=[['addition','+',(a,b)=>a+b],['soustraction','-',(a,b)=>a-b],['multiplication','*',(a,b)=>a*b],['division','/',(a,b)=>a/b],['puissance','^',(a,b)=>Math.pow(a,b)]];
+  const ck=ops.map(([n,op,fn])=>{const L=sh.find(c=>c.c===A.c&&nns(c.text)===n)[0];
+    if(!L)return C('Formule : '+n,false,'ligne introuvable');
+    const a=sh.val(L.r,L.c-1),b=sh.val(L.r,L.c+1),R=sh.at(L.r,L.c+2);
+    if(!R||!R.f)return C('Formule : '+n,false,'la cellule '+addr(L.r,L.c+2)+' doit contenir une formule');
+    const refs=refsCell(R.f,sh.name,L.r,L.c-1)&&refsCell(R.f,sh.name,L.r,L.c+1);
+    const opOk=F(R.f).includes(op)||(op==='^'&&hasFn(R.f,'POWER'));
+    const ok=refs&&opOk&&isNum(a)&&isNum(b)&&approx(R.v,fn(a,b));
+    return C('Formule : '+n,ok,ok?'':!refs?'utilisez les cellules des valeurs (ex. ='+addr(L.r,L.c-1)+op+addr(L.r,L.c+1)+')':!opOk?'opérateur attendu : '+op:'résultat attendu '+fmtNum(fn(a,b)));});
+  return{sheet:sh.name,checks:ck};
+}))));
+
+/* ---------- 6 Somme / Moyenne / % ---------- */
+function ctx6(sh){
+  const T=sh.findN('Tahiti Bob')[0];if(!T)return null;
+  let H=null;for(let r=T.r-1;r>=Math.max(1,T.r-10)&&!H;r--){const x=sh.find(c=>c.r===r&&norm(c.text).startsWith('total'))[0];if(x)H=x;}
+  if(!H)return null;
+  const mo=sh.find(c=>c.r===H.r&&norm(c.text).startsWith('moyenne'))[0],pc=sh.find(c=>c.r===H.r&&norm(c.text)==='%')[0];
+  const rows=[];for(let r=H.r+1;r<=T.r+5;r++){if(sh.txt(r,T.c))rows.push(r);else if(r>T.r)break;}
+  const sc=[];for(let c=T.c+1;c<H.c;c++)if(rows.every(r=>isNum(sh.val(r,c))))sc.push(c);
+  return{sh,T,H,mo,pc,rows,sc};
+}
+def('t6','Tableur 6 – Somme, moyenne et %',wb=>best(wb.sheets.map(sh=>{
+  const x=ctx6(sh);if(!x)return null;const{H,mo,pc,rows,sc}=x;const ck=[];
+  const sum=r=>sc.reduce((s,c)=>s+sh.val(r,c),0);
+  const chkCol=(col,label,exp,fnOk)=>{if(!col)return C(label,false,'colonne introuvable');
+    const bad=rows.filter(r=>{const c=sh.at(r,col.c);return !c||!c.f||!fnOk(c.f)||!approx(c.v,exp(r),1e-4);});
+    return C(label,!bad.length,bad.length?'à revoir : '+bad.slice(0,4).map(r=>addr(r,col.c)).join(', '):'');};
+  ck.push(chkCol(H,'Total avec SOMME',sum,f=>hasFn(f,'SUM')||/\+/.test(f)));
+  ck.push(chkCol(mo,'Moyenne avec MOYENNE',r=>sum(r)/sc.length,f=>hasFn(f,'AVERAGE')||/\//.test(f)));
+  ck.push(chkCol(pc,'Pourcentage (total / 120)',r=>sum(r)/120,f=>/\//.test(f)));
+  const badP=pc?rows.filter(r=>!wb.xf(sh.at(r,pc.c)).fmt.pct):[];
+  ck.push(C('Format % sur la colonne',pc&&!badP.length,badP.length?'à revoir : '+badP.slice(0,4).map(r=>addr(r,pc.c)).join(', '):''));
+  return{sheet:sh.name,checks:ck};
+})));
+
+/* ---------- 7 Graphiques ---------- */
+def('t7','Tableur 7 – Graphiques',wb=>{
+  const x=wb.sheets.map(ctx6).find(Boolean);if(!x)return null;
+  const sn=norm(x.sh.name);
+  const onData=a=>a&&(!a.sheet||norm(a.sheet)===sn);
+  const charts=wb.charts.filter(c=>c.groups.some(g=>g.series.some(s=>onData(parseArea(s.val)))));
+  if(!charts.length)return null;
+  const ck=[];const kinds=(c,re)=>c.groups.filter(g=>re.test(g.kind));
+  const totalCol=x.H.c,bart=x.rows.find(r=>norm(x.sh.txt(r,x.T.c))==='bart');
+  const c1=charts.find(c=>kinds(c,/^bar/).some(g=>g.series.some(s=>{const a=parseArea(s.val);return onData(a)&&a.c1===totalCol&&a.c2===totalCol&&a.r2-a.r1>=3;})));
+  ck.push(C('1. Histogramme des totaux',c1,c1?'':'histogramme basé sur la colonne Total introuvable'));
+  const c2=charts.find(c=>kinds(c,/^(pie|pie3D|doughnut|ofPie)Chart$/).some(g=>g.series.some(s=>{const a=parseArea(s.val);return onData(a)&&bart&&a.r1===bart&&a.r2===bart&&a.c2-a.c1>=3;})));
+  ck.push(C('2. Camembert de Bart',c2,c2?'':'secteurs basés sur la ligne de Bart introuvables'));
+  const scoreSer=g=>g.series.filter(s=>{const a=parseArea(s.val);return onData(a)&&a.c1===a.c2&&x.sc.includes(a.c1);}).length;
+  const c3=charts.find(c=>kinds(c,/^(line|line3D|scatter)Chart$/).some(g=>scoreSer(g)>=4));
+  ck.push(C('3. Courbes de progression A, B, C, D',c3,c3?'':'graphique en courbes avec les 4 tests introuvable'));
+  const c4=charts.find(c=>kinds(c,/^bar/).some(g=>/stacked/i.test(g.grouping)&&scoreSer(g)>=4));
+  ck.push(C('4. Histogramme empilé des résultats',c4,c4?'':'histogramme empilé avec les 4 tests introuvable'));
+  const found=[c1,c2,c3,c4].filter(Boolean);
+  const noTitle=found.filter(c=>!c.titled&&!(c.groups.reduce((n,g)=>n+g.series.length,0)===1&&!c.autoDel));
+  ck.push(C('Les graphiques ont un titre',found.length&&!noTitle.length,noTitle.length?noTitle.length+' graphique(s) sans titre':''));
+  return{sheet:x.sh.name,checks:ck};
+});
+
+/* ---------- 8 Pythagore ---------- */
+def('t8','Tableur 8 – Pythagore',wb=>best(wb.sheets.map(sh=>{
+  const g=n=>sh.find(c=>nns(c.text)===n+'=')[0];const A=g('a'),B=g('b'),Cc=g('c');if(!A||!B||!Cc)return null;
+  const a=sh.right(A.r,A.c),b=sh.right(B.r,B.c),R=sh.right(Cc.r,Cc.c);const ck=[];
+  if(!R||!R.f){ck.push(C('Formule du résultat C',false,'aucune formule à droite de « C = »'));return{sheet:sh.name,checks:ck};}
+  ck.push(C('Fonction RACINE',hasFn(R.f,'SQRT')));
+  ck.push(C('La formule utilise les cellules A et B',a&&b&&refsCell(R.f,sh.name,a.r,a.c)&&refsCell(R.f,sh.name,b.r,b.c)));
+  ck.push(C('A et B au carré',/\^2/.test(F(R.f))||hasFn(R.f,'POWER')||hasFn(R.f,'SUMSQ')||/([A-Z]+\d+)\*\1/.test(F(R.f).replace(/\$/g,''))));
+  const exp=a&&b&&isNum(a.v)&&isNum(b.v)?Math.sqrt(a.v*a.v+b.v*b.v):NaN;
+  ck.push(C('Résultat juste',approx(R.v,exp,1e-4),isNaN(exp)?'valeurs A et B introuvables':'attendu '+fmtNum(exp)));
+  ck[3].detail=ck[3].ok?'':ck[3].detail;
+  return{sheet:sh.name,checks:ck};
+})));
+
+/* ---------- 9 Budget ---------- */
+const POSTES=['loyer','menage','maladie','nourriture','loisirs'];
+def('t9','Tableur 9 – Budget',wb=>best(wb.sheets.flatMap(sh=>sh.findN('Salaire').map(S=>{
+  let HR=null;for(let r=S.r-1;r>=Math.max(1,S.r-4);r--)if(sh.find(c=>c.r===r&&norm(c.text)==='janvier').length){HR=r;break;}
+  if(!HR)return null;
+  const months=MOIS.slice(0,6).map(m=>sh.find(c=>c.r===HR&&norm(c.text)===m)[0]).filter(Boolean).map(c=>c.c);
+  if(months.length<6)return null;
+  const MC=(sh.find(c=>c.r===HR&&norm(c.text).startsWith('moyenne'))[0]||{}).c;
+  const rowOf=n=>{const x=sh.find(c=>c.c===S.c&&c.r>S.r&&c.r<S.r+16&&nns(c.text)===nns(n))[0];return x?x.r:null;};
+  const pr=POSTES.map(rowOf),DR=rowOf('Dépenses'),AR=rowOf('A disposition')||rowOf('À disposition'),TD=rowOf('Total dépenses'),TA=rowOf('Total à disposition')||rowOf('Total a disposition');
+  const ck=[];const v=(r,c)=>+sh.val(r,c)||0;
+  const isF=(r,c)=>{const x=sh.at(r,c);return x&&x.f;};
+  const okCells=(label,cells,exp)=>{const bad=cells.filter(([r,c])=>!r||!c||!isF(r,c)||!approx(sh.val(r,c),exp(r,c),1e-4));return C(label,cells.length&&!bad.length,bad.length?'à revoir : '+bad.slice(0,4).map(([r,c])=>r&&c?addr(r,c):'?').join(', '):'');};
+  const avg=r=>months.reduce((s,c)=>s+v(r,c),0)/6;
+  const dep=c=>pr.reduce((s,r)=>s+(r?v(r,c):0),0);
+  ck.push(okCells('Moyennes semestrielles de chaque poste',MC?[S.r,...pr].map(r=>[r,MC]):[[null,null]],r=>avg(r)));
+  ck.push(okCells('Dépenses de chaque mois (somme des postes)',DR?months.map(c=>[DR,c]):[[null,null]],(r,c)=>dep(c)));
+  ck.push(okCells('Montant à disposition chaque mois',AR?months.map(c=>[AR,c]):[[null,null]],(r,c)=>v(S.r,c)-dep(c)));
+  ck.push(okCells('Moyennes des dépenses et du montant à disposition',MC&&DR&&AR?[[DR,MC],[AR,MC]]:[[null,null]],r=>r===DR?months.reduce((s,c)=>s+dep(c),0)/6:months.reduce((s,c)=>s+v(S.r,c)-dep(c),0)/6));
+  const tv=r=>{if(!r)return null;const x=sh.right(r,S.c,8);return x;};
+  const td=tv(TD),ta=tv(TA);
+  ck.push(okCells('Total des dépenses',td?[[td.r,td.c]]:[[null,null]],()=>months.reduce((s,c)=>s+dep(c),0)));
+  ck.push(okCells('Total à disposition',ta?[[ta.r,ta.c]]:[[null,null]],()=>months.reduce((s,c)=>s+v(S.r,c)-dep(c),0)));
+  return{sheet:sh.name,checks:ck};
+}))));
+
+/* ---------- 10 Trier & filtrer ---------- */
+def('t10','Tableur 10 – Trier et filtrer',wb=>best(wb.sheets.filter(sh=>sh.findN('caisse').length).map(sh=>{
+  const ck=[];const af=sh.autoFilter;const H=sh.findN('caisse')[0];
+  ck.push(C('Filtre activé sur le tableau',!!af));
+  const c2500=sh.find(c=>c.r===H.r&&/2'?\s?500/.test(c.text.replace(/[’']/g,'')))[0];
+  let sorted=false,d='';
+  if(!c2500)d='colonne « 2500 » introuvable';
+  else{const vals=[];for(let r=H.r+1;r<H.r+200;r++){const x=sh.val(r,c2500.c);if(x===null||x==='')break;if(isNum(x))vals.push(x);}
+    sorted=vals.length>3&&vals.every((x,i)=>!i||x>=vals[i-1]);
+    if(af&&af.sort&&af.sort.area&&af.sort.area.c1===c2500.c&&af.sort.desc)sorted=false;
+    d=sorted?'':'les primes de la franchise 2500 ne sont pas en ordre croissant';}
+  ck.push(C('Tri croissant sur la franchise 2500 CHF',sorted,d));
+  const t10=af?af.cols.find(c=>c.top10):null;
+  ck.push(C('Filtre « 10 premiers »',!!t10,t10?(t10.top10.val!==10?'valeur : '+t10.top10.val:''):''));
+  ck.push(I('Les réponses aux questions 1, 3 et 4 et la capture d’écran sont envoyées par courriel','non évalué ici'));
+  return{sheet:sh.name,checks:ck};
+})));
+
+/* ---------- 11 Mise en forme conditionnelle ---------- */
+def('t11','Tableur 11 – Mise en forme conditionnelle',wb=>best(wb.sheets.filter(sh=>sh.findN('Alphonsine').length&&sh.find(c=>nns(c.text).startsWith('resultat(')).length).map(sh=>{
+  const heads=sh.find(c=>nns(c.text).startsWith('resultat('));
+  const dataCells=[];for(const h of heads)for(let r=h.r+1;r<h.r+40;r++){const v=sh.val(r,h.c);if(!isNum(v))break;dataCells.push([r,h.c]);}
+  const types=new Set();for(const cf of sh.cf)if(cf.areas.some(a=>dataCells.some(([r,c])=>inArea(a,r,c))))types.add(cf.type);
+  const other=new Set(sh.cf.map(x=>x.type));
+  const ck=[];
+  const t=(ty,label)=>C(label,types.has(ty),!types.has(ty)&&other.has(ty)?'appliquée, mais pas sur la colonne Résultat':'');
+  ck.push(t('dataBar','Barres de données'));ck.push(t('colorScale','Nuances de couleurs'));ck.push(t('iconSet','Jeux d’icônes'));
+  return{sheet:sh.name,checks:ck};
+})));
+
+/* ---------- 12 / 13 / 14 SI ---------- */
+function ageTables(sh){
+  const out=[];
+  for(const A of sh.findN('Age')){
+    const T=sh.find(c=>c.r===A.r&&c.c>A.c&&c.c<=A.c+3&&nns(c.text)==='tarif')[0];if(!T)continue;
+    const rows=[];for(let r=A.r+1;r<A.r+60;r++){const v=sh.val(r,A.c);if(!isNum(v))break;rows.push({r,age:v,cell:sh.at(r,T.c)});}
+    if(rows.length>=3)out.push({A,T,rows});
+  }
+  return out;
+}
+function tarifCell(sh,label){const L=sh.find(c=>nns(c.text).startsWith(nns(label)))[0];if(!L)return null;const x=sh.right(L.r,L.c,3);return x&&isNum(x.v)?x:null;}
+function siChecks(sh,tab,tcells,expFn,fnCheck){
+  const ck=[];const rows=tab.rows;
+  ck.push(fnCheck(rows));
+  const bad=[];let rel=false;
+  const tRefs=f=>formulaRefs(f||'').filter(a=>(!a.sheet||norm(a.sheet)===norm(sh.name))&&tcells.some(t=>t&&inArea(a,t.r,t.c)));
+  const first=rows.find(x=>x.cell&&x.cell.f);const none=!first||!tRefs(first.cell.f).length;
+  for(const x of rows){const f=x.cell&&x.cell.f;if(!f){bad.push(x);continue;}
+    const refs=tRefs(f);const others=formulaRefs(f).filter(a=>!(a.c1===tab.A.c&&a.r1===x.r));
+    if(!refs.length||!refs.every(a=>a.absR)||others.some(a=>!a.absR)){bad.push(x);if(others.some(a=>!a.absR))rel=true;}}
+  ck.push(C('Références absolues vers les cellules des tarifs ($)',!bad.length,none?'la formule doit utiliser les cellules des tarifs, pas des montants tapés':bad.length?(rel?'il manque les $ : en recopiant la formule, les références aux tarifs se décalent – ':'')+'à revoir : '+listAddr(bad.map(x=>({r:x.r,c:tab.T.c}))):''));
+  const wrong=rows.filter(x=>!x.cell||!isNum(x.cell.v)||!approx(x.cell.v,expFn(x.age)));
+  ck.push(C('Tarifs justes pour toutes les personnes',!wrong.length&&tcells.every(Boolean),!tcells.every(Boolean)?'cellules des tarifs introuvables':wrong.length?'à revoir : '+listAddr(wrong.map(x=>({r:x.r,c:tab.T.c}))):''));
+  return ck;
+}
+const allF=(rows,pred,label,det)=>{const bad=rows.filter(x=>!x.cell||!x.cell.f||!pred(x.cell.f));return C(label,!bad.length,bad.length?det+' – à revoir : '+listAddr(bad.map(x=>({r:x.r,c:x.cell?x.cell.c:0}))):'');};
+const hasLabel=(sh,s)=>sh.find(c=>nns(c.text).startsWith(nns(s))).length>0;
+const is14=sh=>sh.find(c=>/^65\s*\+/.test(norm(c.text))||/^16\s*-\s*64/.test(norm(c.text))).length>0;
+def('t12','Tableur 12 – Fonction SI',wb=>best(wb.sheets.filter(sh=>hasLabel(sh,'tarif enfant')&&!hasLabel(sh,'tarif avs')&&!is14(sh)).flatMap(sh=>{
+  const tA=tarifCell(sh,'tarif adulte'),tE=tarifCell(sh,'tarif enfant');
+  return ageTables(sh).map(tab=>({sheet:sh.name,checks:siChecks(sh,tab,[tA,tE],age=>age<16?tE.v:tA.v,rows=>allF(rows,f=>hasFn(f,'IF'),'Fonction SI dans toute la colonne','fonction SI absente'))}));
+})));
+def('t13','Tableur 13 – SI imbriqués',wb=>best(wb.sheets.filter(sh=>hasLabel(sh,'tarif avs')&&!is14(sh)).flatMap(sh=>{
+  const tA=tarifCell(sh,'tarif adulte'),tE=tarifCell(sh,'tarif enfant'),tV=tarifCell(sh,'tarif avs');
+  return ageTables(sh).map(tab=>({sheet:sh.name,checks:siChecks(sh,tab,[tA,tE,tV],age=>age<16?tE.v:age<65?tA.v:tV.v,rows=>allF(rows,f=>countFn(f,'IF')>=2,'Deux fonctions SI imbriquées','il faut un SI dans le SI'))}));
+})));
+def('t14','Tableur 14 – SI.CONDITIONS',wb=>best(wb.sheets.filter(is14).flatMap(sh=>{
+  const lab=re=>{const L=sh.find(c=>re.test(norm(c.text)))[0];if(!L)return null;const x=sh.right(L.r,L.c,2);return x&&isNum(x.v)?x:null;};
+  const t=[lab(/^0\s*-\s*5/),lab(/^6\s*-\s*15/),lab(/^16\s*-\s*64/),lab(/^65\s*\+/)];
+  return ageTables(sh).filter(tab=>tab.rows.some(x=>x.cell&&x.cell.f)).map(tab=>({sheet:sh.name,checks:siChecks(sh,tab,t,age=>age<6?t[0].v:age<16?t[1].v:age<65?t[2].v:t[3].v,rows=>allF(rows,f=>hasFn(f,'IFS'),'Fonction SI.CONDITIONS dans toute la colonne','SI.CONDITIONS absente'))}));
+})));
+
+/* ---------- 15 CONCAT ---------- */
+function ctx15(sh){
+  const E=sh.find(c=>nns(c.text).startsWith('employ'))[0];if(!E)return null;
+  const col=n=>(sh.find(c=>c.r===E.r&&nns(c.text)===n)[0]||{}).c;
+  const cn=col('nom'),cp=col('prenom'),cs=col('service');if(!cn||!cp||!cs)return null;
+  let cv=null;for(let c=1;c<E.c;c++){if(c!==cn&&c!==cp&&c!==cs&&sh.txt(E.r,c)){cv=c;break;}}
+  const rows=[];for(let r=E.r+1;r<E.r+80;r++){if(!sh.txt(r,cn))break;rows.push(r);}
+  return{E,cn,cp,cs,cv,rows};
+}
+def('t15','Tableur 15 – CONCAT',wb=>best(wb.sheets.map(sh=>{
+  const x=ctx15(sh);if(!x||!x.rows.length)return null;const{E,cn,cp,cs,cv,rows}=x;const ck=[];
+  const cells=rows.map(r=>sh.at(r,E.c));
+  const noF=rows.filter((r,i)=>!cells[i]||!cells[i].f||!(hasFn(cells[i].f,'CONCAT')||hasFn(cells[i].f,'CONCATENATE')||/&/.test(cells[i].f)));
+  ck.push(C('Fonction CONCAT dans la colonne',!noF.length,noF.length?'à revoir : '+noF.slice(0,4).map(r=>addr(r,E.c)).join(', '):''));
+  const exp=r=>[cv?sh.txt(r,cv):'',sh.txt(r,cp),sh.txt(r,cn)].filter(Boolean).join(' ')+' - '+sh.txt(r,cs);
+  const wrong=rows.filter((r,i)=>!cells[i]||String(cells[i].v??'')!==exp(r));
+  const w0=wrong[0];
+  ck.push(C('Texte obtenu : civilité, prénom, NOM - service',!wrong.length,wrong.length?'ex. '+addr(w0,E.c)+' : « '+(sh.txt(w0,E.c)||'(vide)')+' » au lieu de « '+exp(w0)+' »':''));
+  return{sheet:sh.name,checks:ck};
+})));
+
+/* ---------- 16 Menu déroulant ---------- */
+function dvSource(wb,sh,f1){
+  if(!f1)return null;let s=f1.replace(/^=/,'');
+  if(wb.names[norm(s)])s=wb.names[norm(s)].replace(/^=/,'');
+  const a=parseArea(s);if(!a)return{literal:s.replace(/^"|"$/g,'').split(/[;,]/)};
+  const tsh=a.sheet?wb.sheet(a.sheet):sh;if(!tsh)return null;
+  const vals=[];for(let r=a.r1;r<=Math.min(a.r2,a.r1+500);r++)for(let c=a.c1;c<=Math.min(a.c2,a.c1+5);c++){const t=tsh.txt(r,c);if(t)vals.push(t);}
+  return{sheet:tsh,area:a,vals};
+}
+const dvOn=(sh,r,c)=>sh.dv.find(d=>d.type==='list'&&d.areas.some(a=>inArea(a,r,c)));
+def('t16','Tableur 16 – Menu déroulant',wb=>best(wb.sheets.map(sh=>{
+  const N=sh.find(c=>nns(c.text)==='nom-service')[0];if(!N)return null;
+  const K=sh.find(c=>c.r===N.r&&nns(c.text)==='commande')[0];if(!K)return null;
+  const D=sh.find(c=>c.r===N.r&&nns(c.text)==='date')[0],Q=sh.find(c=>c.r===N.r&&/^(qte|quantite)/.test(nns(c.text)))[0];
+  const ck=[];const span=[...Array(12)].map((_,k)=>N.r+1+k);
+  const emp=wb.sheets.map(ctx15).find(x=>x&&x.rows.length);
+  const empSh=wb.sheets.find(s=>{const x=ctx15(s);return x&&x.rows.length;});const empShName=empSh?empSh.name:null;
+  const nDv=span.filter(r=>dvOn(sh,r,N.c));const d0=nDv.length?dvOn(sh,nDv[0],N.c):null;const src=d0?dvSource(wb,sh,d0.f1):null;
+  const srcOk=src&&src.vals&&src.vals.some(v=>/ - /.test(v));
+  ck.push(C('Menu déroulant « Nom - Service » relié à la feuille CONCAT',nDv.length>=3&&srcOk,!nDv.length?'aucun menu déroulant dans la colonne':nDv.length<3?'recopiez le menu sur toute la colonne':!srcOk?'la source doit être la colonne « Employé·e - Service »':''));
+  const shortest=nDv.map(r=>dvSource(wb,sh,dvOn(sh,r,N.c).f1)).filter(x=>x&&x.vals).reduce((m,x)=>x.vals.length<m.vals.length?x:m,src||{vals:[]});
+  if(srcOk&&emp&&shortest.vals.length<emp.rows.length)ck.push(W('Une liste ne contient que '+shortest.vals.length+' employé·e·s sur '+emp.rows.length,'sélectionnez toute la colonne'+(empShName?' de la feuille « '+empShName+' »':'')));
+  const kDv=span.filter(r=>dvOn(sh,r,K.c));const k0=kDv.length?dvOn(sh,kDv[0],K.c):null;const ks=k0?dvSource(wb,sh,k0.f1):null;
+  const matOk=ks&&ks.sheet&&ks.sheet!==sh&&ks.vals.length>=5;
+  ck.push(C('Feuille « Matériel » avec la liste du matériel',matOk||wb.sheets.some(s=>s.findStart('materiel de bureau').length),''));
+  ck.push(C('Menu déroulant « Commande » relié à la liste du matériel',kDv.length>=1&&matOk,!kDv.length?'aucun menu déroulant dans la colonne Commande':!matOk?'la source doit être la liste de la feuille Matériel':''));
+  const filled=span.filter(r=>sh.txt(r,N.c)&&sh.txt(r,K.c)&&D&&isNum(sh.val(r,D.c))&&Q&&isNum(sh.val(r,Q.c)));
+  ck.push(C('Quelques commandes saisies (nom, date, quantité, commande)',filled.length>=2,filled.length<2?filled.length+' ligne(s) complète(s), il en faut au moins 2':''));
+  return{sheet:sh.name,checks:ck};
+})));
+
+/* ---------- 17-18 RECHERCHEV / facture ---------- */
+def('t17','Tableur 17-18 – RECHERCHEV et facture',wb=>best(wb.sheets.map(sh=>{
+  if(!sh.find(c=>nns(c.text).startsWith('facturen')).length||!sh.findStart('total ttc').length)return null;
+  const R=sh.find(c=>nns(c.text)==='ref')[0];if(!R)return null;
+  const h=re=>(sh.find(c=>c.r===R.r&&re.test(nns(c.text)))[0]||{}).c;
+  const cN=h(/^nomduproduit/),cQ=h(/^(qte|quantite)/),cP=h(/^prixunit/),cM=h(/^montant/);
+  const lab=s=>{const L=sh.findStart(s).find(c=>c.r>R.r);if(!L)return null;let v=null;for(let c=L.c+1;c<=L.c+6;c++){const x=sh.at(L.r,c);if(x&&(x.f||isNum(x.v)))v=x;}return v;};
+  const HT=lab('Total HT'),TVA=lab('TVA'),TTC=lab('Total TTC');
+  const endR=HT?HT.r:R.r+8;const rows=[];for(let r=R.r+1;r<endR;r++)rows.push(r);
+  const used=rows.filter(r=>sh.txt(r,R.c));
+  const ck=[];
+  const price=wb.sheets.find(s=>s!==sh&&s.findStart('liste de prix').length)||wb.sheets.find(s=>s!==sh&&s.findN('Réf').length&&s.findStart('prix unitaire').length);
+  ck.push(C('Liste de prix copiée dans le classeur',!!price));
+  const dv=rows.filter(r=>dvOn(sh,r,R.c));
+  ck.push(C('Menu déroulant dans la colonne Réf',dv.length>=5,dv.length?dv.length+' cellule(s) sur 5':'aucun menu déroulant'));
+  const vl=c=>{if(!c)return C('?',false);const bad=used.filter(r=>{const x=sh.at(r,c);return !x||!x.f||!hasFn(x.f,'VLOOKUP');});return bad;};
+  const b1=cN?vl(cN):used;ck.push(C('RECHERCHEV pour le nom du produit',used.length&&!b1.length,b1.length?'à revoir : '+b1.slice(0,4).map(r=>addr(r,cN||1)).join(', '):''));
+  const b2=cP?vl(cP):used;ck.push(C('RECHERCHEV pour le prix unitaire',used.length&&!b2.length,b2.length?'à revoir : '+b2.slice(0,4).map(r=>addr(r,cP||1)).join(', '):''));
+  const b3=used.filter(r=>{const m=cM&&sh.at(r,cM);return !m||!m.f||!cQ||!cP||!approx(m.v,(+sh.val(r,cQ)||0)*(+sh.val(r,cP)||0),1e-4);});
+  ck.push(C('Montant = quantité × prix',used.length&&!b3.length,b3.length?'à revoir : '+b3.slice(0,4).map(r=>addr(r,cM||1)).join(', '):''));
+  const sumM=rows.reduce((s,r)=>s+(cM?+sh.val(r,cM)||0:0),0);
+  ck.push(C('Total HT',HT&&HT.f&&approx(HT.v,sumM,1e-4),HT?'':'introuvable'));
+  ck.push(C('TVA 8,1 %',TVA&&TVA.f&&HT&&approx(TVA.v,HT.v*0.081,1e-3),TVA?'':'introuvable'));
+  ck.push(C('Total TTC',TTC&&TTC.f&&HT&&TVA&&approx(TTC.v,HT.v+TVA.v,1e-4),TTC?'':'introuvable'));
+  const full=rows.filter(r=>sh.txt(r,R.c)&&cQ&&isNum(sh.val(r,cQ)));
+  ck.push(C('Cinq lignes complétées (référence et quantité)',full.length>=5,full.length+' ligne(s)'));
+  return{sheet:sh.name,checks:ck};
+})));
+
+/* ---------- 19 TCD ---------- */
+def('t19','Tableur 19 – Tableaux croisés dynamiques',wb=>{
+  if(!wb.pivots.length)return null;const P=wb.pivots;
+  const has=(list,re)=>list.some(n=>re.test(nns(typeof n==='string'?n:n.name)));
+  const CAT=/^categ/,DATE=/date|jour|mois/,COM=/commer/,MONT=/montant/;
+  const ck=[];
+  ck.push(C('Somme des dépenses par catégorie',P.some(p=>has(p.rows,CAT)&&has(p.data,MONT)&&!p.pages.length)));
+  ck.push(C('Total dépensé par jour',P.some(p=>has(p.rows,DATE)&&has(p.data,MONT)&&!p.cols.length)));
+  const p3=P.find(p=>has(p.pages,CAT)&&has(p.rows,COM)&&has(p.data,MONT));
+  ck.push(C('Montants par commerçant, filtre Catégorie',!!p3,''));
+  if(p3){const sel=(p3.pages.find(x=>CAT.test(nns(x.name)))||{}).sel;ck.push(C('Filtre réglé sur « Divers »',sel&&norm(sel)==='divers',sel?'filtre actuel : '+sel:'aucune catégorie choisie dans le filtre'));}
+  ck.push(C('4e TCD : dates en lignes, commerçants en colonnes, filtre Catégorie',P.some(p=>has(p.rows,DATE)&&has(p.cols,COM)&&has(p.pages,CAT)&&has(p.data,MONT))));
+  return{sheet:[...new Set(wb.sheets.filter(s=>s.pivots.length).map(s=>s.name))].join(', '),checks:ck};
+});
+
+/* ============================== Étapes ============================== */
+/* Liens : à adapter si chaque consigne reçoit son propre lien */
+const DRIVE='https://drive.google.com/drive/folders/1m6MBR4JIev1YBJ_3nJ28MrC8QEznO-7Y';
+const PADLET='https://padlet.com/ateliertic/XL';
+const STEPS={
+  v1:{short:'V1',video:'rvg-ZsAqInk'},
+  v2:{short:'V2',video:'qpaDBrdUaks'},
+  v3:{short:'V3',video:'yvZW40-mu4c'},
+  t3:{short:'3',doc:'Tableur 3 – Format données'},
+  t4:{short:'4',doc:'Tableur 4 – Remplissage automatique'},
+  t5:{short:'5',doc:'Tableur 5 – Formules'},
+  t6:{short:'6',doc:'Tableur 6 – Somme – Moyenne'},
+  t7:{short:'7',doc:'Tableur 7 – Graphiques',extra:'Les graphiques se font à partir du tableau de l’exercice 6.'},
+  t8:{short:'8',doc:'Tableur 8 – Pythagore'},
+  t9:{short:'9',doc:'Tableur 9 – Budget'},
+  t10:{short:'10',doc:'Tableur 10 – Trier & Filtrer',padlet:'« 10 - Primes d’assurance maladie »',extra:'Les réponses et la capture d’écran sont à envoyer par courriel, comme indiqué dans la consigne.'},
+  t11:{short:'11',doc:'Tableur 11 – Mise en forme conditionnelle'},
+  t12:{short:'12',doc:'Tableur 12 – Si'},
+  t13:{short:'13',doc:'Tableur 13 – Si multiples'},
+  t14:{short:'14',doc:'Tableur 14 – SI.CONDITIONS'},
+  t15:{short:'15',doc:'Tableur 15 – CONCATENER'},
+  t16:{short:'16',doc:'Tableur 16 – Menu déroulant'},
+  t17:{short:'17-18',doc:'Tableur 17 – Recherche V',padlet:'« 17 - Recherche V » et « 18 - Facture »'},
+  t19:{short:'19',doc:'Tableur 19 – Tableau croisé dynamique (TCD)',padlet:'« 19 - Dépenses carte de crédit »'}
+};
+/* ============================== Code de progression ============================== */
+function encode(mask){const s=mask.toString(36).toUpperCase();let k=7;for(const c of s)k=(k*31+c.charCodeAt(0))%36;return 'TAB-'+s+k.toString(36).toUpperCase();}
+function decode(code){const m=String(code||'').toUpperCase().replace(/\s/g,'').match(/^(?:TAB-?)?([0-9A-Z]+)$/);if(!m)return null;const s=m[1].slice(0,-1);if(!s)return null;const mask=parseInt(s,36);if(encode(mask)!=='TAB-'+m[1])return null;return mask;}
+
+/* ============================== Interface ============================== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='evaluation-tableur';
+let state={mask:0,nom:''};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.mask==='number')state=s;}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}};
+const isDone=i=>!!(state.mask&(1<<i));
+const current=()=>{let i=0;while(i<EX.length&&isDone(i))i++;return i;};
+const passed=res=>res&&res.checks.filter(c=>c.kind==='check').every(c=>c.ok);
+
+function card(ex,res,open){
+  const pts=res.checks.filter(c=>c.kind==='check'),ok=pts.filter(c=>c.ok).length,done=ok===pts.length;
+  const li=res.checks.map(c=>{const k=c.kind==='check'?(c.ok?'ok':'ko'):c.kind;const ic={ok:'✓',ko:'✗',warn:'!',info:'i'}[k];
+    const det=c.kind==='check'&&c.ok&&!c.keep?'':c.detail;return `<li class="${k}"><span class="ic ${k}">${ic}</span><span><span class="lab">${esc(c.label)}</span>${det?`<span class="det">${esc(det)}</span>`:''}</span></li>`;}).join('');
+  return `<details class="ex"${open?' open':''}><summary><span class="t">${esc(ex.title)}<br><span class="sh">Feuille « ${esc(res.sheet)} »</span></span><span class="pill ${done?'ok':'ko'}">${done?'Réussi':'À compléter'}</span><span class="pts">${ok} / ${pts.length}</span></summary><ul>${li}</ul></details>`;
+}
+function renderSteps(){
+  const cur=current();
+  $('steps').innerHTML=EX.map((ex,i)=>{const cl=isDone(i)?'done':i===cur?'cur':'todo';
+    return `<li class="${cl}" title="${esc(ex.title)}">${isDone(i)?'✓ ':''}${esc(STEPS[ex.id].short)}</li>`;}).join('');
+  const n=EX.filter((_,i)=>isDone(i)).length;
+  $('mycode').innerHTML=n?`${n} étape(s) validée(s) sur ${EX.length} · Votre code : <b>${encode(state.mask)}</b> <span class="hint">(notez-le si vous changez d’ordinateur)</span>`:'';
+}
+function renderStep(){
+  const i=current();
+  if(i>=EX.length){
+    $('stepBody').innerHTML=`<h2 class="steptitle">Toutes les étapes sont validées</h2><p>Bravo ! Vous avez terminé l’évaluation Tableur. Votre code final : <b class="codebig">${encode(state.mask)}</b></p><p class="hint">Vous pouvez encore déposer votre classeur pour voir l’évaluation complète.</p>`;
+    return;
+  }
+  const ex=EX[i],s=STEPS[ex.id];let h=`<p class="stepnum">Étape ${i+1} sur ${EX.length}</p><h2 class="steptitle">${esc(ex.title)}</h2><ol class="todo-list">`;
+  if(s.video){
+    h+=`<li>Regardez la vidéo.</li><li>Reproduisez l’exercice de la vidéo sur une nouvelle feuille de votre classeur Excel.</li><li>Enregistrez votre classeur au format .xlsx et déposez-le ci-dessous pour l’évaluer.</li></ol>
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${s.video}?rel=0" title="${esc(ex.title)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <p class="vlink"><a href="https://youtu.be/${s.video}" target="_blank" rel="noopener">La vidéo ne s’affiche pas ? Ouvrez-la sur YouTube</a></p>`;
+  }else{
+    h+=`<li>Ouvrez la consigne « ${esc(s.doc)} » dans le <a href="${DRIVE}" target="_blank" rel="noopener">dossier des consignes</a>.</li>`;
+    if(s.padlet)h+=`<li>Sur le <a href="${PADLET}" target="_blank" rel="noopener">padlet</a>, utilisez la vignette ${esc(s.padlet)}.</li>`;
+    h+=`<li>Réalisez l’exercice sur une nouvelle feuille de votre classeur Excel.</li><li>Enregistrez votre classeur au format .xlsx et déposez-le ci-dessous pour l’évaluer.</li></ol>`;
+    if(s.extra)h+=`<p class="hint">${esc(s.extra)}</p>`;
+  }
+  h+=`<p class="hint">Gardez toujours le même classeur : il regroupe tous vos exercices.</p>`;
+  $('stepBody').innerHTML=h;
+}
+async function handle(file){
+  $('err').textContent='';
+  if(!/\.xlsx$/i.test(file.name)){$('err').textContent='Ce fichier n’est pas un classeur .xlsx. Enregistrez-le au format Excel (.xlsx) puis recommencez.';return;}
+  let wb;
+  try{wb=await loadWorkbook(await file.arrayBuffer());}catch(e){console.error(e);$('err').textContent='Impossible de lire ce fichier. Vérifiez qu’il s’agit bien d’un classeur Excel (.xlsx), fermé avant le dépôt.';return;}
+  const results=EX.map(ex=>{try{return ex.run(wb);}catch(e){console.error(ex.id,e);return null;}});
+  const start=current();let i=start;const now=[];
+  while(i<EX.length&&passed(results[i])){state.mask|=(1<<i);now.push(i);i++;}
+  save();
+  const d=new Date(),p2=n=>String(n).padStart(2,'0');
+  const when=p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear()+' à '+p2(d.getHours())+':'+p2(d.getMinutes());
+  let h=`<section class="panel result"><div class="summary"><span class="big">Résultat du dépôt</span><span>${state.nom?esc(state.nom)+' · ':''}${esc(file.name)} · ${when}</span></div>`;
+  if(start>=EX.length)h+=`<p>Toutes les étapes étaient déjà validées.</p>`;
+  else if(now.length){
+    h+=`<div class="banner ok">${now.length>1?'Étapes validées':'Étape validée'} : ${now.map(k=>esc(EX[k].title)).join(', ')}</div>`;
+    h+=now.map(k=>card(EX[k],results[k],false)).join('');
+    h+=i<EX.length?`<p class="next">Étape suivante : <b>${esc(EX[i].title)}</b> – voir ci-dessous.</p>`:`<div class="banner ok">Toutes les étapes sont validées. Bravo !</div>`;
+  }
+  if(i<EX.length&&i===start||(i<EX.length&&results[i])){
+    if(results[i])h+=`<div class="banner ko">${esc(EX[i].title)} : pas encore réussi. Corrigez votre classeur, enregistrez-le, puis déposez-le à nouveau.</div>`+card(EX[i],results[i],true);
+    else if(!now.length)h+=`<div class="banner ko">L’exercice « ${esc(EX[i].title)} » n’a pas été trouvé dans votre classeur. Vérifiez que vous l’avez bien réalisé et que le fichier est enregistré.</div>`;
+  }
+  const found=EX.map((ex,k)=>[ex,results[k]]).filter(x=>x[1]);
+  if(found.length)h+=`<details class="full"><summary>Évaluation complète du classeur (${found.length} exercice(s) trouvé(s))</summary>${found.map(([ex,r])=>card(ex,r,false)).join('')}</details>`;
+  h+=`</section>`;
+  $('out').innerHTML=h;
+  renderSteps();renderStep();
+  $('out').scrollIntoView({behavior:'smooth'});
+}
+$('nom').value=state.nom||'';
+$('nom').oninput=()=>{state.nom=$('nom').value.trim();save();};
+$('useCode').onclick=()=>{const m=decode($('code').value);if(m===null){$('codeErr').textContent='Ce code n’est pas valable. Vérifiez-le.';return;}
+  $('codeErr').textContent='';state.mask=m;save();$('out').innerHTML='';renderSteps();renderStep();$('code').value='';document.querySelector('.resume').open=false;$('steppanel').scrollIntoView({behavior:'smooth'});};
+const drop=$('drop'),fi=$('file');
+drop.onclick=()=>fi.click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click();}};
+fi.onchange=()=>{if(fi.files[0])handle(fi.files[0]);fi.value='';};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over');};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files[0])handle(e.dataTransfer.files[0]);};
+renderSteps();renderStep();
+</script>
+</body>
+</html>
