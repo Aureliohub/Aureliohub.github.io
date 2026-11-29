@@ -347,7 +347,7 @@ kbd{font-family:var(--sans);font-size:.82rem;background:var(--gris-fond);border:
 <header class="tete">
   <span class="pil">Informatique · PAI · traitement de texte</span>
   <div class="tete-texte">
-    <h1 title="v16">Texte long : contrôle de votre mise en forme</h1>
+    <h1 title="v17">Texte long : contrôle de votre mise en forme</h1>
     <p><span class="insecable">Déposez vos fichiers, ils sont analysés dans votre navigateur (rien n’est envoyé sur Internet).</span>
       <span class="insecable">Vous obtenez votre note ainsi que la liste des corrections à apporter.</span></p>
   </div>
@@ -1538,7 +1538,11 @@ async function traiter(f){
     const pages = app ? parseInt((app.match(/<Pages>(\d+)<\/Pages>/) || [])[1], 10) : NaN;
     const zones = await lireZones(zip, docXml, st, lireSi);
     const r = analyser(paras, zones, isNaN(pages) ? null : pages);
-    dernierDocx = { entete: norm(zones.entetes.flat().map(p => p.texte).join(" ")) };
+    {
+      const pe = zones.entetes.flat().filter(p => p.texte.trim());
+      const j = pe.length ? (aDroite(pe[0]) ? "à droite" : pe[0].jc === "center" ? "centré" : "à gauche") : null;
+      dernierDocx = { entete: norm(pe.map(p => p.texte).join(" ")), alignement: j };
+    }
     afficher(r, f.name);
   }catch(e){
     if(!["archive","docx","xml","navigateur","horssujet"].includes(e.message)) console.error(e);
@@ -1581,6 +1585,30 @@ const nomFormat = (l, h) => {
   return (f ? f[0] : Math.round(mm(l) / 10) + " × " + Math.round(mm(h) / 10) + " cm") + (l > h ? " paysage" : " portrait");
 };
 
+/* Word découpe souvent un mot en plusieurs morceaux (« g », « éné », « ré par C », « hatGPT_ ») :
+   on ne met une espace entre deux morceaux que s'ils sont sur deux lignes ou séparés par un vrai blanc */
+function assembler(items){
+  let t = "", prec = null;
+  for(const it of items){
+    if(prec){
+      const taille = Math.hypot(it.transform[0], it.transform[1]) || it.height || 10;
+      const autreLigne = Math.abs(it.transform[5] - prec.transform[5]) > taille * .5;
+      const blanc = it.transform[4] - (prec.transform[4] + prec.width);
+      if(autreLigne || blanc > taille * .2 || prec.hasEOL) t += " ";
+    }
+    t += it.str;
+    prec = it;
+  }
+  return t;
+}
+/* alignement d'une ligne par rapport aux marges du texte de la page */
+function alignementLigne(x0, x1, L, R){
+  if(Math.abs(x1 - R) < 12 && x0 > (L + R) / 2) return "à droite";
+  if(Math.abs(x0 - L) < 12) return "à gauche";
+  if(Math.abs((x0 + x1) / 2 - (L + R) / 2) < 15) return "centré";
+  return null;
+}
+
 async function lirePDF(buf){
   const u8 = new Uint8Array(buf);
   if(new TextDecoder("latin1").decode(u8.subarray(0, 5)) !== "%PDF-") throw new Error("pdf");
@@ -1594,7 +1622,7 @@ async function lirePDF(buf){
     const items = tc.items.filter(it => it.str && it.str.trim());
     const xs = items.map(it => it.transform[4]), xe = items.map(it => it.transform[4] + it.width);
     pages.push({ l:vp.width, h:vp.height, vue:pg.view, items,
-                 texte:items.map(it => it.str).join(" "),
+                 texte:assembler(items),
                  x0:xs.length ? Math.min(...xs) : 0, x1:xe.length ? Math.max(...xe) : 0,
                  liens:(await pg.getAnnotations()).filter(a => a.subtype === "Link") });
   }
@@ -1630,10 +1658,25 @@ async function traiterPDF(f){
       const pb = [];
       if(restes) pb.push("il contient encore " + pluriel(restes, "fois", "fois") + " « traîtement »");
       if(!entete) pb.push("il n’a pas d’en-tête « généré par ChatGPT_ »");
-      else if(dernierDocx && dernierDocx.entete && cle(dernierDocx.entete) !== cle(entete[0]))
-        pb.push("son en-tête « " + entete[0] + " » n’est pas celui du document Word déposé (« " + dernierDocx.entete + " »)");
-      lignes.push(pb.length ? [false, "Le PDF ne correspond pas au document mis en forme : " + pb.join(" ; ") + "."]
-                            : [true, "Le PDF correspond au document mis en forme."]);
+      const ecartsDocx = [];
+      if(entete && dernierDocx && dernierDocx.entete){
+        if(cle(dernierDocx.entete) !== cle(entete[0]))
+          ecartsDocx.push("l’en-tête n’a pas le même texte (« " + entete[0] + " » dans le PDF, « " + dernierDocx.entete + " » dans le .docx)");
+        // position de l'en-tête dans le PDF : ligne du haut de la première page qui contient « généré »
+        const p = pages[0], haut = p.items.filter(it => it.transform[5] > p.h * .85);
+        const ligne = haut.filter(it => Math.abs(it.transform[5] - (haut.find(x => /g/i.test(x.str)) || haut[0] || {transform:[0,0,0,0,0,-1]}).transform[5]) < 2);
+        const corps = p.items.filter(it => it.transform[5] < p.h * .85 && it.transform[5] > p.h * .12);
+        if(ligne.length && corps.length && dernierDocx.alignement){
+          const L = Math.min(...corps.map(it => it.transform[4])), R = Math.max(...corps.map(it => it.transform[4] + it.width));
+          const x0 = Math.min(...ligne.map(it => it.transform[4])), x1 = Math.max(...ligne.map(it => it.transform[4] + it.width));
+          const a = alignementLigne(x0, x1, L, R);
+          if(a && a !== dernierDocx.alignement)
+            ecartsDocx.push("l’en-tête n’a pas le même alignement (" + a + " dans le PDF, " + dernierDocx.alignement + " dans le .docx)");
+        }
+      }
+      if(pb.length) lignes.push([false, "Le PDF ne correspond pas au document mis en forme : " + pb.join(" ; ") + "."]);
+      else if(ecartsDocx.length) lignes.push([false, "Le PDF ne correspond pas au document .docx : " + ecartsDocx.join(" ; ") + "."]);
+      else lignes.push([true, "Le PDF correspond au document mis en forme" + (dernierDocx ? " et au .docx déposé." : ".")]);
     }
 
     /* 2. des pages A4 portrait, remplies comme dans Word */
@@ -1664,15 +1707,21 @@ async function traiterPDF(f){
           return cx >= x1 - 1 && cx <= x2 + 1 && y >= y1 - 3 && y <= y2 + 3;
         }).map(it => it.str).join(" ")).replace(/[.…\s]*\d+\s*$/, "").replace(/\.{2,}.*/, "").trim();
         const cible = a.cible !== null ? pages[a.cible] : null;
-        const k = cle(t).slice(0, 22);
-        if(cible && k && cle(cible.texte).includes(k)) justes++;
-        else faux.push(t || "un lien");
+        // comparaison sur les seules lettres : la lecture du PDF peut ajouter ou ôter des espaces (« Plates - formes »)
+        const lettres = x => cle(x).replace(/[^\p{L}\p{N}]/gu, "");
+        const k = lettres(t).slice(0, 20);
+        if(cible && k && lettres(cible.texte).includes(k)) justes++;
+        else faux.push({ t: t || "un titre", page: a.cible !== null ? a.cible + 1 : null });
       }
       const ATTENDU = 19;
       let l;
       if(!internes.length) l = [false, "Table des matières : elle n’est pas cliquable, le PDF ne contient aucun lien."];
-      else if(faux.length) l = [false, "Table des matières : " + pluriel(faux.length, "titre") + " sur " + internes.length +
-                                   " ne mène" + (faux.length > 1 ? "nt" : "") + " pas à la bonne page, par exemple « " + extrait(faux[0], 50) + " »."];
+      else if(faux.length){
+        const f0 = faux[0];
+        l = [false, "Table des matières : " + (faux.length === 1 ? "un lien" : faux.length + " liens sur " + internes.length) +
+             " ne mène" + (faux.length > 1 ? "nt" : "") + " pas au bon titre : un clic sur « " + extrait(f0.t, 50) + " » " +
+             (f0.page ? "ouvre la page " + f0.page + ", où ce titre ne se trouve pas." : "ne mène à aucune page.")];
+      }
       else if(justes < ATTENDU) l = [false, "Table des matières : seuls " + justes + " titres sur " + ATTENDU + " sont cliquables."];
       else l = [true, "Table des matières : les " + justes + " titres mènent chacun à leur page."];
       lignes.push(l);
