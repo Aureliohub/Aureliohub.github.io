@@ -96,6 +96,7 @@ a:hover{text-decoration:underline}
 }
 .depot[hidden]{display:none}
 /* deux champs côte à côte : le document Word (noté) et le PDF (table cliquable) */
+.depots[hidden]{display:none}
 .depots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .depots .num-depot{display:block;font-size:.82rem;color:var(--gris);margin-bottom:8px}
 .pilcrow.pdf-ico{font-size:1.15rem;font-weight:700;letter-spacing:.02em;color:var(--revision);line-height:2.6rem;font-family:var(--sans)}
@@ -337,6 +338,31 @@ kbd{font-family:var(--sans);font-size:.82rem;background:var(--gris-fond);border:
   .ap-num span{background:#fff!important;color:var(--revision)!important}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- deux colonnes de résultats : le .docx à gauche, le PDF à droite ---------- */
+.deux-col .bloc-corr{grid-row:auto;position:static;max-height:none;overflow:visible;padding:0}
+.deux-col .bloc-pdf{min-width:0}
+@media (min-width:1060px){
+  .deux-col{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .deux-col .bloc-corr{grid-column:1;grid-row:1}
+  .deux-col .bloc-pdf{grid-column:2;grid-row:1}
+}
+ol.corrections li.verif{padding-left:58px;cursor:default}
+ol.corrections li.verif b i{box-shadow:none;font-size:1rem}
+ol.corrections li.verif.ok b i{color:var(--acquis)}
+ol.corrections li.verif.ko b i{color:var(--revision)}
+ol.corrections li.info{background:none;padding:6px 0 0;cursor:default}
+ol.corrections li.info em{font-size:.88rem}
+.depot.charge{border-style:solid;border-color:var(--acquis);background:#F2FAF5}
+.depot.charge b{color:var(--acquis)}
+.attente{text-align:center;color:var(--gris);font-size:.92rem;margin:12px auto 0;max-width:900px}
+.attente[hidden]{display:none}
+@media print{
+  .deux-col{display:grid!important;grid-template-columns:1fr 1fr;gap:8mm}
+  ol.corrections li.verif{padding-left:20pt}
+  ol.corrections li.verif b i{border:none!important}
+  .attente{display:none}
+}
 </style>
 </head>
 <body>
@@ -347,7 +373,7 @@ kbd{font-family:var(--sans);font-size:.82rem;background:var(--gris-fond);border:
 <header class="tete">
   <span class="pil">Informatique · PAI · traitement de texte</span>
   <div class="tete-texte">
-    <h1 title="v17">Texte long : contrôle de votre mise en forme</h1>
+    <h1 title="v18">Texte long : contrôle de votre mise en forme</h1>
     <p><span class="insecable">Déposez vos fichiers, ils sont analysés dans votre navigateur (rien n’est envoyé sur Internet).</span>
       <span class="insecable">Vous obtenez votre note ainsi que la liste des corrections à apporter.</span></p>
   </div>
@@ -378,8 +404,8 @@ kbd{font-family:var(--sans);font-size:.82rem;background:var(--gris-fond);border:
   </div>
   <input type="file" id="fichier" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
   <input type="file" id="fichier-pdf" accept=".pdf,application/pdf">
+  <p class="attente" id="attente">L’évaluation commence quand les deux fichiers sont déposés.</p>
   <div id="probleme" class="erreur" hidden></div>
-  <div id="res-pdf" class="res-pdf" hidden></div>
 
   <div id="resultat" hidden>
     <div class="bandeau">
@@ -401,18 +427,16 @@ kbd{font-family:var(--sans);font-size:.82rem;background:var(--gris-fond);border:
 
     <div class="deux-col">
       <div class="bloc-corr">
-        <h2>Corrections à apporter</h2>
+        <h2>Corrections du document .docx</h2>
         <ol class="corrections" id="liste-corrections"></ol>
         <div class="bloc-remarques" id="bloc-remarques" hidden>
           <h2>Remarques, non comptées</h2>
           <ol class="corrections" id="liste-remarques"></ol>
         </div>
       </div>
-
-      <div class="bloc-apercu">
-        <h2><span class="leg-ecran">Aperçu de votre document</span><span class="leg-imp" style="display:none">Passages à corriger</span></h2>
-        <p class="legende-apercu" id="legende-apercu"></p>
-        <div class="apercu-wrap" id="apercu-wrap"><div class="apercu-scale" id="apercu-scale"></div></div>
+      <div class="bloc-pdf">
+        <h2>Contrôle du PDF</h2>
+        <ol class="corrections" id="res-pdf"></ol>
       </div>
     </div>
 
@@ -1405,7 +1429,9 @@ function apercu(r, nums){
 }
 
 function ajusterEchelle(){
-  const w = $("apercu-wrap"), s = $("apercu-scale"), p = s.firstElementChild;
+  const w = $("apercu-wrap"), s = $("apercu-scale");
+  if(!w || !s) return;                          // l'aperçu n'est plus affiché
+  const p = s.firstElementChild;
   if(!p) return;
   s.style.transform = "none";
   const dispo = w.clientWidth - 32;
@@ -1440,39 +1466,6 @@ function afficher(r, nomFichier){
   });
 
   $("resultat").hidden = false;
-  $("depot").hidden = true;
-  // le résultat du PDF, s'il y en a un, se range sous le détail des critères
-  $("detail-criteres").after($("res-pdf"));
-  const vue = apercu(r, nums);
-  $("apercu-scale").innerHTML = vue.html;
-  $("legende-apercu").innerHTML = vue.legende;
-  // repère les passages à imprimer (ceux qui portent une pastille) et les coupures entre eux
-  {
-    // chaque passage signalé est imprimé avec son voisin du dessus (la fin) et du dessous (le début)
-    const page = $("apercu-scale").firstElementChild;
-    const els = [...page.children].filter(el => !el.classList.contains("ap-saut") && !el.classList.contains("ap-omis"));
-    const sig = els.map(el => !!el.querySelector(":scope > .ap-num span"));
-    const vu = els.map((el, i) => !!(sig[i] || sig[i - 1] || sig[i + 1]));   // booléen strict : toggle(x, undefined) bascule
-    let precedent = -2;
-    els.forEach((el, i) => {
-      el.classList.toggle("signale", sig[i]);
-      el.classList.toggle("contexte", vu[i] && !sig[i]);
-      el.classList.toggle("avant", vu[i] && !sig[i] && !!sig[i + 1]);
-      if(vu[i]){ if(precedent >= 0 && i > precedent + 1) el.classList.add("apres-coupure"); precedent = i; }
-      // pour la ligne du dessus, on montre la fin du paragraphe, pas son début
-      const ext = el.querySelector(":scope > .ap-ext");
-      if(ext && !el.querySelector(":scope > .fin-imp")){
-        const t = ext.textContent.trim();
-        const fin = document.createElement("div");
-        fin.className = "fin-imp";
-        fin.textContent = t.length > 110 ? "… " + t.slice(-110).replace(/^\S*\s/, "") : t;
-        el.appendChild(fin);
-      }
-    });
-    document.querySelector(".bloc-apercu").classList.toggle("rien-a-montrer", !sig.some(Boolean));
-  }
-  ajusterEchelle();
-
   const li = c => `<li data-n="${c.n}"><b><i>${c.n}</i>${echapper(c.t)}</b><em>${echapper(c.d)}</em></li>`;
   $("liste-corrections").innerHTML = r.corr.length ? r.corr.map(li).join("")
     : `<li class="rien"><b>Rien à corriger</b><em>Le document est conforme au modèle.</em></li>`;
@@ -1544,6 +1537,7 @@ async function traiter(f){
       dernierDocx = { entete: norm(pe.map(p => p.texte).join(" ")), alignement: j };
     }
     afficher(r, f.name);
+    return true;
   }catch(e){
     if(!["archive","docx","xml","navigateur","horssujet"].includes(e.message)) console.error(e);
     const msg = {
@@ -1555,6 +1549,7 @@ async function traiter(f){
     }[e.message] || "Le fichier n’a pas pu être analysé.";
     $("probleme").textContent = msg;
     $("probleme").hidden = false;
+    return false;
   }
 }
 /* =========================================================
@@ -1715,7 +1710,7 @@ async function traiterPDF(f){
       }
       const ATTENDU = 19;
       let l;
-      if(!internes.length) l = [false, "Table des matières : elle n’est pas cliquable, le PDF ne contient aucun lien."];
+      if(!internes.length) l = [false, "Table des matières : la table n’est pas cliquable, le PDF ne contient aucun lien."];
       else if(faux.length){
         const f0 = faux[0];
         l = [false, "Table des matières : " + (faux.length === 1 ? "un lien" : faux.length + " liens sur " + internes.length) +
@@ -1728,11 +1723,12 @@ async function traiterPDF(f){
     }
 
     const ok = lignes.every(x => x[0]);
-    z.innerHTML = `<b>${ok ? '<span class="etat ok">✓</span>' : '<span class="etat ko">✕</span>'} Contrôle du PDF</b>` +
-      lignes.map(([r, t]) => `<p>${r ? '<span class="etat ok">✓</span>' : '<span class="etat ko">✕</span>'} ${echapper(t)}</p>`).join("") +
-      `<p class="fichier">${echapper(f.name)} · ${pluriel(pages.length, "page")}</p>`;
-    z.hidden = false;
-    document.body.classList.add("compact");
+    // chaque contrôle : un titre court et le constat (« Mise en page : … » → titre « Mise en page »)
+    const TITRES = ["Document mis en forme", "Pages A4 remplies", "Table des matières cliquable"];
+    z.innerHTML = lignes.map(([r, t], i) =>
+      `<li class="verif ${r ? "ok" : "ko"}"><b><i>${r ? "✓" : "✕"}</i>${TITRES[i]}</b><em>${echapper(t.replace(/^(Mise en page|Table des matières) : /, "").replace(/^./, c => c.toUpperCase()))}</em></li>`).join("") +
+      `<li class="info"><em>${echapper(f.name)} · ${pluriel(pages.length, "page")}</em></li>`;
+    return true;
   }catch(e){
     if(!["pdf", "pdfjs", "pdfhorssujet"].includes(e.message)) console.error(e);
     $("probleme").textContent = {
@@ -1741,31 +1737,60 @@ async function traiterPDF(f){
       pdfhorssujet:"Ce PDF ne correspond pas à l’exercice : il ne contient pas le texte « L’évolution du traitement de texte »."
     }[e.message] || "Le PDF n’a pas pu être lu.";
     $("probleme").hidden = false;
+    return false;
   }
 }
 
 const depot = $("depot"), champ = $("fichier");
-depot.addEventListener("click", () => champ.click());
-depot.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); champ.click(); } });
-champ.addEventListener("change", () => { if(champ.files[0]) traiter(champ.files[0]); });
-["dragenter","dragover"].forEach(t => depot.addEventListener(t, e => { e.preventDefault(); depot.classList.add("survol"); }));
-["dragleave","drop"].forEach(t => depot.addEventListener(t, e => { e.preventDefault(); depot.classList.remove("survol"); }));
-const aiguiller = f => /\.pdf$/i.test(f.name) || f.type === "application/pdf" ? traiterPDF(f) : traiter(f);
-depot.addEventListener("drop", e => { for(const f of e.dataTransfer.files) aiguiller(f); });
 const depotPdf = $("depot-pdf"), champPdf = $("fichier-pdf");
-depotPdf.addEventListener("click", () => champPdf.click());
-depotPdf.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); champPdf.click(); } });
-champPdf.addEventListener("change", () => { if(champPdf.files[0]) traiterPDF(champPdf.files[0]); });
-["dragenter","dragover"].forEach(t => depotPdf.addEventListener(t, e => { e.preventDefault(); depotPdf.classList.add("survol"); }));
-["dragleave","drop"].forEach(t => depotPdf.addEventListener(t, e => { e.preventDefault(); depotPdf.classList.remove("survol"); }));
-depotPdf.addEventListener("drop", e => { for(const f of e.dataTransfer.files) aiguiller(f); });
+const choisis = { docx:null, pdf:null };
+const estPdf = f => /\.pdf$/i.test(f.name) || f.type === "application/pdf";
+const TEXTES = {
+  docx:{ el:depot,    vide:"Déposez ici votre fichier .docx" },
+  pdf: { el:depotPdf, vide:"Déposez ici votre fichier .pdf" }
+};
+function marquer(k){
+  const f = choisis[k], el = TEXTES[k].el;
+  el.classList.toggle("charge", !!f);
+  el.querySelector("b").textContent = f ? "✓ " + f.name : TEXTES[k].vide;
+}
+/* un fichier déposé (dans l'un ou l'autre champ) est rangé selon son type ;
+   l'évaluation ne part que lorsque les deux sont là */
+async function deposer(fichiers){
+  for(const f of fichiers){ choisis[estPdf(f) ? "pdf" : "docx"] = f; }
+  marquer("docx"); marquer("pdf");
+  $("probleme").hidden = true;
+  const manque = !choisis.docx ? "votre fichier .docx" : !choisis.pdf ? "votre fichier .pdf" : null;
+  $("attente").textContent = manque ? "Déposez aussi " + manque + " : l’évaluation commence quand les deux fichiers sont là."
+                                    : "Évaluation en cours…";
+  $("attente").hidden = false;
+  if(manque) return;
+  dernierDocx = null;
+  $("res-pdf").innerHTML = "";
+  if(await traiter(choisis.docx) && await traiterPDF(choisis.pdf)){
+    $("attente").hidden = true;
+    document.querySelector(".depots").hidden = true;
+    document.body.classList.add("compact");
+  }else{
+    $("resultat").hidden = true;
+    $("attente").hidden = true;
+  }
+}
+for(const [el, input] of [[depot, champ], [depotPdf, champPdf]]){
+  el.addEventListener("click", () => input.click());
+  el.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); input.click(); } });
+  input.addEventListener("change", () => { if(input.files.length) deposer([...input.files]); input.value = ""; });
+  ["dragenter","dragover"].forEach(t => el.addEventListener(t, e => { e.preventDefault(); el.classList.add("survol"); }));
+  ["dragleave","drop"].forEach(t => el.addEventListener(t, e => { e.preventDefault(); el.classList.remove("survol"); }));
+  el.addEventListener("drop", e => deposer([...e.dataTransfer.files]));
+}
 $("recommencer").addEventListener("click", () => {
-  champ.value = ""; champPdf.value = "";
+  choisis.docx = choisis.pdf = null; marquer("docx"); marquer("pdf");
   $("resultat").hidden = true;
-  $("depot").hidden = false;
-  $("depot-pdf").hidden = false;
-  $("res-pdf").hidden = true;
-  $("probleme").after($("res-pdf"));
+  document.querySelector(".depots").hidden = false;
+  $("attente").textContent = "L’évaluation commence quand les deux fichiers sont déposés.";
+  $("attente").hidden = false;
+  $("probleme").hidden = true;
   document.body.classList.remove("compact");
 });
 
