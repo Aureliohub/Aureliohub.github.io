@@ -347,7 +347,7 @@ kbd{font-family:var(--sans);font-size:.82rem;background:var(--gris-fond);border:
 <header class="tete">
   <span class="pil">Informatique · PAI · traitement de texte</span>
   <div class="tete-texte">
-    <h1 title="v15">Texte long : contrôle de votre mise en forme</h1>
+    <h1 title="v16">Texte long : contrôle de votre mise en forme</h1>
     <p><span class="insecable">Déposez vos fichiers, ils sont analysés dans votre navigateur (rien n’est envoyé sur Internet).</span>
       <span class="insecable">Vous obtenez votre note ainsi que la liste des corrections à apporter.</span></p>
   </div>
@@ -370,10 +370,10 @@ kbd{font-family:var(--sans);font-size:.82rem;background:var(--gris-fond);border:
       <span class="aide">ou cliquez pour le choisir — enregistrez d’abord votre document (Ctrl+S)</span>
     </div>
     <div class="depot" id="depot-pdf" tabindex="0" role="button" aria-label="Choisir le fichier PDF à contrôler">
-      <span class="num-depot">2 · le PDF, contrôle de la table des matières</span>
+      <span class="num-depot">2 · le PDF, contrôlé sans note</span>
       <span class="pilcrow pdf-ico" aria-hidden="true">PDF</span>
       <b>Déposez ici votre fichier .pdf</b>
-      <span class="aide">ou cliquez pour le choisir — la table des matières doit être cliquable</span>
+      <span class="aide">ou cliquez pour le choisir — contenu, format des pages et table des matières</span>
     </div>
   </div>
   <input type="file" id="fichier" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
@@ -443,7 +443,7 @@ kbd{font-family:var(--sans);font-size:.82rem;background:var(--gris-fond);border:
   <h3>Remarques non notées, signalées à l’apprenant</h3>
   <ul>
     <li>Mots ou paragraphes modifiés, supprimés ou ajoutés par erreur.</li>
-    <li>Table des matières cliquable dans le PDF (champ 2 de la page de correction).</li>
+    <li>Le PDF (champ 2) : il est issu du document mis en forme, ses pages sont en A4 et remplies, et chaque titre de la table des matières mène à sa page.</li>
   </ul>
 </section>
 
@@ -468,10 +468,6 @@ kbd{font-family:var(--sans);font-size:.82rem;background:var(--gris-fond);border:
   <h3>En-tête et pied de page</h3>
   <p>Double-cliquez dans la marge du haut pour l’en-tête (ou <b>Insertion ▸ En-tête ▸ Modifier l’en-tête</b>).</p>
   <p>Double-cliquez dans la marge du bas pour le pied de page (ou <b>Insertion ▸ Numéro de page ▸ Bas de page</b>).</p>
-
-  <h3>Enregistrer en PDF</h3>
-  <p>Dans Word : <b>Fichier ▸ Enregistrer sous ▸ PDF</b>. Dans ONLYOFFICE : <b>Fichier ▸ Télécharger comme ▸ PDF</b>. N’utilisez pas <b>Imprimer ▸ Enregistrer au format PDF</b> : le PDF ressemble au document, mais la table des matières n’y est plus cliquable.</p>
-  <p>Ouvrez ensuite le PDF et cliquez sur un titre de la table des matières : vous devez arriver à la bonne page.</p>
 </section>
 
 </td></tr></tbody></table>
@@ -1542,6 +1538,7 @@ async function traiter(f){
     const pages = app ? parseInt((app.match(/<Pages>(\d+)<\/Pages>/) || [])[1], 10) : NaN;
     const zones = await lireZones(zip, docXml, st, lireSi);
     const r = analyser(paras, zones, isNaN(pages) ? null : pages);
+    dernierDocx = { entete: norm(zones.entetes.flat().map(p => p.texte).join(" ")) };
     afficher(r, f.name);
   }catch(e){
     if(!["archive","docx","xml","navigateur","horssujet"].includes(e.message)) console.error(e);
@@ -1557,92 +1554,143 @@ async function traiter(f){
   }
 }
 /* =========================================================
-   9. Contrôle du PDF : la table des matières est-elle cliquable ?
-   On compte les annotations de lien internes (vers une page du document).
-   Les flux compressés (FlateDecode) sont décompressés, car un PDF récent
-   range souvent ses annotations dans des flux d'objets.
+   9. Contrôle du PDF, avec pdf.js (lib/pdfjs, chargé seulement quand un PDF est déposé)
+   - le PDF vient-il du document mis en forme, et non du texte d'origine ?
+   - remplit-il des pages A4 portrait entières ?
+   - les titres de la table des matières mènent-ils chacun à leur page ?
    ========================================================= */
-async function inflate(bytes){
-  for(const fmt of ["deflate", "deflate-raw"]){
-    try{
-      const flux = new Blob([bytes]).stream().pipeThrough(new DecompressionStream(fmt));
-      return new TextDecoder("latin1").decode(await new Response(flux).arrayBuffer());
-    }catch(e){}
-  }
-  return "";
+const PDFJS = "lib/pdfjs/pdf.min.js", PDFJS_WORKER = "lib/pdfjs/pdf.worker.min.js";
+let pdfjsPret = null;
+function chargerPdfjs(){
+  if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if(!pdfjsPret) pdfjsPret = new Promise((ok, ko) => {
+    const sc = document.createElement("script");
+    sc.src = PDFJS;
+    sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; ok(window.pdfjsLib); };
+    sc.onerror = () => { pdfjsPret = null; ko(new Error("pdfjs")); };
+    document.head.appendChild(sc);
+  });
+  return pdfjsPret;
 }
-function dictAutour(t, i){                       // le dictionnaire << … >> qui contient la position i
-  let d = 0, a = i;
-  for(; a > 0; a--){
-    if(t.startsWith(">>", a - 1)){ d++; a--; continue; }
-    if(t.startsWith("<<", a - 1)){ if(d === 0){ a--; break; } d--; a--; }
-  }
-  let b = i; d = 0;
-  for(; b < t.length; b++){
-    if(t.startsWith("<<", b)){ d++; b++; continue; }
-    if(t.startsWith(">>", b)){ if(d === 0) break; d--; b++; }
-  }
-  return t.slice(a, b + 2);
-}
+let dernierDocx = null;                       // en-tête du dernier .docx corrigé, pour le comparer au PDF
+
+const nomFormat = (l, h) => {
+  const mm = v => v * 25.4 / 72, a = Math.min(l, h), b = Math.max(l, h);
+  const f = [["A4", 210, 297], ["A3", 297, 420], ["A5", 148, 210], ["Letter", 216, 279]]
+    .find(([, x, y]) => Math.abs(mm(a) - x) < 4 && Math.abs(mm(b) - y) < 4);
+  return (f ? f[0] : Math.round(mm(l) / 10) + " × " + Math.round(mm(h) / 10) + " cm") + (l > h ? " paysage" : " portrait");
+};
+
 async function lirePDF(buf){
   const u8 = new Uint8Array(buf);
-  const brut = new TextDecoder("latin1").decode(u8);
-  if(!brut.startsWith("%PDF-")) throw new Error("pdf");
-  const textes = [brut];
-  const re = /stream\r?\n/g; let m, n = 0;
-  while((m = re.exec(brut)) && n < 400){
-    const fin = brut.indexOf("endstream", m.index);
-    if(fin < 0) break;
-    const avant = brut.slice(Math.max(0, m.index - 600), m.index);
-    const dict = avant.slice(avant.lastIndexOf("obj"));
-    if(/FlateDecode/.test(dict) && !/\/(Subtype\s*\/Image|Type\s*\/XObject|Length1)/.test(dict) && !/FontFile/.test(dict)){
-      textes.push(await inflate(u8.subarray(m.index + m[0].length, fin)));
-      n++;
-    }
-    re.lastIndex = fin;
+  if(new TextDecoder("latin1").decode(u8.subarray(0, 5)) !== "%PDF-") throw new Error("pdf");
+  const lib = await chargerPdfjs();
+  const pdf = await lib.getDocument({ data:u8 }).promise;
+  const pages = [];
+  for(let i = 1; i <= pdf.numPages; i++){
+    const pg = await pdf.getPage(i);
+    const vp = pg.getViewport({ scale:1 });
+    const tc = await pg.getTextContent();
+    const items = tc.items.filter(it => it.str && it.str.trim());
+    const xs = items.map(it => it.transform[4]), xe = items.map(it => it.transform[4] + it.width);
+    pages.push({ l:vp.width, h:vp.height, vue:pg.view, items,
+                 texte:items.map(it => it.str).join(" "),
+                 x0:xs.length ? Math.min(...xs) : 0, x1:xe.length ? Math.max(...xe) : 0,
+                 liens:(await pg.getAnnotations()).filter(a => a.subtype === "Link") });
   }
-  let internes = 0, externes = 0, pages = 0;
-  for(const t of textes){
-    for(const l of t.matchAll(/\/Subtype\s*\/Link\b/g)){
-      const d = dictAutour(t, l.index);
-      if(/\/URI\b/.test(d)) externes++;
-      else if(/\/Dest\b|\/GoTo\b|\/A\s/.test(d)) internes++;
-    }
-    pages += (t.match(/\/Type\s*\/Page(?![s\w])/g) || []).length;
+  // destination de chaque lien interne : numéro de page visé
+  for(const p of pages) for(const a of p.liens){
+    a.cible = null;
+    try{
+      let d = a.dest;
+      if(typeof d === "string") d = await pdf.getDestination(d);
+      if(Array.isArray(d) && d[0] != null) a.cible = typeof d[0] === "object" ? await pdf.getPageIndex(d[0]) : d[0];
+    }catch(e){}
   }
-  const prod = (brut.match(/\/Producer\s*\(([^)]*)\)/) || [])[1] || "";
-  const crea = (brut.match(/\/Creator\s*\(([^)]*)\)/) || [])[1] || "";
-  return { internes, externes, pages, imprime: /Quartz|PDFContext|Print|Skia\/PDF/i.test(prod) && internes === 0, prod, crea };
+  return pages;
 }
+
 async function traiterPDF(f){
   $("probleme").hidden = true;
   const z = $("res-pdf");
   try{
-    const r = await lirePDF(await f.arrayBuffer());
-    const ATTENDU = 19;                            // une entrée par titre stylé
-    let etat, titre, texte;
-    if(r.internes >= ATTENDU){
-      etat = '<span class="etat ok">✓</span>'; titre = "La table des matières est cliquable";
-      texte = "Le PDF contient " + r.internes + " liens vers les pages du document.";
-    }else if(r.internes > 0){
-      etat = '<span class="etat partiel">≈</span>'; titre = "La table des matières n’est que partiellement cliquable";
-      texte = "Le PDF ne contient que " + r.internes + " liens vers les pages du document, alors que la table compte " + ATTENDU +
-              " titres. Mettez la table à jour dans Word, puis enregistrez de nouveau le PDF.";
-    }else{
-      etat = '<span class="etat ko">✕</span>'; titre = "La table des matières n’est pas cliquable";
-      texte = "Le PDF ne contient aucun lien : il a sans doute été fait avec « Imprimer », qui supprime les liens. " +
-              "Refaites-le avec Fichier ▸ Enregistrer sous ▸ PDF (Word) ou Fichier ▸ Télécharger comme ▸ PDF (ONLYOFFICE). " +
-              "Si Word propose « Idéal pour l’impression » ou « Idéal pour la distribution électronique », choisissez la distribution électronique.";
+    const pages = await lirePDF(await f.arrayBuffer());
+    const tout = cle(pages.map(p => p.texte).join(" "));
+    const reperes = ["machine à écrire", "wordperfect", "wordstar", "microsoft word", "traitement de texte"];
+    const sansTexte = !tout.trim();              // PDF fait d'images ou de tracés : rien à lire
+    if(!sansTexte && reperes.filter(x => tout.includes(x)).length < 3) throw new Error("pdfhorssujet");
+    const brut = pages.map(p => p.texte).join(" ");
+    const lignes = [];                           // [réussi, texte]
+
+    /* 1. le document mis en forme, et non le texte d'origine */
+    if(sansTexte) lignes.push([false, "Le PDF ne contient aucun texte (seulement des images de pages) : on ne peut pas vérifier qu’il vient du document mis en forme."]);
+    else {
+      const restes = (brut.match(/traîtement/gi) || []).length;
+      const entete = norm(brut).match(/généré par ChatGPT_\S*/i);
+      const pb = [];
+      if(restes) pb.push("il contient encore " + pluriel(restes, "fois", "fois") + " « traîtement »");
+      if(!entete) pb.push("il n’a pas d’en-tête « généré par ChatGPT_ »");
+      else if(dernierDocx && dernierDocx.entete && cle(dernierDocx.entete) !== cle(entete[0]))
+        pb.push("son en-tête « " + entete[0] + " » n’est pas celui du document Word déposé (« " + dernierDocx.entete + " »)");
+      lignes.push(pb.length ? [false, "Le PDF ne correspond pas au document mis en forme : " + pb.join(" ; ") + "."]
+                            : [true, "Le PDF correspond au document mis en forme."]);
     }
-    z.innerHTML = `<b>${etat} PDF : ${titre}</b><p>${echapper(texte)}</p><p class="fichier">${echapper(f.name)}` +
-                  (r.pages ? ` · ${r.pages} page${r.pages > 1 ? "s" : ""}` : "") + `</p>`;
+
+    /* 2. des pages A4 portrait, remplies comme dans Word */
+    {
+      const pb = [];
+      const formats = [...new Set(pages.map(p => nomFormat(p.l, p.h)))];
+      if(formats.some(x => x !== "A4 portrait")) pb.push("les pages sont au format " + formats.join(", ") + " au lieu de A4 portrait");
+      // le texte doit occuper la largeur de la page (marges de 3 et 1,5 cm), centré à peu près comme dans Word
+      const pleines = pages.filter(p => p.items.length > 3);
+      const reduite = pleines.some(p => (p.x1 - p.x0) / p.l < .6 || Math.abs((p.x0 + p.x1) / 2 - p.l / 2) / p.l > .15);
+      if(reduite){
+        const p = pleines[0], cote = (p.x0 + p.x1) / 2 > p.l * .6 ? " (sur la droite)" : (p.x0 + p.x1) / 2 < p.l * .4 ? " (sur la gauche)" : "";
+        pb.push("le document n’occupe qu’une partie de la page" + cote + ", environ " + Math.round((p.x1 - p.x0) / p.l * 100) + " % de la largeur");
+      }
+      lignes.push(pb.length ? [false, "Mise en page : " + pb.join(" ; ") + "."]
+                            : [true, "Les " + pages.length + " pages sont au format A4 et le document les remplit."]);
+    }
+
+    /* 3. la table des matières : chaque titre mène à sa page */
+    {
+      const internes = [];
+      pages.forEach((p, i) => p.liens.forEach(a => { if(!a.url && (a.dest || a.cible !== null)) internes.push([p, i, a]); }));
+      let justes = 0; const faux = [];
+      for(const [p, i, a] of internes){
+        const [x1, y1, x2, y2] = a.rect;
+        const t = norm(p.items.filter(it => {
+          const cx = it.transform[4] + it.width / 2, y = it.transform[5];
+          return cx >= x1 - 1 && cx <= x2 + 1 && y >= y1 - 3 && y <= y2 + 3;
+        }).map(it => it.str).join(" ")).replace(/[.…\s]*\d+\s*$/, "").replace(/\.{2,}.*/, "").trim();
+        const cible = a.cible !== null ? pages[a.cible] : null;
+        const k = cle(t).slice(0, 22);
+        if(cible && k && cle(cible.texte).includes(k)) justes++;
+        else faux.push(t || "un lien");
+      }
+      const ATTENDU = 19;
+      let l;
+      if(!internes.length) l = [false, "Table des matières : elle n’est pas cliquable, le PDF ne contient aucun lien."];
+      else if(faux.length) l = [false, "Table des matières : " + pluriel(faux.length, "titre") + " sur " + internes.length +
+                                   " ne mène" + (faux.length > 1 ? "nt" : "") + " pas à la bonne page, par exemple « " + extrait(faux[0], 50) + " »."];
+      else if(justes < ATTENDU) l = [false, "Table des matières : seuls " + justes + " titres sur " + ATTENDU + " sont cliquables."];
+      else l = [true, "Table des matières : les " + justes + " titres mènent chacun à leur page."];
+      lignes.push(l);
+    }
+
+    const ok = lignes.every(x => x[0]);
+    z.innerHTML = `<b>${ok ? '<span class="etat ok">✓</span>' : '<span class="etat ko">✕</span>'} Contrôle du PDF</b>` +
+      lignes.map(([r, t]) => `<p>${r ? '<span class="etat ok">✓</span>' : '<span class="etat ko">✕</span>'} ${echapper(t)}</p>`).join("") +
+      `<p class="fichier">${echapper(f.name)} · ${pluriel(pages.length, "page")}</p>`;
     z.hidden = false;
     document.body.classList.add("compact");
-
   }catch(e){
-    $("probleme").textContent = e.message === "pdf"
-      ? "Ce fichier n’est pas un PDF. Enregistrez votre document au format PDF, puis déposez-le dans le champ 2."
-      : "Le PDF n’a pas pu être lu.";
+    if(!["pdf", "pdfjs", "pdfhorssujet"].includes(e.message)) console.error(e);
+    $("probleme").textContent = {
+      pdf:"Ce fichier n’est pas un PDF. Déposez votre fichier .pdf dans le champ 2.",
+      pdfjs:"Le contrôle du PDF n’a pas pu démarrer. Vérifiez la connexion Internet et rechargez la page.",
+      pdfhorssujet:"Ce PDF ne correspond pas à l’exercice : il ne contient pas le texte « L’évolution du traitement de texte »."
+    }[e.message] || "Le PDF n’a pas pu être lu.";
     $("probleme").hidden = false;
   }
 }
