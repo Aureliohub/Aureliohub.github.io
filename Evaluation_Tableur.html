@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Évaluation Tableur – correcteur</title>
+<title>Programme Tableur</title>
 <style>
 :root{--ink:#1f2933;--mute:#5f6b7a;--line:#d9dee5;--bg:#f5f7fa;--ok:#1d7a46;--okbg:#e5f4eb;--ko:#b42318;--kobg:#fdecea;--warn:#9a6700;--warnbg:#fff6dc;--accent:#1f5f99}
 *{box-sizing:border-box}
@@ -83,11 +83,12 @@ a{color:var(--accent)}
 .att td.v{color:var(--ok);font-weight:600}.att td.n{color:var(--mute)}
 .att .acts{display:flex;gap:10px;margin-top:8px}
 @media print{body{background:#fff}main{padding:0;max-width:none}.layout{display:block}.side,#out,#steppanel,h1,.sub,.att .acts{display:none!important}#attest{display:block!important;border:0;padding:0}}
+.testmode{margin:0;padding:3px 10px;border-radius:99px;background:var(--warnbg);color:var(--warn);font-weight:700;font-size:.85rem}
 </style>
 </head>
 <body>
 <main>
-<header class="top"><h1>Évaluation Tableur</h1>
+<header class="top"><h1>Programme Tableur</h1>
 <p class="sub">Suivez les étapes dans l’ordre. Chaque étape validée débloque la suivante.</p></header>
 
 <div class="layout">
@@ -814,8 +815,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KEY='evaluation-tableur';
 let state={mask:0,nom:''};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.mask==='number')state=s;}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}};
+const TEST=new URLSearchParams(location.search).has('test');
+if(!TEST)try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.mask==='number')state=s;}catch(e){}
+const save=()=>{if(TEST)return;try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}};
 const isDone=i=>!!(state.mask&(1<<i));
 const current=()=>{let i=0;while(i<EX.length&&isDone(i))i++;return i;};
 const passed=res=>res&&res.checks.filter(c=>c.kind==='check').every(c=>c.ok);
@@ -846,14 +848,14 @@ function pipTip(){
 function renderStep(){
   const i=current();
   if(i>=EX.length){
-    $('stepBody').innerHTML=`<h2 class="steptitle">Toutes les étapes sont validées</h2><p>Bravo ! Vous avez terminé l’évaluation Tableur.</p><p>Cliquez sur « Mon attestation » pour l’afficher et l’imprimer.</p><p class="hint">Vous pouvez encore déposer votre classeur pour voir l’évaluation complète.</p>`;
+    $('stepBody').innerHTML=`<h2 class="steptitle">Toutes les étapes sont validées</h2><p>Bravo ! Vous avez terminé le programme Tableur.</p><p>Cliquez sur « Mon attestation » pour l’afficher et l’imprimer.</p><p class="hint">Vous pouvez encore déposer votre classeur pour voir l’évaluation complète.</p>`;
     return;
   }
   const ex=EX[i],s=STEPS[ex.id];let h=`<p class="stepnum">Étape ${i+1} sur ${EX.length}</p><h2 class="steptitle">${esc(ex.title)}</h2>`;
   if(s.video){
     h+=`<div class="vgrid"><div><ol class="todo-list"><li>Regardez la vidéo.</li><li>${i===0?'Ouvrez un nouveau classeur Excel et reproduisez l’exercice de la vidéo.':'Reproduisez l’exercice de la vidéo sur une nouvelle feuille de votre classeur Excel.'}</li><li>${saveTxt()}</li></ol>
     ${pipTip()}</div>
-    <div class="vside"><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${s.video}?rel=0" title="${esc(ex.title)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <div class="vside"><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${s.video}?rel=0&cc_load_policy=0&hl=fr" title="${esc(ex.title)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
     <p class="vlink"><a href="https://youtu.be/${s.video}" target="_blank" rel="noopener">La vidéo ne s’affiche pas ? Ouvrez-la sur YouTube</a></p></div></div>`;
   }else{
     h+=`<ol class="todo-list">`;
@@ -895,12 +897,13 @@ async function handle(file){
   $('out').scrollIntoView({behavior:'smooth'});
 }
 $('nom').value=state.nom||'';
+if(TEST){const b=document.createElement('p');b.className='testmode';b.textContent='Mode test : rien n’est enregistré, chaque rechargement repart de l’étape 1.';document.querySelector('.top').appendChild(b);}
 $('nom').oninput=()=>{state.nom=$('nom').value.trim();save();renderStep();if(!$('attest').hidden)renderAttest();};
 const dch=t=>{const d=new Date(t),p2=n=>String(n).padStart(2,'0');return p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear();};
 function renderAttest(){
   const n=EX.filter((_,i)=>isDone(i)).length,dates=state.dates||{};
   const rows=EX.map((ex,i)=>`<tr><td>${esc(STEPS[ex.id].short)}</td><td>${esc(ex.title)}</td>${isDone(i)?`<td class="v">Validée${dates[ex.id]?' le '+dch(dates[ex.id]):''}</td>`:'<td class="n">—</td>'}</tr>`).join('');
-  $('attest').innerHTML=`<div class="att"><h2>Attestation – Évaluation Tableur</h2>
+  $('attest').innerHTML=`<div class="att"><h2>Attestation – Programme Tableur</h2>
   <p><b>Prénom :</b> ${state.nom?esc(state.nom):'<span class="err">indiquez votre prénom à gauche</span>'}<br><b>Date :</b> ${dch(Date.now())}<br><b>Étapes validées :</b> ${n} sur ${EX.length}${n===EX.length?' – évaluation terminée':''}</p>
   <table><thead><tr><th>Étape</th><th>Exercice</th><th>Statut</th></tr></thead><tbody>${rows}</tbody></table>
   <div class="acts"><button type="button" id="attPrint">Imprimer</button><button type="button" id="attClose">Fermer</button></div></div>`;
