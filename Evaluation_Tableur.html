@@ -84,6 +84,8 @@ a{color:var(--accent)}
 .att .acts{display:flex;gap:10px;margin-top:8px}
 @media print{body{background:#fff}main{padding:0;max-width:none}.layout{display:block}.side,#out,#steppanel,h1,.sub,.att .acts{display:none!important}#attest{display:block!important;border:0;padding:0}}
 .testmode{margin:0;padding:3px 10px;border-radius:99px;background:var(--warnbg);color:var(--warn);font-weight:700;font-size:.85rem}
+.nextbtn{display:block;width:100%;margin:4px 0 14px;padding:12px;font-weight:700;font-size:1rem;background:var(--accent);color:#fff;border-color:var(--accent)}
+.nextbtn:hover{filter:brightness(1.08)}
 </style>
 </head>
 <body>
@@ -113,6 +115,7 @@ a{color:var(--accent)}
     <div id="err" role="alert"></div>
   </div>
 </section>
+<div id="pending"></div>
 
 </div>
 </div>
@@ -882,18 +885,23 @@ async function handle(file){
   if(start>=EX.length)h+=`<p>Toutes les étapes étaient déjà validées.</p>`;
   else if(now.length){
     h+=`<div class="banner ok">${now.length>1?'Étapes validées':'Étape validée'} : ${now.map(k=>esc(EX[k].title)).join(', ')}</div>`;
+    h+=i<EX.length?`<button type="button" class="nextbtn" id="btnNext">Passer à l’étape suivante : ${esc(EX[i].title)} →</button>`:`<div class="banner ok">Toutes les étapes sont validées. Bravo !</div><button type="button" class="nextbtn" id="btnNext">Continuer →</button>`;
     h+=now.map(k=>card(EX[k],results[k],false)).join('');
-    h+=i<EX.length?`<p class="next">Étape suivante : <b>${esc(EX[i].title)}</b> – voir ci-dessous.</p>`:`<div class="banner ok">Toutes les étapes sont validées. Bravo !</div>`;
   }
-  if(i<EX.length&&i===start||(i<EX.length&&results[i])){
+  let pending='';
+  if(now.length&&i<EX.length&&results[i])pending=`<section class="panel"><div class="banner ko">Votre classeur contient déjà cet exercice, mais il n’est pas encore réussi. Corrigez-le, enregistrez votre classeur, puis déposez-le à nouveau.</div>${card(EX[i],results[i],true)}</section>`;
+  else if(i<EX.length&&i===start){
     if(results[i])h+=`<div class="banner ko">${esc(EX[i].title)} : pas encore réussi. Corrigez votre classeur, enregistrez-le, puis déposez-le à nouveau.</div>`+card(EX[i],results[i],true);
-    else if(!now.length)h+=`<div class="banner ko">L’exercice « ${esc(EX[i].title)} » n’a pas été trouvé dans votre classeur. Vérifiez que vous l’avez bien réalisé et que le fichier est enregistré.</div>`;
+    else h+=`<div class="banner ko">L’exercice « ${esc(EX[i].title)} » n’a pas été trouvé dans votre classeur. Vérifiez que vous l’avez bien réalisé et que le fichier est enregistré.</div>`;
   }
   const found=EX.map((ex,k)=>[ex,results[k]]).filter(x=>x[1]);
   if(found.length)h+=`<details class="full"><summary>Évaluation complète du classeur (${found.length} exercice(s) trouvé(s))</summary>${found.map(([ex,r])=>card(ex,r,false)).join('')}</details>`;
   h+=`</section>`;
-  $('out').innerHTML=h;
+  $('out').innerHTML=h;$('pending').innerHTML='';
   renderSteps();renderStep();
+  const nb=$('btnNext');
+  if(nb){$('steppanel').hidden=true;
+    nb.onclick=()=>{$('out').innerHTML='';$('pending').innerHTML=pending;$('steppanel').hidden=false;window.scrollTo({top:0,behavior:'smooth'});};}
   $('out').scrollIntoView({behavior:'smooth'});
 }
 $('nom').value=state.nom||'';
