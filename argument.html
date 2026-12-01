@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repérer l’argument</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, clair, encourageant — atelier de lecture pour adultes A1-B1
+   IDEA: un texte qu'on surligne au feutre, comme sur une photocopie en classe
+   PICTURE: le texte lui-même, grand, avec ses passages à colorier
+   COLOUR and TYPE: blanc, encre, rouge et jaune genevois ; Sora titres, Atkinson Hyperlegible texte
+   LAYOUT: choix du texte en haut, texte à gauche, palette et résultats à droite ; une colonne sur téléphone */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141313);--ink:light-dark(#1c1a1a,#f1eeee);--soft:light-dark(#5c5656,#b9b2b2);
+--line:light-dark(#e4dfdf,#353131);--panel:light-dark(#f7f5f4,#1d1b1b);
+--red:light-dark(#b3122e,#ff5a6e);--yel:#f2c230;--card:light-dark(#b3122e,#7d0d20);
+--c1:light-dark(#b3122e,#ff6b7c);--c2:light-dark(#1f5fb4,#6aa5ff);--c3:light-dark(#0f7a6c,#4fd1bd);
+--c4:light-dark(#a86400,#f2b24a);--c5:light-dark(#6b3fa8,#b48cf0);--c6:light-dark(#4a4545,#c9c2c2);
+--t2:light-dark(#dde9fb,#1c2d47);--t3:light-dark(#d8f1ec,#14352f);--t4:light-dark(#fbe9cc,#3f2d10);
+--ok:light-dark(#0f7a3a,#55d68a);--ko:light-dark(#c0122e,#ff6b7c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px)}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+header h1{font-size:clamp(26px,3.4vw,38px)}
+header p{margin:4px 0 0;color:var(--soft)}
+button,select{font-family:inherit}
+button:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--ink);font-weight:700;font-size:15px;padding:12px 16px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.list{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory}
+.list button{flex:none;scroll-snap-align:start;width:210px;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 14px;min-height:64px;cursor:pointer}
+.list button small{display:block;color:var(--soft);font-size:13px}
+.list button b{font-size:15px}
+.list button[aria-current=true]{border-color:var(--card);background:var(--card);color:#fff}
+.list button[aria-current=true] small{color:#ffd7dd}
+.list button.done::after{content:" ✓";color:var(--yel);font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(18px,3vw,36px);margin-top:16px;align-items:start}
+.paper{border-radius:22px;border:1.5px solid var(--line);padding:clamp(20px,3vw,40px);box-shadow:0 14px 0 -6px light-dark(#efe9e9,#000);position:relative;overflow:hidden}
+.paper::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--card)}
+.genre{display:inline-block;background:var(--yel);color:#1c1a1a;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;margin-bottom:12px}
+.paper h2{font-size:clamp(24px,3vw,34px);margin-bottom:6px}
+.from{color:var(--soft);font-size:15px;margin:0 0 18px}
+.txt{font-size:clamp(18px,1.7vw,20px);line-height:2.05}
+.txt p{margin:0 0 14px}
+.s{border-radius:6px;padding:3px 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.s.click{cursor:pointer;border-bottom:2px dashed var(--soft)}
+.s.click:hover{background:var(--panel)}
+.s.click:focus-visible{outline:3px solid var(--yel)}
+.s.arg{background:var(--t2);border-bottom:3px solid var(--c2)}
+.s.exp{background:var(--t3);border-bottom:3px solid var(--c3)}
+.s.ex{background:var(--t4);border-bottom:3px solid var(--c4)}
+.s.given{color:var(--soft)}
+.lab{display:inline-block;font:700 11px/1 "Atkinson Hyperlegible",sans-serif;letter-spacing:.02em;border-radius:5px;padding:3px 5px;margin-right:4px;vertical-align:2px;color:#fff;background:var(--c)}
+.mk{font-weight:700;margin-left:3px}
+.mk.ok{color:var(--ok)}.mk.ko{color:var(--ko)}
+.sign{text-align:right;font-style:italic;color:var(--soft);margin-top:6px}
+.side{position:sticky;top:16px}
+.box{background:var(--panel);border-radius:18px;padding:18px 20px;margin-bottom:16px}
+.box h2{font-size:19px;margin-bottom:10px}
+.box p{margin:0 0 10px;font-size:16px;color:var(--soft)}
+.pal{display:grid;gap:8px}
+.pal button{display:flex;align-items:center;gap:10px;border:2px solid var(--c);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:52px;font-size:17px;font-weight:700;cursor:pointer;text-align:left}
+.pal button i{width:22px;height:22px;border-radius:6px;background:var(--c);flex:none}
+.pal button span{font-weight:400;font-size:14px;color:var(--soft);display:block}
+.pal button[aria-pressed=true]{background:var(--c);color:#fff}
+.pal button[aria-pressed=true] span{color:#fff}
+.pal button[aria-pressed=true] i{background:#fff}
+.goal{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;margin-top:10px}
+.goal b{color:var(--c)}
+.act{display:flex;flex-wrap:wrap;gap:8px}
+.act button{border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px;font-size:15px;font-weight:700;cursor:pointer}
+.act button.main{background:var(--ink);color:var(--bg)}
+.box .score{color:var(--ink);font:700 clamp(30px,4vw,42px)/1 Sora,sans-serif;margin:4px 0 8px}
+.fb{list-style:none;margin:0;padding:0}
+.fb li{padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.fb q{display:block;font-style:italic;color:var(--soft);quotes:"« " " »";margin-bottom:3px}
+.fb .r{font-weight:700}
+.tip{border:2px dashed var(--yel);border-radius:14px;padding:12px 14px;font-size:16px}
+.tip b{color:var(--red)}
+.note{color:var(--soft);font-size:13px;margin-top:22px}
+ .puz{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px}
+.pc{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 10px 10px 4px;font-size:clamp(17px,1.6vw,19px);line-height:1.5;cursor:grab;user-select:none;-webkit-user-select:none;position:relative}
+.pc.drag{z-index:3;box-shadow:0 12px 30px rgba(0,0,0,.25);cursor:grabbing;border-color:var(--ink)}
+.puz .pc:nth-child(3n):not(:last-child){margin-bottom:16px}
+.grip{touch-action:none;display:grid;place-items:center;min-height:48px;height:100%;color:var(--soft);font-size:22px;letter-spacing:-3px;cursor:grab}
+.mv{display:flex;flex-direction:column;gap:6px}
+.mv button{width:40px;height:34px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer;font-size:13px}
+.mv button:disabled{opacity:.35;cursor:default}
+.pc.okp{border-color:var(--ok)}.pc.kop{border-color:var(--ko)}
+.pc.arg{background:var(--t2)}.pc.exp{background:var(--t3)}.pc.ex{background:var(--t4)}
+.fixed{color:var(--soft);font-size:clamp(17px,1.6vw,19px);line-height:1.8;margin:0 0 14px}
+#howbox,body.l3 #palbox,body.l3 .tip{display:none}body.l3 #howbox{display:block}
+@media(max-width:860px){body.l3{padding-bottom:0}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static}.pal{grid-template-columns:repeat(3,minmax(0,1fr))}.pal button{flex-direction:column;justify-content:center;text-align:center;gap:4px;font-size:15px;padding:8px}.pal button span{display:none}
+#palbox{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;border-radius:18px 18px 0 0;padding:10px 12px 12px;box-shadow:0 -6px 24px rgba(0,0,0,.18)}#palbox h2{display:none}#palbox .goal{font-size:14px;margin-top:6px}body{padding-bottom:150px}}
+@media(prefers-reduced-motion:no-preference){.s{transition:background .15s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Repérer l’argument</h1>
+    <p id="sub">Lis le texte. Choisis une couleur, puis touche les passages pour les colorier.</p>
+  </div>
+  <div class="seg" role="group" aria-label="Niveau">
+    <button id="lv1" aria-pressed="true">Niveau 1</button>
+    <button id="lv3" aria-pressed="false">Niveau 2</button>
+  </div>
+</header>
+
+<nav class="list" id="list" aria-label="Textes"></nav>
+
+<div class="grid">
+  <article class="paper">
+    <span class="genre" id="genre"></span>
+    <h2 id="title"></h2>
+    <p class="from" id="from"></p>
+    <div class="txt" id="txt"></div>
+  </article>
+  <aside class="side">
+    <div class="box" id="palbox">
+      <h2>Ma couleur</h2>
+      <div class="pal" id="pal">
+        <button data-r="arg" style="--c:var(--c2)" aria-pressed="true"><i></i><div>Argument<span>Pourquoi&#8239;? Une idée générale.</span></div></button>
+        <button data-r="exp" style="--c:var(--c3)" aria-pressed="false"><i></i><div>Explication<span>Comment&#8239;? Quelle conséquence&#8239;?</span></div></button>
+        <button data-r="ex" style="--c:var(--c4)" aria-pressed="false"><i></i><div>Exemple<span>Un cas précis&#8239;: qui, où, combien.</span></div></button>
+      </div>
+      <div class="goal" id="goal"></div>
+    </div>
+    <div class="box" id="howbox">
+      <h2>Remets dans l’ordre</h2>
+      <p>Pour chaque argument, l’ordre est toujours&#8239;: <b style="color:var(--c2)">argument</b> → <b style="color:var(--c3)">explication</b> → <b style="color:var(--c4)">exemple</b>.</p>
+      <p>S’il y a deux arguments, regarde les connecteurs (ensuite, de plus, en plus, aussi) pour savoir lequel vient en premier.</p>
+      <p>Glisse les morceaux avec la poignée <b>⋮⋮</b>, ou utilise les flèches ▲ ▼.</p>
+      <p id="howgoal" style="color:var(--ink);margin:0"></p>
+    </div>
+    <div class="box">
+      <div class="act">
+        <button class="main" id="check">Vérifier</button>
+        <button id="reset">Recommencer</button>
+        <button id="next">Texte suivant</button>
+      </div>
+      <div id="res"></div>
+    </div>
+    <div class="tip"><b>Astuce.</b> Les passages en gris (position, autre avis, conclusion) sont déjà indiqués. Cherche d’abord l’<b>exemple</b> : c’est le plus facile à voir (un prénom, un lieu, un chiffre). L’argument est juste avant ou juste après.</div>
+  </aside>
+</div>
+<p class="note">Textes écrits pour l’exercice, sur le modèle de documents réels (courrier des lecteurs, forum, blog, discours). Les personnes citées sont imaginaires.</p>
+</div>
+
+<script>
+{
+/* rôles : pos, con, fin = donnés ; arg, exp, ex = à trouver. [rôle, texte, indice] ; '|' = nouveau paragraphe */
+const TX=[
+{lv:1,g:'Courrier des lecteurs',t:'Des TPG gratuits pour tous',f:'Lettre envoyée à un journal local',sig:'Samira, Vernier',s:[
+ ['pos','Je suis pour la gratuité des transports publics à Genève.'],
+ ['arg','D’abord, des bus et des trams gratuits aideraient les personnes qui ont un petit budget.','« D’abord » annonce une raison. L’idée est générale : « les personnes qui ont un petit budget ».'],
+ ['exp','Un abonnement coûte cher chaque mois, et cet argent pourrait servir à payer la nourriture ou le loyer.','La phrase dit comment la gratuité aide : l’argent économisé sert à autre chose.'],
+ ['ex','Par exemple, ma voisine est étudiante : elle dépense une grande partie de son salaire de serveuse pour son abonnement.','« Par exemple » + une personne précise : la voisine.'],
+ ['fin','C’est pourquoi la ville devrait rendre les TPG gratuits pour tous.']]},
+{lv:1,g:'Forum',t:'Les devoirs, ça sert à quelque chose&#8239;?',f:'Réponse publiée sur un forum d’apprentis',sig:'Diego_GE',s:[
+ ['pos','À mon avis, les devoirs à la maison sont utiles.'],
+ ['arg','En effet, ils permettent de s’entraîner seul.','« En effet » introduit la raison principale.'],
+ ['exp','Quand on refait un exercice à la maison, on voit ce qu’on a vraiment compris et ce qu’il faut demander au professeur.','La phrase développe : ce que l’entraînement seul apporte concrètement.'],
+ ['ex','L’année dernière, je faisais toujours des erreurs avec les fractions. Après une semaine de petits exercices chaque soir, j’ai eu 5 au test.','Une expérience personnelle, avec un moment (« l’année dernière ») et une note précise.'],
+ ['fin','Donc, je ne veux pas qu’on supprime les devoirs.']]},
+{lv:1,g:'Blog',t:'Ma garde-robe d’occasion',f:'Article d’un blog sur les économies',sig:'Léa',s:[
+ ['pos','J’achète presque tous mes vêtements de seconde main, et je pense que tout le monde devrait essayer.'],
+ ['arg','La raison principale, c’est que c’est beaucoup moins cher.','« La raison principale » : c’est l’argument.'],
+ ['exp','Avec le même budget, on peut acheter trois ou quatre vêtements au lieu d’un seul.','Explique ce que « moins cher » change pour l’acheteur.'],
+ ['ex','Le mois dernier, j’ai trouvé une veste d’hiver presque neuve pour 15 francs dans une friperie de Carouge, alors qu’elle coûte 120 francs en magasin.','Un moment, un lieu (Carouge) et des prix précis.'],
+ ['fin','Alors, la prochaine fois, poussez la porte d’une friperie&#8239;!']]},
+{lv:1,g:'Discours',t:'Une heure de sport par semaine',f:'Discours d’une déléguée de classe devant la direction',sig:'Awa, déléguée de la classe',s:[
+ ['pos','Au nom de la classe, je demande une heure de sport par semaine dans notre formation.'],
+ ['arg','Le sport aide à mieux travailler.','Pas de connecteur ici, mais c’est une idée générale qui répond à « pourquoi ? ».'],
+ ['exp','Quand on bouge, on évacue le stress et on est plus concentré pendant les cours qui suivent.','La phrase explique comment le sport aide : moins de stress, plus de concentration.'],
+ ['ex','Par exemple, le jour de notre sortie à vélo jusqu’au Bois de la Bâtie, toute la classe était calme et attentive l’après-midi.','« Par exemple » + un jour et un lieu précis.'],
+ ['fin','Merci de penser à notre demande.']]},
+{lv:1,g:'Avis',t:'Le télétravail, très peu pour moi',f:'Témoignage dans un magazine d’entreprise',sig:'Marco, comptable',s:[
+ ['pos','Je ne suis pas un fan du télétravail.'],
+ ['arg','Le problème principal, c’est qu’on se sent seul.','« Le problème principal » annonce l’argument.'],
+ ['exp','À la maison, on ne parle plus avec ses collègues, et on perd l’envie de travailler.','Explique pourquoi on se sent seul et ce que cela provoque.'],
+ ['ex','Pendant six mois, j’ai travaillé depuis mon salon : certains jours, je ne parlais à personne du matin au soir.','Une expérience personnelle avec une durée précise (six mois).'],
+ ['fin','Pour moi, le bureau reste indispensable.']]},
+{lv:1,g:'Lettre à la commune',t:'Pour une piste cyclable',f:'Lettre adressée au service de la mobilité',sig:'Fatima R., Onex',s:[
+ ['pos','Madame, Monsieur, je vous écris pour demander une piste cyclable sur la route de Chancy.'],
+ ['arg','Cette route est dangereuse pour les vélos.','C’est la raison de la demande, dite de façon générale.'],
+ ['exp','Les voitures roulent vite et passent très près des cyclistes, qui n’ont aucun espace protégé.','Explique pourquoi la route est dangereuse.'],
+ ['ex','La semaine dernière, mon fils de 15 ans a dû monter sur le trottoir pour éviter un camion.','Un événement précis : un moment, une personne, un âge.'],
+ ['fin','Je vous remercie de prendre cette demande au sérieux.']]},
+{lv:3,g:'Courrier des lecteurs',t:'Les trottoirs aux piétons',f:'Lettre envoyée à un quotidien genevois',sig:'Pierre, Plainpalais',s:[
+ ['pos','Je demande qu’on interdise enfin les trottinettes électriques sur les trottoirs de Genève.'],
+ ['arg','Elles mettent en danger les piétons les plus fragiles.','Idée générale : « les piétons les plus fragiles ». C’est la raison de la demande.'],
+ ['exp','Une trottinette arrive vite et sans bruit : une personne âgée ou un enfant n’a pas le temps de l’entendre ni de s’écarter.','Explique pourquoi les trottinettes sont dangereuses.'],
+ ['ex','Le mois passé, à la rue de Carouge, ma mère de 78 ans a été bousculée par une trottinette et s’est cassé le poignet.','Un moment, un lieu, une personne et son âge : c’est un exemple.'],
+ ['fin','Les trottinettes ont leur place sur la route ou sur les pistes cyclables, pas au milieu des piétons.']]},
+{lv:3,g:'Forum',t:'Un chien dans un deux-pièces&#8239;?',f:'Réponse publiée sur un forum d’habitants',sig:'Ana_Onex',s:[
+ ['pos','On me dit souvent qu’un chien n’a rien à faire dans un appartement. Je pense le contraire.'],
+ ['arg','Un animal aide à sortir de la solitude.','Idée générale qui répond à « pourquoi avoir un chien ? ».'],
+ ['exp','Il faut s’en occuper chaque jour et le promener, et on rencontre forcément d’autres personnes en chemin.','Explique comment l’animal aide : il oblige à sortir et à rencontrer des gens.'],
+ ['ex','Depuis que j’ai adopté Choco, je discute tous les matins au parc des Évaux avec trois voisins que je ne connaissais pas avant.','Un nom (Choco), un lieu et un chiffre : un cas précis.'],
+ ['fin','Avec un peu d’organisation, un petit appartement suffit.']]},
+{lv:3,g:'Discours',t:'Dix heures pour les autres',f:'Proposition d’une déléguée devant le conseil de classe',sig:'Elif, déléguée de classe',s:[
+ ['pos','Je propose que chaque apprenant fasse dix heures de bénévolat pendant l’année.'],
+ ['arg','Le bénévolat donne une expérience qu’on peut montrer aux employeurs.','Idée générale : c’est la raison de la proposition.'],
+ ['exp','Sur un CV, une activité bénévole prouve qu’on est fiable, qu’on sait travailler en équipe et qu’on respecte des horaires.','Explique pourquoi cette expérience intéresse les employeurs.'],
+ ['ex','Moussa a aidé chaque samedi aux Colis du Cœur ; à son entretien pour un apprentissage de logisticien, le patron l’a surtout interrogé sur cette expérience.','Une personne (Moussa), un lieu et une situation précise.'],
+ ['con','Certes, nous avons déjà beaucoup de travail, mais dix heures sur une année, c’est moins d’une heure par mois.'],
+ ['fin','Donner un peu de son temps, c’est aussi investir pour soi.']]},
+{lv:3,g:'Courrier des lecteurs',t:'Oui à une taxe sur le sucre',f:'Lettre envoyée à un journal régional',sig:'Monique, Bernex',s:[
+ ['pos','On parle d’une taxe sur les boissons sucrées en Suisse. J’y suis favorable.'],
+ ['arg','D’abord, une taxe ferait baisser la consommation de sucre.','« D’abord » : premier argument.'],
+ ['exp','Quand un produit coûte plus cher, on l’achète moins souvent et on choisit plus facilement de l’eau.','Explique comment une taxe fait baisser la consommation.'],
+ ['ex','Mon fils buvait un soda chaque jour à la pause ; depuis que le distributeur de son école a augmenté ses prix, il remplit sa gourde au robinet.','Une personne précise (mon fils) et un changement concret.'],
+ ['|'],
+ ['arg','Ensuite, l’argent de la taxe pourrait financer la prévention.','« Ensuite » : deuxième argument.'],
+ ['exp','Il servirait à payer des cours de cuisine, du sport gratuit ou des campagnes d’information dans les écoles.','Développe à quoi servirait cet argent.'],
+ ['ex','Dans ma commune, un cours de cuisine saine pour les familles a dû fermer l’an dernier, faute d’argent.','Un lieu (ma commune), un moment et un fait précis.'],
+ ['|'],
+ ['con','Il est vrai qu’une taxe touche d’abord les petits budgets. Mais l’eau du robinet, elle, reste gratuite.'],
+ ['fin','Pour la santé de nos enfants, osons cette taxe.']]},
+{lv:3,g:'Blog',t:'Barcelone, en train',f:'Billet d’un blog de voyage',sig:'Clara',s:[
+ ['pos','Cet été, je suis allée à Barcelone en train. Je ne prendrai plus l’avion pour voyager en Europe.'],
+ ['arg','Le train pollue beaucoup moins que l’avion.','Idée générale : c’est le premier argument.'],
+ ['exp','Il roule surtout à l’électricité et transporte beaucoup de passagers à la fois, donc chaque voyageur rejette beaucoup moins de CO₂.','Explique pourquoi le train pollue moins.'],
+ ['ex','Avec un calculateur en ligne, j’ai vu que mon aller-retour Genève–Barcelone en train polluait environ dix fois moins qu’en avion.','Un trajet précis et un chiffre : un exemple.'],
+ ['|'],
+ ['arg','De plus, le voyage fait déjà partie des vacances.','« De plus » : deuxième argument.'],
+ ['exp','Dans le train, on a de la place, on peut lire, manger ou regarder le paysage, et on arrive en plein centre-ville, sans contrôle de sécurité.','Explique pourquoi le voyage en train est agréable.'],
+ ['ex','Entre Lyon et Montpellier, j’ai joué aux cartes avec une famille espagnole qui m’a donné l’adresse de son restaurant préféré.','Un trajet précis et une rencontre : un cas vécu.'],
+ ['|'],
+ ['con','Bien sûr, le train est souvent plus cher et plus long. Pourtant, en réservant tôt, j’ai payé presque le même prix.'],
+ ['fin','Le voyage, ce n’est pas seulement la destination.']]},
+{lv:3,g:'Courrier des lecteurs',t:'Des caméras au parc&#8239;? Non merci',f:'Lettre adressée au journal de la commune',sig:'Omar, Les Avanchets',s:[
+ ['pos','La commune veut installer des caméras dans le parc du quartier. Je suis contre ce projet.'],
+ ['arg','Les caméras ne protègent pas vraiment.','Idée générale : premier argument contre le projet.'],
+ ['exp','Elles filment ce qui se passe, mais elles n’empêchent pas une agression : il faut quand même que quelqu’un intervienne.','Explique pourquoi elles ne protègent pas.'],
+ ['ex','Ma voisine s’est fait voler son sac devant une caméra de la gare ; la vidéo existe, mais personne n’a retrouvé le voleur.','Une personne (ma voisine), un lieu (la gare), un fait précis.'],
+ ['|'],
+ ['arg','Elles nous enlèvent aussi une partie de notre liberté.','« aussi » : deuxième argument.'],
+ ['exp','Quand on se sait filmé, on ne se comporte plus de la même manière : on se sent observé, même quand on ne fait rien de mal.','Explique pourquoi on perd de la liberté.'],
+ ['ex','Au centre commercial, ma fille de 14 ans m’a avoué qu’elle n’ose plus rire fort avec ses amies sous les caméras.','Un lieu, une personne et son âge.'],
+ ['|'],
+ ['con','Certes, les caméras rassurent certaines personnes. Mais un meilleur éclairage et des éducateurs de rue seraient plus efficaces.'],
+ ['fin','Investissons dans l’humain plutôt que dans les machines.']]},
+{lv:3,g:'Forum',t:'Chez mes parents jusqu’à 24 ans',f:'Message publié sur un forum d’apprentis',sig:'Luca_CFC',s:[
+ ['pos','Beaucoup pensent qu’à 18 ans, il faut quitter la maison. Moi, je suis resté chez mes parents jusqu’à 24 ans, et je ne le regrette pas.'],
+ ['arg','Rester chez ses parents permet de mettre de l’argent de côté.','Idée générale : premier avantage.'],
+ ['exp','Sans loyer à payer, une grande partie du salaire d’apprenti peut être épargnée pour plus tard.','Explique pourquoi on peut économiser.'],
+ ['ex','En quatre ans, j’ai économisé assez pour payer la garantie de loyer de mon premier appartement et acheter tous mes meubles.','Une durée précise et un résultat concret.'],
+ ['|'],
+ ['arg','Vivre en famille, c’est aussi un soutien pendant la formation.','« aussi » : deuxième argument.'],
+ ['exp','Quand les examens arrivent, on ne doit pas gérer seul les courses, la lessive et les factures, et on peut se concentrer sur ses révisions.','Explique en quoi la famille soutient.'],
+ ['ex','Pendant mes examens de CFC, ma mère préparait les repas et mon père m’aidait à réviser le calcul professionnel.','Un moment précis (examens de CFC) et des personnes.'],
+ ['|'],
+ ['con','Il est vrai qu’on devient autonome plus tard. Cependant, on peut apprendre à gérer un budget même en vivant chez ses parents.'],
+ ['fin','Partir, oui, mais quand on est prêt.']]},
+{lv:3,g:'Discours',t:'Non à l’uniforme',f:'Intervention d’un délégué devant la direction',sig:'Tenzin, délégué de classe',s:[
+ ['pos','La direction propose un uniforme pour tous les élèves. Au nom de notre classe, je dis non.'],
+ ['arg','Les vêtements permettent d’exprimer sa personnalité.','Idée générale : premier argument contre l’uniforme.'],
+ ['exp','Le style, les couleurs et les accessoires montrent qui on est et ce qu’on aime, surtout à un âge où on se cherche.','Explique comment les vêtements expriment la personnalité.'],
+ ['ex','Notre camarade Jenny coud elle-même ses vestes : c’est sa passion, et elle veut en faire son métier.','Une personne précise (Jenny) : un exemple.'],
+ ['|'],
+ ['arg','En plus, un uniforme coûterait cher aux familles.','« En plus » : deuxième argument.'],
+ ['exp','Il faudrait en acheter plusieurs pour pouvoir les laver, et les remplacer chaque fois qu’un élève grandit.','Explique pourquoi cela coûterait cher.'],
+ ['ex','Une famille de trois enfants, comme celle de Bilal, devrait dépenser plusieurs centaines de francs chaque année.','Une famille précise et une somme.'],
+ ['|'],
+ ['con','Certes, l’uniforme cache les différences entre élèves ; pourtant, ces différences se voient aussi aux téléphones et aux chaussures.'],
+ ['fin','Gardons notre liberté de nous habiller.']]}
+];
+const R={arg:{n:'Argument',c:'--c2'},exp:{n:'Explication',c:'--c3'},ex:{n:'Exemple',c:'--c4'},
+ pos:{n:'Position',c:'--c1'},con:{n:'Autre avis',c:'--c5'},fin:{n:'Conclusion',c:'--c6'}};
+const $=id=>document.getElementById(id);
+const strip=s=>s.replace(/&#8239;/g,' ');
+let level=1,cur=0,tool='arg',ans={},checked=false,order=[],drag=null;const done={1:new Set(),2:new Set(),3:new Set()};
+const pool=()=>TX.map((t,i)=>({t,i})).filter(x=>x.t.lv===level);
+const RO=['arg','exp','ex'];
+function pieces(t){let g=0;const out=[];t.s.forEach((s,j)=>{if(s[0]==='|'){g++;return}if(RO.includes(s[0]))out.push({j,r:s[0],g,txt:s[1],clue:s[2]})});
+ const gs=[...new Set(out.map(p=>p.g))];out.forEach(p=>p.g=gs.indexOf(p.g));return out}
+function grade(arr){const res=[];for(let b=0;b*3<arr.length;b++){const blk=arr.slice(b*3,b*3+3);const g=b;blk.forEach((p,k)=>res.push(p.r===RO[k]&&p.g===g))}return res}
+function shuffled(ps){let a;do{a=ps.slice();for(let i=a.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]]}}while(grade(a).every(Boolean)||a.some((p,i)=>i%3===0&&p.r==='arg'&&a[i+1]&&a[i+1].r==='exp'&&a[i+1].g===p.g&&a[i+2]&&a[i+2].r==='ex'&&a[i+2].g===p.g));return a}
+function renderPuzzle(){
+ const t=TX[cur];const fx=r=>t.s.filter(s=>s[0]===r).map(s=>`<p class="fixed"><span class="lab" style="--c:var(${R[r].c})">${R[r].n}</span>${s[1]}</p>`).join('');
+ const res=checked?grade(order):[];
+ $('txt').innerHTML=fx('pos')+'<ol class="puz" id="puz">'+order.map((p,i)=>`<li class="pc ${checked?p.r+' '+(res[i]?'okp':'kop'):''}" data-j="${p.j}">
+  <span class="grip" aria-hidden="true">⋮⋮</span>
+  <span>${checked?`<span class="lab" style="--c:var(${R[p.r].c})">${R[p.r].n}</span>`:''}${p.txt}${checked?`<span class="mk ${res[i]?'ok':'ko'}">${res[i]?'✓':'✗'}</span>`:''}</span>
+  <span class="mv"><button data-d="-1" aria-label="Monter" ${i===0||checked?'disabled':''}>▲</button><button data-d="1" aria-label="Descendre" ${i===order.length-1||checked?'disabled':''}>▼</button></span></li>`).join('')+'</ol>'+fx('con')+fx('fin')+'<p class="sign">— '+t.sig+'</p>';
+ const n=order.length/3;$('howgoal').innerHTML=`Ce texte contient <b>${n} argument${n>1?'s':''}</b>, donc ${order.length} morceaux.`;
+}
+function checkPuzzle(){
+ checked=true;done[3].add(cur);renderList();renderPuzzle();
+ const res=grade(order),good=res.filter(Boolean).length;
+ $('res').innerHTML=`<p class="score" style="margin-top:14px">${good} / ${order.length}</p><p>${good===order.length?'Bravo, tout est dans le bon ordre\u202F!':'Les morceaux en rouge ne sont pas à la bonne place. Regarde leur couleur&#8239;: elle montre leur rôle.'}</p>
+ ${good===order.length?'':'<div class="act"><button id="sol">Voir la solution</button></div>'}
+ <ul class="fb">${order.map((p,i)=>res[i]?'':`<li><q>${p.txt.length>70?p.txt.slice(0,68).replace(/\s\S*$/,'')+'…':p.txt}</q><span class="r" style="color:var(${R[p.r].c})">${R[p.r].n}</span><br>${p.clue}</li>`).join('')}</ul>`;
+}
+
+function renderList(){
+ $('list').innerHTML=pool().map(({t,i})=>{const n=pieces(t).length/3;return `<button data-i="${i}" aria-current="${i===cur}" class="${done[level].has(i)?'done':''}"><small>${t.g}${level===3?` · ${n} argument${n>1?'s':''}`:''}</small><b>${t.t}</b></button>`}).join('');
+}
+function renderText(){
+ const t=TX[cur];
+ if(level===3){$('genre').textContent=t.g;$('title').innerHTML=t.t;$('from').textContent=t.f;renderPuzzle();return}
+ $('genre').textContent=t.g;$('title').innerHTML=t.t;$('from').textContent=t.f;
+ let html='<p>';
+ t.s.forEach((s,j)=>{
+  if(s[0]==='|'){html+='</p><p>';return}
+  const r=s[0];
+  if(!R[r]||['pos','con','fin'].includes(r)){html+=`<span class="s given"><span class="lab" style="--c:var(${R[r].c})">${R[r].n}</span>${s[1]}</span> `;return}
+  const a=ans[j]||'';let mk='';
+  if(checked){mk=a===r?'<span class="mk ok" aria-label="juste">✓</span>':'<span class="mk ko" aria-label="faux">✗</span>'}
+  html+=`<span class="s click ${a}" data-j="${j}" tabindex="0" role="button" aria-label="Passage : ${a?R[a].n:'non colorié'}">${s[1]}</span>${mk} `;
+ });
+ html+='</p><p class="sign">— '+t.sig+'</p>';
+ $('txt').innerHTML=html;
+ const n={arg:0,exp:0,ex:0};t.s.forEach(s=>{if(n[s[0]]!==undefined)n[s[0]]++});
+ $('goal').innerHTML='À trouver : '+['arg','exp','ex'].map(k=>`<span style="--c:var(${R[k].c})"><b>${n[k]}</b> ${R[k].n.toLowerCase()}${n[k]>1?'s':''}</span>`).join('');
+}
+function open(i){cur=i;ans={};checked=false;if(level===3)order=shuffled(pieces(TX[i]));$('res').innerHTML='';renderList();renderText();
+ const b=$('list').querySelector('[aria-current=true]');if(b)b.scrollIntoView({block:'nearest',inline:'nearest'})}
+function paint(j){
+ if(checked)return;
+ ans[j]=ans[j]===tool?'':tool;renderText();
+ const el=$('txt').querySelector(`[data-j="${j}"]`);if(el)el.focus();
+}
+function check(){
+ if(level===3){if(!checked)checkPuzzle();return}
+ const t=TX[cur];const items=t.s.map((s,j)=>({s,j})).filter(x=>['arg','exp','ex'].includes(x.s[0]));
+ const missing=items.filter(x=>!ans[x.j]).length;
+ if(missing&&!checked){
+  if(!$('check').dataset.warn){$('check').dataset.warn=1;$('res').innerHTML=`<p style="margin:12px 0 0">Il reste <b>${missing}</b> passage${missing>1?'s':''} sans couleur. Touche « Vérifier » encore une fois pour corriger quand même.</p>`;return}
+ }
+ delete $('check').dataset.warn;checked=true;
+ const good=items.filter(x=>ans[x.j]===x.s[0]).length;
+ done[level].add(cur);renderList();renderText();
+ $('res').innerHTML=`<p class="score" style="margin-top:14px">${good} / ${items.length}</p>
+ <p>${good===items.length?'Bravo, tout est juste&#8239;!':'Lis les explications, puis recommence.'.replace('&#8239;',' ')}</p>
+ <ul class="fb">${items.map(x=>{const ok=ans[x.j]===x.s[0];const short=x.s[1].length>70?x.s[1].slice(0,68).replace(/\s\S*$/,'')+'…':x.s[1];
+  return `<li><q>${short}</q><span class="r" style="color:var(${R[x.s[0]].c})">${R[x.s[0]].n}</span>${ok?' ✓':` — tu as choisi : ${ans[x.j]?R[ans[x.j]].n.toLowerCase():'rien'}`}<br>${x.s[2]}</li>`}).join('')}</ul>`;
+}
+
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(+b.dataset.i)});
+$('pal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tool=b.dataset.r;for(const x of $('pal').children)x.setAttribute('aria-pressed',x===b)});
+$('txt').addEventListener('click',e=>{const s=e.target.closest('.s.click');if(s)paint(+s.dataset.j)});
+$('txt').addEventListener('keydown',e=>{const s=e.target.closest('.s.click');if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();paint(+s.dataset.j)}});
+$('check').addEventListener('click',check);
+$('reset').addEventListener('click',()=>open(cur));
+$('next').addEventListener('click',()=>{const p=pool();const k=p.findIndex(x=>x.i===cur);open(p[(k+1)%p.length].i)});
+function setLevel(l){level=l;[1,3].forEach(n=>$('lv'+n).setAttribute('aria-pressed',n===l));document.body.classList.toggle('l3',l===3);$('sub').textContent=l===3?'Lis le texte. Remets les morceaux dans le bon ordre.':'Lis le texte. Choisis une couleur, puis touche les passages pour les colorier.';open(pool()[0].i)}
+[1,3].forEach(n=>$('lv'+n).addEventListener('click',()=>setLevel(n)));
+/* niveau 3 : glisser-déposer (souris, doigt, stylet) */
+const syncOrder=()=>{const by={};order.forEach(p=>by[p.j]=p);order=[...$('puz').children].map(li=>by[li.dataset.j])};
+$('txt').addEventListener('pointerdown',e=>{
+ if(level!==3||checked)return;const pc=e.target.closest('.pc');if(!pc||e.target.closest('.mv'))return;
+ if(e.pointerType!=='mouse'&&!e.target.closest('.grip'))return;
+ e.preventDefault();drag={el:pc,y0:e.pageY};pc.classList.add('drag');try{pc.setPointerCapture(e.pointerId)}catch(err){}});
+$('txt').addEventListener('pointermove',e=>{
+ if(!drag)return;const el=drag.el;
+ if(e.clientY<70)window.scrollBy(0,-12);else if(e.clientY>innerHeight-70)window.scrollBy(0,12);
+ el.style.transform=`translateY(${e.pageY-drag.y0}px)`;
+ const r=el.getBoundingClientRect(),mid=r.top+r.height/2,n=el.nextElementSibling,p=el.previousElementSibling;
+ let moved=false;const before=el.offsetTop;
+ if(n){const q=n.getBoundingClientRect();if(mid>q.top+q.height/2){el.parentNode.insertBefore(n,el);moved=true}}
+ if(!moved&&p){const q=p.getBoundingClientRect();if(mid<q.top+q.height/2){el.parentNode.insertBefore(el,p);moved=true}}
+ if(moved){drag.y0+=el.offsetTop-before;el.style.transform=`translateY(${e.pageY-drag.y0}px)`}});
+const endDrag=()=>{if(!drag)return;drag.el.style.transform='';drag.el.classList.remove('drag');drag=null;syncOrder();renderPuzzle()};
+$('txt').addEventListener('pointerup',endDrag);$('txt').addEventListener('pointercancel',endDrag);
+$('txt').addEventListener('click',e=>{const b=e.target.closest('.mv button');if(!b||level!==3)return;
+ const j=+b.closest('.pc').dataset.j,i=order.findIndex(p=>p.j===j),k=i+(+b.dataset.d);if(k<0||k>=order.length)return;
+ [order[i],order[k]]=[order[k],order[i]];renderPuzzle();const nb=$('puz').children[k].querySelector(`[data-d="${b.dataset.d}"]`);(nb&&!nb.disabled?nb:$('puz').children[k].querySelector('button:not(:disabled)')).focus()});
+$('res').addEventListener('click',e=>{if(e.target.id!=='sol')return;order=order.slice().sort((a,b)=>a.g-b.g||RO.indexOf(a.r)-RO.indexOf(b.r));renderPuzzle();
+ $('res').innerHTML='<p style="margin-top:14px">Voici le bon ordre. Lis le texte en entier, puis touche « Recommencer ».</p>'});
+open(0);
+}
+</script>
+</body>
+</html>
