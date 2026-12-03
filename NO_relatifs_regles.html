@@ -2,10 +2,11 @@
 <!--
   Note pour Claude : animation NO_relatifs_regles.html « nombres relatifs – règles » (fichier autonome, aucune dépendance).
   Coquille commune aux activités (cf. PROP_pourcentages_successifs.html) : en-tête, plateau 900x560 mis à l'échelle, bouton plein écran,
-  plus une navigation ‹ 1 / 6 › (flèches du clavier aussi).
+  plus une navigation ‹ 1 / 7 › (flèches du clavier aussi).
   Page 1 : exemples sans parenthèse a, b, c. Page 2 : la règle de la banque. Page 3 : exemples avec parenthèses a–d. Page 4 : règle des signes (4 lignes + résumé). Page 5 : multiplication et division a–d
   (a, b : chaque toucher sur la ligne : signes colorés → signe du résultat → résultat ; c, d : priorité, toucher les 2 premiers
-  facteurs → « = −10 · (−3) » dessous, puis toucher → résultat). Page 6 : règle des signes · ; toucher une ligne → phrase amis/ennemis. Texte sélectionnable partout.
+  facteurs → « = −10 · (−3) » dessous, puis toucher → résultat). Page 6 : règle des signes · ; toucher une ligne → phrase amis/ennemis.
+  Page 7 : puissances a–d (−3², (−3)², −3³, (−3)³) ; 1er toucher : développement ; 2e toucher : résultat. Texte sélectionnable partout.
   Page 1 – chaque terme est un « jeton » = signe + nombre, espacé comme une opération (− 3 + 8). Écarter (bouton ↔ ou 1er toucher) :
   le signe se colle à son nombre, chaque jeton est encadré.
     a) jeton touché → se colore sur place (vert / rouge), rien n'est recopié.
@@ -188,6 +189,15 @@ body.pleinecran .plein .sortir{display:block}
 .ligne6.vu .phrase{opacity:1;transform:none}
 .phrase .g{color:var(--vert);font-weight:700}
 .phrase .p{color:var(--rouge);font-weight:700}
+.ex7{position:absolute;left:40px;height:50px;display:flex;align-items:center;font-size:30px;font-weight:600;white-space:nowrap;cursor:pointer}
+.ex7 sup{font-size:.6em;line-height:0;position:relative;top:-.15em;margin-left:1px}
+.dev7,.res7{opacity:0;transition:opacity .4s ease}
+.res7 .rn{opacity:0;transition:opacity .4s ease}
+.ex7.e1 .dev7{opacity:1}
+.ex7.e2 .res7{opacity:1}
+.ex7.e3 .res7 .rn{opacity:1}
+.ex7.e1 .s.mo{color:var(--rouge);font-weight:800}
+.ex7.e1 .s.pl{color:var(--vert);font-weight:800}
 .mesure{position:absolute;left:-9999px;top:0;visibility:hidden;font-size:30px;font-weight:600;white-space:pre}
 
 .outils{position:absolute;right:26px;bottom:20px;display:flex;gap:10px;z-index:5}
@@ -205,7 +215,7 @@ body.pleinecran .plein .sortir{display:block}
       <button id="btn-prec" class="fl" title="Page précédente" aria-label="Page précédente">
         <svg viewBox="0 0 24 24" fill="none" stroke="#151a2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
       </button>
-      <span class="num-page" id="num-page">1 / 6</span>
+      <span class="num-page" id="num-page">1 / 7</span>
       <button id="btn-suiv" class="fl" title="Page suivante" aria-label="Page suivante">
         <svg viewBox="0 0 24 24" fill="none" stroke="#151a2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
       </button>
@@ -294,6 +304,16 @@ body.pleinecran .plein .sortir{display:block}
               <div class="ligne6"><span class="f6"><span class="g">+</span> · <span class="p">−</span> =</span><span class="r6 p">−</span><span class="phrase">les <span class="g">amis</span> de mes <span class="p">ennemis</span> sont mes <span class="p">ennemis</span></span></div>
               <div class="ligne6"><span class="f6"><span class="p">−</span> · <span class="g">+</span> =</span><span class="r6 p">−</span><span class="phrase">les <span class="p">ennemis</span> de mes <span class="g">amis</span> sont mes <span class="p">ennemis</span></span></div>
             </div>
+          </div>
+        </div>
+        <div class="feuille" id="page7" hidden>
+          <h2 class="titre2">Puissances</h2>
+          <div class="outils">
+            <button class="btn-reset" title="Recommencer les exemples" aria-label="Réinitialiser">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#151a2e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.6h-4.6"/>
+              </svg>
+            </button>
           </div>
         </div>
       </div>
@@ -678,6 +698,33 @@ body.pleinecran .plein .sortir{display:block}
     });
   });
 
+  /* ---------- page 7 : puissances ----------
+     1er toucher : développement (signes colorés) ; 2e toucher : résultat complet. */
+  const MO = '<span class="s mo">' + MOINS + '</span>';
+  const EX7 = [
+    {l:"a)", e:MO + '3<sup>2</sup>',        d:MO + '(3 · 3)',                       v:-9},
+    {l:"b)", e:'(' + MO + '3)<sup>2</sup>', d:'(' + MO + '3) · (' + MO + '3)',      v:9},
+    {l:"c)", e:MO + '3<sup>3</sup>',        d:MO + '(3 · 3 · 3)',                   v:-27},
+    {l:"d)", e:'(' + MO + '3)<sup>3</sup>', d:'(' + MO + '3) · (' + MO + '3) · (' + MO + '3)', v:-27}
+  ];
+  const HAUTS7 = [86, 186, 286, 386];
+  const page7 = $("page7");
+  const ex7 = EX7.map(function(d, i){
+    const ligne = document.createElement("div");
+    ligne.className = "ex7"; ligne.style.top = HAUTS7[i] + "px";
+    ligne.innerHTML = '<span class="lettre5">' + d.l + '</span><span>' + d.e + '</span>' +
+      '<span class="dev7"><span class="eg5">=</span>' + d.d + '</span>' +
+      '<span class="res7 ' + (d.v >= 0 ? "gain-t" : "perte-t") + '" style="font-weight:800"><span class="eg5" style="color:var(--encre);font-weight:600">=</span>' +
+      '<span class="rs">' + signeStr(d.v) + '</span><span class="rn">' + Math.abs(d.v) + '</span></span>';
+    page7.appendChild(ligne);
+    const o = {ligne, etape:0};
+    ligne.addEventListener("click", function(){
+      if(String(window.getSelection()).length) return;
+      o.etape = o.etape ? 3 : 1; maj5(o);              // 1er clic : développement ; 2e : résultat complet
+    });
+    return o;
+  });
+
   /* ---------- réinitialiser ---------- */
   function reinitialiser(){
     ex.forEach(function(o){
@@ -692,12 +739,13 @@ body.pleinecran .plein .sortir{display:block}
     });
     ex3.forEach(function(o){ o.termes.forEach(t => { t.fait = false; }); o.ecarte = false; o.vuRes = false; disposer3(o); });
     ex5.forEach(function(o){ o.etape = 0; maj5(o); });
+    ex7.forEach(function(o){ o.etape = 0; maj5(o); });
     document.querySelectorAll("#page6 .ligne6").forEach(l => l.classList.remove("vu"));
   }
   document.querySelectorAll(".btn-reset").forEach(b => b.addEventListener("click", reinitialiser));
 
   /* ---------- pages : 1 exemples sans parenthèse, 2 règle, 3 avec parenthèses ---------- */
-  const pages = [page2, $("page1"), page3, $("page4"), page5, $("page6")];
+  const pages = [page2, $("page1"), page3, $("page4"), page5, $("page6"), page7];
   const N = pages.length;
   let page = 1;
   function allerA(n){
