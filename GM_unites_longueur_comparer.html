@@ -100,9 +100,9 @@ body.corrige .sol{visibility:visible}
 <style>
 /* propre à la fiche */
 .entete{text-align:right;font-size:9.5pt;font-weight:700;color:#ababab;margin:-5mm 0 4mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-h1{margin-bottom:10mm}
+h1{margin-bottom:8mm}
 .exo-titre{margin-bottom:2mm}
-.conv{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,19mm);column-gap:8mm;margin:0 0 14mm 0}
+.conv{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(4,15mm);column-gap:8mm;margin:0 0 11mm 0}
 .q{display:grid;grid-template-columns:7mm 22mm 6mm 20mm 18mm;align-items:end}
 .q .eg{text-align:center}
 .q .d{text-align:right;padding-right:2mm}
@@ -114,6 +114,9 @@ h1{margin-bottom:10mm}
 .boite{position:relative;display:block;width:10mm;height:6mm;margin:0 auto 1.5mm;border-bottom:0.35mm dotted #1a1a1a}
 .boite .sol{position:absolute;left:0;right:0;bottom:0.6mm;text-align:center;color:#E6007E;font-weight:700;font-size:13pt;line-height:1}
 .cmp .dr{padding-left:1mm}
+.op{display:grid;grid-template-columns:7mm 35mm 6mm 22mm 10mm;align-items:end}
+.op .eg{text-align:center}
+.op .pt{margin-right:2mm}
 </style>
 </head>
 <body>
@@ -146,10 +149,8 @@ h1{margin-bottom:10mm}
     <div class="q"><span>d)</span><span>752,7 mm</span><span class="eg">=</span><span class="d">7,527</span><span class="pt"><span class="sol">dm</span></span></div>
     <div class="q"><span>e)</span><span>3'837 hm</span><span class="eg">=</span><span class="d">383,7</span><span class="pt"><span class="sol">km</span></span></div>
     <div class="q"><span>f)</span><span>910 dm</span><span class="eg">=</span><span class="d">0,91</span><span class="pt"><span class="sol">hm</span></span></div>
-    <div class="q"><span>g)</span><span>286,2 dm</span><span class="eg">=</span><span class="d">2,862</span><span class="pt"><span class="sol">dam</span></span></div>
-    <div class="q"><span>h)</span><span>24 m</span><span class="eg">=</span><span class="d">24'000</span><span class="pt"><span class="sol">mm</span></span></div>
-    <div class="q"><span>i)</span><span>4,756 dam</span><span class="eg">=</span><span class="d">47,56</span><span class="pt"><span class="sol">m</span></span></div>
-    <div class="q"><span>j)</span><span>5'595 mm</span><span class="eg">=</span><span class="d">559,5</span><span class="pt"><span class="sol">cm</span></span></div>
+    <div class="q"><span>g)</span><span>24 m</span><span class="eg">=</span><span class="d">24'000</span><span class="pt"><span class="sol">mm</span></span></div>
+    <div class="q"><span>h)</span><span>4,756 dam</span><span class="eg">=</span><span class="d">47,56</span><span class="pt"><span class="sol">m</span></span></div>
   </div>
 
   <div class="exo-titre">
@@ -158,15 +159,28 @@ h1{margin-bottom:10mm}
   </div>
   <div class="conv">
     <div class="q cmp"><span>a)</span><span class="g">4,5 m</span><span class="boite"><span class="sol">=</span></span><span class="dr">45 dm</span></div>
-    <div class="q cmp"><span>b)</span><span class="g">3,2 km</span><span class="boite"><span class="sol">=</span></span><span class="dr">32 hm</span></div>
-    <div class="q cmp"><span>c)</span><span class="g">67 cm</span><span class="boite"><span class="sol">&lt;</span></span><span class="dr">6,7 m</span></div>
-    <div class="q cmp"><span>d)</span><span class="g">8,1 dam</span><span class="boite"><span class="sol">&gt;</span></span><span class="dr">81 dm</span></div>
-    <div class="q cmp"><span>e)</span><span class="g">25 mm</span><span class="boite"><span class="sol">=</span></span><span class="dr">2,5 cm</span></div>
-    <div class="q cmp"><span>f)</span><span class="g">1,9 hm</span><span class="boite"><span class="sol">&gt;</span></span><span class="dr">19 m</span></div>
-    <div class="q cmp"><span>g)</span><span class="g">36 mm</span><span class="boite"><span class="sol">&lt;</span></span><span class="dr">3,6 m</span></div>
-    <div class="q cmp"><span>h)</span><span class="g">7,4 km</span><span class="boite"><span class="sol">&gt;</span></span><span class="dr">74 dam</span></div>
-    <div class="q cmp"><span>i)</span><span class="g">52 cm</span><span class="boite"><span class="sol">=</span></span><span class="dr">5,2 dm</span></div>
-    <div class="q cmp"><span>j)</span><span class="g">93 cm</span><span class="boite"><span class="sol">&lt;</span></span><span class="dr">9,3 m</span></div>
+    <div class="q cmp"><span>b)</span><span class="g">67 cm</span><span class="boite"><span class="sol">&lt;</span></span><span class="dr">6,7 m</span></div>
+    <div class="q cmp"><span>c)</span><span class="g">8,1 dam</span><span class="boite"><span class="sol">&gt;</span></span><span class="dr">81 dm</span></div>
+    <div class="q cmp"><span>d)</span><span class="g">25 mm</span><span class="boite"><span class="sol">=</span></span><span class="dr">2,5 cm</span></div>
+    <div class="q cmp"><span>e)</span><span class="g">1,9 hm</span><span class="boite"><span class="sol">&gt;</span></span><span class="dr">19 m</span></div>
+    <div class="q cmp"><span>f)</span><span class="g">36 mm</span><span class="boite"><span class="sol">&lt;</span></span><span class="dr">3,6 m</span></div>
+    <div class="q cmp"><span>g)</span><span class="g">52 cm</span><span class="boite"><span class="sol">=</span></span><span class="dr">5,2 dm</span></div>
+    <div class="q cmp"><span>h)</span><span class="g">93 cm</span><span class="boite"><span class="sol">&lt;</span></span><span class="dr">9,3 m</span></div>
+  </div>
+
+  <div class="exo-titre">
+    <svg class="pastille" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="2" fill="#1F3A5F"></rect><text x="8" y="12" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Verdana,sans-serif">3</text></svg>
+    <span class="consigne">Effectue les additions et les soustractions suivantes.</span>
+  </div>
+  <div class="conv">
+    <div class="op"><span>a)</span><span>4&nbsp;m + 3&nbsp;cm</span><span class="eg">=</span><span class="pt"><span class="sol">403</span></span><span>cm</span></div>
+    <div class="op"><span>b)</span><span>12,1&nbsp;m + 13&nbsp;cm</span><span class="eg">=</span><span class="pt"><span class="sol">1'223</span></span><span>cm</span></div>
+    <div class="op"><span>c)</span><span>3,92&nbsp;m + 23&nbsp;cm</span><span class="eg">=</span><span class="pt"><span class="sol">415</span></span><span>cm</span></div>
+    <div class="op"><span>d)</span><span>1,283&nbsp;m + 41&nbsp;cm</span><span class="eg">=</span><span class="pt"><span class="sol">169,3</span></span><span>cm</span></div>
+    <div class="op"><span>e)</span><span>1,25&nbsp;km − 125&nbsp;m</span><span class="eg">=</span><span class="pt"><span class="sol">1'125</span></span><span>m</span></div>
+    <div class="op"><span>f)</span><span>3,323&nbsp;km − 73&nbsp;m</span><span class="eg">=</span><span class="pt"><span class="sol">3'250</span></span><span>m</span></div>
+    <div class="op"><span>g)</span><span>14,03&nbsp;km − 90&nbsp;m</span><span class="eg">=</span><span class="pt"><span class="sol">13'940</span></span><span>m</span></div>
+    <div class="op"><span>h)</span><span>55,5&nbsp;km − 505&nbsp;m</span><span class="eg">=</span><span class="pt"><span class="sol">54'995</span></span><span>m</span></div>
   </div>
 
   <div class="pied"><span>Grandeurs et mesures · Pythagore - Transformer les unités - UOG/AM</span><span>1</span></div>
