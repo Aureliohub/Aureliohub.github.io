@@ -8,8 +8,46 @@ générant des exercices de mathématiques pour adultes (programme PAI, Suisse).
 Product owner : Aurelio (Onex/Genève). Répondre en FRANÇAIS.
 
 ───────────────────────────────────────────────────────────────────────────────
-0. OÙ ON EN EST (v554, 28.11.2026) — à lire en premier
+0. OÙ ON EN EST (v558, 07.12.2026) — à lire en premier
 ───────────────────────────────────────────────────────────────────────────────
+v558 — comparaisons <, >, = : MENU DÉROULANT à la place des flèches ‹ ›,
+demandé par Aurelio. <select class="cmp-select"> dans le conteneur
+.unit-stepper-cmp, qui garde son champ caché `inp-…-out0` : correction,
+instantané, test et export inchangés ; setStepperUnit positionne aussi le
+menu (restauration après re-render) ; choisirSigneCmp = équivalent de stepUnit.
+
+v557 — UNITÉS (longueur, capacité, masse, aire, volume), demande d'Aurelio :
+« Transforme selon les unités demandées » et « Trouve l'unité demandée »
+passent de 8 à 6 questions chacun (a–f, g–l) ; nouveau bloc de 4 questions
+« Complète avec <, > ou =. » (m–p), d'après l'ex 2 de sa fiche
+GM_unites_longueur_comparer : mêmes chiffres, virgule décalée (4,5 m / 45 dm ;
+67 cm / 6,7 m), au moins un <, un > et un = par série, paires d'unités
+distinctes, écart de 1 à 3 rangs (aire 2, volume 1), 3 décimales au plus.
+ · Les comparaisons sont des questions mode 'unit' + `compare: true`,
+   `droite`, options ['<','=','>'] : stepper, correction, corrigé écran,
+   relecture et barème du mode 'unit' servent tels quels. Stepper parti de
+   l'index -1 (sinon « < » était inatteignable au premier clic).
+ · Consignes de bloc lues sur le MODE des questions (consigneBlocTransform,
+   CONSIGNES_BLOC_TRANSFORM) et non plus sur `splitAt`, qui n'est plus lu :
+   une question écartée dans l'atelier ne décale plus la consigne.
+ · PDF de sous-domaine vérifié dans un vrai Chromium (5 unités seules +
+   sélection des 5) : deux exercices tiennent toujours sur une page.
+   DÉFAUT ANTÉRIEUR, NON CORRIGÉ : avec les 5 unités cochées, le corrigé
+   (une seule page à hauteur fixe) coupe les exercices 4 et 5 — déjà vrai
+   en v556.
+ · Mélange (accueil, domaine 4) inchangé : il ne pioche que des questions
+   « valeur ».
+
+v556 — FRACTIONS, FRACTION D'UNE FRACTION (type 6) : résultat irréductible
+au plus sur 48 (35/108 jugé trop gros par Aurelio, 30.11) ; 53 réponses
+possibles au lieu de 92. Secours : 3/8 de 4/7 = 3/14.
+
+v555 — FRACTIONS, COMPLÉMENT (type 11) : énoncé du verger réécrit par Aurelio,
+mot pour mot (« Un verger compte N arbres : des pommiers et des abricotiers.
+Les a/b sont des pommiers. Combien y a-t-il d’abricotiers ? »), réponse en
+abricotiers. Champ facultatif `enonce` du contexte, lu au tirage seulement
+(aucune fonction ne passe dans l'exercice).
+
 v554 — ACCUEIL : LES CINQ DOMAINES À CHAQUE SÉRIE (28.11, demande d'Aurelio,
 qui avait eu 3 Algèbre + 2 Proportionnalité). renderWelcome : 1) une vignette
 par domaine (aperçu illisible → autre sous-domaine du même domaine) ; 2) le
@@ -5958,6 +5996,21 @@ ainsi (une remarque prise pour une consigne, une sélection ambiguë).
   }
   .transform-fb {
     margin-left: 4px;
+  }
+  /* Comparaison « Complète avec <, > ou = » (v557) : le stepper des signes
+     remplace le « = » ; la mesure de droite suit, alignée à gauche. */
+  .unit-stepper-cmp .cmp-select {
+    border: 0; outline: none; background: #fff;
+    height: 100%; width: 52px; padding: 0 4px 0 10px;
+    font-size: 16px; font-weight: 700; color: #1F2937;
+    font-family: inherit; cursor: pointer;
+  }
+  .unit-stepper.correct .cmp-select { background: #ECFDF5; color: #065F46; }
+  .unit-stepper.incorrect .cmp-select { background: #FEF2F2; color: #991B1B; }
+  .transform-droite {
+    min-width: 90px;
+    font-weight: 500;
+    flex-shrink: 0;
   }
   /* Affichage de la solution à droite du feedback (quand toggle Solutions ON).
      La saisie élève reste intacte dans le champ ; la bonne réponse apparaît
@@ -11949,11 +12002,17 @@ function genPropConcretFractions() {
     ]);
     // v523 : les deux fractions viennent de FRAC (avant : dénominateurs de 2
     // à 6, « 2/3 de 3/5 » se faisait de tête).
-    let a = 3, b = 8, c = 4, d = 7, safety = 200;
+    // v556 : résultat au plus sur 48 (35/108 jugé trop gros par Aurelio).
+    let a = 3, b = 8, c = 4, d = 7, safety = 400;
+    const ok = (a, b, c, d) => {
+      const D = (b * d) / pgcd(a * c, b * d);
+      return a * d !== b * c && D > 2 && D <= 48;
+    };
     do {
       [a, b] = choice(FRAC); [c, d] = choice(FRAC);
       safety--;
-    } while (safety > 0 && (a * d === b * c || (b * d) / pgcd(a * c, b * d) <= 2));
+    } while (safety > 0 && !ok(a, b, c, d));
+    if (!ok(a, b, c, d)) { a = 3; b = 8; c = 4; d = 7; }          // secours : 3/14
     const num = a * c, den = b * d, g = pgcd(num, den);
     const rn = num / g, rd = den / g;
     return {
@@ -12103,7 +12162,9 @@ function genPropConcretFractions() {
     const ctx = choice([
       { prep: 'Dans', lieu: 'une école', total: 'élèves', pred: 'sont des filles', q: 'Combien y a-t-il de garçons ?', autre: 'garçons' },
       { prep: 'Dans', lieu: 'un parking', total: 'voitures', pred: 'sont électriques', q: 'Combien ne sont pas électriques ?', autre: 'voitures' },
-      { prep: 'Dans', lieu: 'un verger', total: 'arbres', pred: 'sont des pommiers', q: "Combien y a-t-il d'autres arbres ?", autre: 'autres arbres' },
+      // v555 : énoncé du verger réécrit par Aurelio (on nomme l'autre espèce).
+      { prep: 'Dans', lieu: 'un verger', total: 'arbres', pred: 'sont des pommiers', autre: 'abricotiers',
+        enonce: (N, f) => `Un verger compte ${N} arbres : des pommiers et des abricotiers. Les ${f} sont des pommiers. Combien y a-t-il d’abricotiers ?` },
       { prep: 'Dans', lieu: 'une bibliothèque', total: 'livres', pred: 'sont des romans', q: 'Combien ne sont pas des romans ?', autre: 'livres' },
       { prep: 'Dans', lieu: 'un refuge', total: 'animaux', pred: 'sont des chats', q: "Combien y a-t-il d'autres animaux ?", autre: 'autres animaux' }
     ]);
@@ -12115,7 +12176,7 @@ function genPropConcretFractions() {
     }
     const N = br * u, part = ar * u, autre = N - part;
     return {
-      text: `${ctx.prep} ${ctx.lieu} de ${N} ${ctx.total}, ${ar}/${br} ${ctx.pred}. ${ctx.q}`,
+      text: ctx.enonce ? ctx.enonce(N, `${ar}/${br}`) : `${ctx.prep} ${ctx.lieu} de ${N} ${ctx.total}, ${ar}/${br} ${ctx.pred}. ${ctx.q}`,
       answer: `${autre} ${ctx.autre}`,
       solutionDetail: `Part comptée : ${N} ÷ ${br} × ${ar} = ${part}. Réponse : ${N} − ${part} = ${autre} (soit ${br - ar}/${br} × ${N}).`
     };
@@ -16662,12 +16723,13 @@ function genUnitesTransformGrille(units, stepFactor, options) {
   const labels = ['a)', 'b)', 'c)', 'd)', 'e)', 'f)', 'g)', 'h)',
                   'i)', 'j)', 'k)', 'l)', 'm)', 'n)', 'o)', 'p)'];
 
-  // En mode normal : 8 items "valeur" + 8 items "unité".
+  // En mode normal (v557, demande d'Aurelio) : 6 items "valeur" + 6 items
+  // "unité" + 4 comparaisons « Complète avec <, > ou = » (auparavant 8 + 8).
   // En mode valueOnly (Vol-Cap, où les rangs ont plusieurs noms équivalents
   // et le mode "unit" serait ambigu) : `valueOnlyCount` items "valeur" tous
   // générés ensemble (16 par défaut, 10 pour Vol-Cap).
-  const itemsValue = valueOnly ? generate(valueOnlyCount) : generate(8);
-  const itemsUnit  = valueOnly ? []                       : generate(8);
+  const itemsValue = valueOnly ? generate(valueOnlyCount) : generate(6);
+  const itemsUnit  = valueOnly ? []                       : generate(6);
 
   const questions = [];
   // Bloc a)..h) : mode "value" – l'élève complète le nombre
@@ -16692,7 +16754,7 @@ function genUnitesTransformGrille(units, stepFactor, options) {
     const tgtU = uList[it.tgtIdx];
     const acceptable = tgtU.aliases ? [tgtU.name, ...tgtU.aliases] : [tgtU.name];
     questions.push({
-      label: labels[i + 8],
+      label: labels[i + itemsValue.length],
       text: `${fmtNum(it.src)} ${it.srcUnit}`,
       answerType: 'transform-row',
       mode: 'unit',
@@ -16705,6 +16767,79 @@ function genUnitesTransformGrille(units, stepFactor, options) {
     });
   });
 
+  // Bloc « Complète avec <, > ou = » (v557, d'après l'ex 2 de la fiche
+  // GM_unites_longueur_comparer d'Aurelio) : deux mesures en unités
+  // différentes, souvent les MÊMES CHIFFRES (4,5 m et 45 dm ; 67 cm et 6,7 m),
+  // ce qui piège la lecture des chiffres seuls. Au moins un <, un > et un =.
+  // Ces questions passent par le mode 'unit' (stepper, correction, corrigé
+  // écran) avec trois « unités » : <, =, >. `compare` change seulement le rendu.
+  if (!valueOnly) {
+    const cmpItems = genererComparaisons(4);
+    cmpItems.forEach((c, i) => {
+      questions.push({
+        label: labels[itemsValue.length + itemsUnit.length + i],
+        text: c.gauche,
+        droite: c.droite,
+        answerType: 'transform-row',
+        mode: 'unit',
+        compare: true,
+        outputs: [{ value: null, valueStr: '', unitOptions: ['<', '=', '>'] }],
+        expectedUnit: c.signe,
+        expectedUnits: [c.signe],
+        _cle: `cmp|${c.gauche}|${c.droite}`
+      });
+    });
+  }
+
+  // Tire n comparaisons distinctes (paires d'unités toutes différentes).
+  function genererComparaisons(n) {
+    const signes = ['<', '>', '='];
+    signes.push(choice(signes));
+    for (let i = signes.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [signes[i], signes[j]] = [signes[j], signes[i]];
+    }
+    const ecartMax = step === 1000 ? 1 : (step === 100 ? 2 : 3);
+    const vus = new Set();
+    const out = [];
+    // Nombre « propre » pour une comparaison : 3 décimales au plus, 6 chiffres
+    // entiers au plus, jamais nul.
+    const propre = (v) => {
+      if (!Number.isFinite(v) || v <= 0 || v >= 1e6) return false;
+      const r = Math.round(v * 1e3) / 1e3;
+      return Math.abs(r - v) < 1e-9 * Math.max(1, v) && r >= 0.001;
+    };
+    const net = (v) => Math.round(v * 1e6) / 1e6;
+    for (const signe of signes.slice(0, n)) {
+      let essais = 400;
+      while (essais-- > 0) {
+        const i = rand(0, uList.length - 1);
+        const j = rand(0, uList.length - 1);
+        const d = uList[j].rank - uList[i].rank;
+        if (d === 0 || Math.abs(d) > ecartMax) continue;
+        if (pairFilter && !pairFilter(uList[i], uList[j])) continue;
+        const cle = i < j ? `${i}|${j}` : `${j}|${i}`;
+        if (vus.has(cle)) continue;
+        // Valeur de gauche : 1 décimale (4,5) ou entier à 2 chiffres (67).
+        const g = rand(0, 1) ? rand(11, 99) / 10 : rand(11, 99);
+        if (g % 10 === 0 || (g * 10) % 10 === 0 && g < 10) continue;
+        const egal = net(g * Math.pow(step, d));   // même mesure en unité j
+        let dr;
+        if (signe === '=') dr = egal;
+        else {
+          // Mêmes chiffres, virgule décalée d'un cran : le piège de la fiche.
+          dr = net(signe === '<' ? egal * 10 : egal / 10);
+        }
+        if (!propre(dr) || !propre(egal)) continue;
+        vus.add(cle);
+        const ui = pickUnitName(uList[i]), uj = pickUnitName(uList[j]);
+        out.push({ gauche: `${fmtNum(g)} ${ui}`, droite: `${fmtNum(dr)} ${uj}`, signe });
+        break;
+      }
+    }
+    return out;
+  }
+
   return {
     multi: true,
     intro: "Transforme selon les unités demandées :",
@@ -16712,10 +16847,33 @@ function genUnitesTransformGrille(units, stepFactor, options) {
     unitesTransform: true,   // flag pour le rendu (pleine page PDF inclus)
     wideInputs: true,        // champs plus larges (résultats jusqu'à ~7 caractères)
     pdfDouble: true,         // PDF : 2 exercices (pas pleine page comme Temps)
-    // Séparateur visuel entre Q8 et Q9 (a-h "value" | i-p "unit") en mode mixte.
-    // En valueOnly, toutes les questions sont du même type donc pas de séparateur.
-    splitAt: valueOnly ? null : 8
+    // Séparateur visuel entre le bloc "value" et le bloc "unit" en mode mixte.
+    // Depuis la v557, les consignes intermédiaires se déduisent du mode de
+    // chaque question (consigneBlocTransform) ; splitAt n'est plus lu.
+    splitAt: valueOnly ? null : itemsValue.length
   };
+}
+
+// Consigne d'un bloc d'une liste de transformations (v557). Les blocs se
+// lisent sur le MODE de chaque question, pas sur un rang fixe : une question
+// écartée ou déplacée dans l'atelier ne décale plus la consigne. Rend la
+// consigne à poser AVANT la question qIdx, ou null si elle continue le bloc
+// précédent. Pour qIdx = 0, rend la consigne du premier bloc.
+const CONSIGNES_BLOC_TRANSFORM = {
+  value: "Transforme selon les unités demandées :",
+  unit: "Trouve l'unité demandée :",
+  compare: "Complète avec &lt;, &gt; ou =."
+};
+function blocTransform(q) {
+  if (!q) return 'value';
+  if (q.compare) return 'compare';
+  return (q.mode === 'unit') ? 'unit' : 'value';
+}
+function consigneBlocTransform(ex, qIdx) {
+  const qs = (ex && ex.questions) || [];
+  const b = blocTransform(qs[qIdx]);
+  if (qIdx > 0 && blocTransform(qs[qIdx - 1]) === b) return null;
+  return CONSIGNES_BLOC_TRANSFORM[b];
 }
 
 // Wrappers : un par thème (Longueur, Capacité, Masse). Aire/Volume utiliseront step=100/1000.
@@ -20742,7 +20900,7 @@ const ICONE_ENSEIGNANT = '<svg viewBox="0 0 24 24" width="21" height="21" fill="
 const ICONE_PDF = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJkAAACUCAMAAAC3HHtWAAAAk1BMVEXi5ef////xVkKwt73K0dji6OrxW0jyUDnG2eHlzczmgnrV2t/x8/T19vbxUTzwTDX4u7Xnvr28wsf+8/L84N3yYlD1jID1hXf1kYb4q6L4t7D96ujwQib1mY7++Pf70c3zcWHxSC/zeGn3pJv6ysX72dXy2Nbj1dXtgnfyaFf3sKj6w73UubvV4ebco6HkioPitLFLhhsqAAAElUlEQVR4nO3ca5eaOhQG4ICOtHUa7AAqIgiIbdVezv//dUcS7tlAXIYkq4v308xCzeNOCAEVZAzmKxKWj8Xi4324tVbQyGahsqdow7J3wbLFgp82LHsTLuOv2rBMIKyQ8dMGZQLHfyXjpsmX8dIUyDhpKmR8NCUyLpoa2eLjq64yjqqpko1XTZlstGrqZGM0hbIRmkrZME2pbJCmVjZEUywboKmW9dOUy3qnXPWyvqppIOupmg4yuGpayMCq6SGDqiZPthySAVWTJ1sPytiqyZMNdydbNYmykaJ1aRJlY0Xr0GTKnqNJlY3sn22aXBlaL4fr1qBJlpEsB/KmVDZEUywboKmW9dOUy3pp6mV9NA1kPTQdZDBNCxlI00MG0TSRATRdZCxNGxlD00fWpWkkQ/rKkL4ypK8M6StD+sqQvjKkrwzpK0P6ypC+MqSvDOkrQ/rKkL6ytbYyVF+tnWWiZW8T5jlZ4Lby/fN0+YFAGyxzw9hbyUoc/oBooOxi2tiUFmybEA2SRaklz5XH/slZs5PEgtGsPrNFg2R3W7YMf+OTbWbZLJtls2yWzbJWrORYJklaaxFs2WUsiznm1htpoIPySzK8PQVl3Oyc1gQrDX3/nMc/h/t0lbTb3vqthDGwkHlFhneO0YyTXYtHWdvWFsc9xA3b6m504nhs1V6R2QemhT192OrS3WJs4rLx7hvKcz8KlVkbpoWI9ovnMlsMN4ULSnJIJpA5gUNStL+qZRFN+RLBDvfJgpXY3qSy2zXOs/MpIbRLWeT/3OYJb0UFL7R9KnMOdXzRewCV+TYmsa8BKdqxku3oFsvGu4C+SFLL3MakwU4rgmTlv/u8ak5emEJWVcKOadmuuJYBmKlkmHpiQGZaMenrg61EZppknso9jMw8khnG9fSTWWletCjF9TizHnmMwsdInFqG6S4A9mY5keR7LpUFYRX4JFugLPHzf6OK0ZatTuWDmfnM2UO012XnI931zTMZ5KfGrNFsEGdkF0igmdaJgQ59XZaFZE1xO9GZlrx/QGYS2Q2UGdtJZO3c6+NmZ5yRg/wZ6k3j4rEvLlrm0h2NlRW7R17R4uh0qnIA1kCCZVF2pW2wMjvMH+BcG7MGmTbywBfmBMqcU2gWbQDzGSnZhfwpa6Y9nWn2qVm9d0ZGZxQyzOTJzkfaJc0+6cjwMSQ7bmRLrZkPbClkCSZoHG+iumQayIzs9lgV3g73YqYzsuJp6mWdXK7N1baMccYpy7xi2EmQ2ed8C3Q4Zs/qorA6CcFpLhu9WP7a1YNNFB3AdULqRjXKcU/bY+P5OHQiN51UhnG6gz/AsLxdndSz2s+249119IOPF68F9axHyZY6TzxNmGzCzLJZNstm2TSyTPpnwh7nZ8KBbBiOGVfPdw9u7DXeSWHHX785ZVGYJNV52ORJ8J/lmlP2WOv54b6VL5Pl73/LT0/Iunn/NF3yLzXyjjNAxvzkQWy0lQEwPWTAKOOXrScM5PoXvrM3y2bZLJtls+zfk3He90Do3TnFykTe0ZQr9Q8XRmTSi9a4zcyITOQNap+Djckk92fzbin/A8PQxx30Ei25AAAAAElFTkSuQmCC';
 
 // Numéro de version, affiché en pied de menu.
-const APP_VERSION = '554';
+const APP_VERSION = '558';
 
 const DOMAINS = [
   {
@@ -27879,20 +28037,49 @@ function renderExercise(ex, num, exIdx) {
     //                             valeur cible est affichée.
     // Si splitAt est défini, on insère une séparation visuelle après ce
     // nombre de questions (ex. a-h | i-p).
-    if (!ex.svg) content += `<div>${ex.intro || ''}</div>`;
+    // Consigne du premier bloc : l'intro, sauf si l'atelier a écarté toutes
+    // les questions « valeur » (la liste commence alors par un autre bloc).
+    const intro0 = (blocTransform(ex.questions[0]) === 'value')
+      ? (ex.intro || '') : consigneBlocTransform(ex, 0);
+    if (!ex.svg) content += `<div>${intro0}</div>`;
     // Classe wide pour les exos où le résultat peut être long (longueur, capacité...)
     const listClass = ex.wideInputs ? 'transform-list transform-list-wide' : 'transform-list';
     content += `<div class="${listClass}">`;
     for (let qIdx = 0; qIdx < ex.questions.length; qIdx++) {
       const q = ex.questions[qIdx];
-      // Séparateur entre les blocs (a-h vs i-p)
-      if (ex.splitAt && qIdx === ex.splitAt) {
-        content += `<div class="transform-split">Trouve l'unité demandée :</div>`;
+      // Séparateur entre les blocs (valeur | unité | comparaison)
+      const consigneBloc = qIdx > 0 ? consigneBlocTransform(ex, qIdx) : null;
+      if (consigneBloc) {
+        content += `<div class="transform-split">${consigneBloc}</div>`;
       }
       const feedbackId = `fb-${exIdx}-${qIdx}`;
       const mode = q.mode || 'value';
       let inputsHtml = '';
-      if (mode === 'unit') {
+      if (q.compare) {
+        // Comparaison (v557) : « 4,5 m  [? ▾]  45 dm ». Un menu déroulant
+        // (v558, demandé par Aurelio) prend la place du signe « = ». Il
+        // alimente un champ caché du même id que celui des steppers : la
+        // correction, l'instantané avant re-render, le test et l'export
+        // n'y voient aucune différence (conteneur .unit-stepper conservé).
+        const inpId = `inp-${exIdx}-${qIdx}-out0`;
+        const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const signesCmp = (q.outputs[0] && q.outputs[0].unitOptions) || ['<', '=', '>'];
+        const optsAttr = esc(signesCmp.join(','));
+        content += `<div class="transform-row transform-row-cmp">
+        <span class="transform-label">${q.label}</span>
+        <span class="transform-left">${q.text}</span>
+        <span class="unit-stepper unit-stepper-cmp" data-options="${optsAttr}" data-index="-1" data-touched="0">`
+          + `<input type="hidden" id="${inpId}" value="">`
+          + `<select class="cmp-select" onchange="choisirSigneCmp(this)" aria-label="Signe">`
+            + `<option value="">?</option>`
+            + signesCmp.map(sg => `<option value="${esc(sg)}">${esc(sg)}</option>`).join('')
+          + `</select>`
+        + `</span>
+        <span class="transform-droite">${q.droite || ''}</span>
+        <span id="${feedbackId}" class="feedback transform-fb"></span>
+      </div>`;
+        continue;
+      } else if (mode === 'unit') {
         // Valeur cible affichée fixe, puis "unit-stepper" : champ avec flèches ‹ ›
         // pour faire défiler les unités sans ouvrir de menu déroulant.
         //
@@ -29819,6 +30006,27 @@ function setStepperUnit(wrap, value) {
   const valSpan = wrap.querySelector('.unit-stepper-value');
   if (hidden) hidden.value = value || '';
   if (valSpan) valSpan.textContent = value || '?';
+  // Menu déroulant des signes (comparaisons, v558)
+  const sel = wrap.querySelector('select.cmp-select');
+  if (sel) sel.value = value || '';
+}
+
+// Menu déroulant des signes <, =, > (comparaisons d'unités, v558) : même
+// effet qu'un clic de stepper — champ caché rempli, ancien ✓/✗ effacé.
+function choisirSigneCmp(sel) {
+  const wrap = sel.closest('.unit-stepper');
+  if (!wrap) return;
+  const opts = (wrap.getAttribute('data-options') || '').split(',').filter(Boolean);
+  wrap.setAttribute('data-index', String(opts.indexOf(sel.value)));
+  wrap.setAttribute('data-touched', sel.value ? '1' : '0');
+  const hidden = wrap.querySelector('input[type="hidden"]');
+  if (hidden) hidden.value = sel.value || '';
+  wrap.classList.remove('correct', 'incorrect');
+  const m = hidden && hidden.id && hidden.id.match(/^inp-(\d+)-(\d+)-/);
+  if (m) {
+    const fb = document.getElementById(`fb-${m[1]}-${m[2]}`);
+    if (fb) { fb.classList.remove('correct', 'incorrect'); fb.innerHTML = ''; }
+  }
 }
 
 // Grise les flèches qui ne mènent nulle part (début/fin de liste).
@@ -32055,6 +32263,7 @@ function attendusParChamp(q) {
     case 'power':        return [q.expectedBase, q.expectedExp];
     case 'sqrt-prefix':  return [q.prefix, q.radicand];
     case 'transform-row':
+      if (q.compare) return [q.expectedUnit];
       return (q.expected || []).map((v, k) => {
         const u = (q.outputs && q.outputs[k] && q.outputs[k].unit) || '';
         return `${v}${u ? ' ' + u : ''}`;
@@ -32413,7 +32622,9 @@ async function exporterTest(opts) {
           brute = `faux (x = ${q.solution})`;
         }
         if (q.dualPA) { const ld = dualLabels(q); brute = `${ld.p} ${q.answerP} ; ${ld.a} ${q.answerA}`; }
-        if (q.answerType === 'transform-row' && Array.isArray(q.expected)) {
+        if (q.compare) {
+          brute = q.expectedUnit;   // comparaison (v557) : le signe attendu
+        } else if (q.answerType === 'transform-row' && Array.isArray(q.expected)) {
           brute = q.expected.map((v, k) => {
             const u = (q.outputs && q.outputs[k] && q.outputs[k].unit) || '';
             return `${v}${u ? ' ' + u : ''}`;
@@ -32438,7 +32649,8 @@ async function exporterTest(opts) {
         // Transformations d'unités : l'unité demandée vit dans `outputs` et non
         // dans l'énoncé. Elle est accolée à la réponse – « 152 l = 15'200 cl » –
         // et non annoncée avant elle.
-        if (q.answerType === 'transform-row') e += ' =';
+        if (q.compare) e += ` … ${plat(q.droite || '', fracVert)}`;
+        else if (q.answerType === 'transform-row') e += ' =';
         return e;
       };
       if (avecFigures) {
@@ -34448,7 +34660,9 @@ async function downloadDomainPdf(domainNum, compoImposee) {
       // Unit-pickers (mode 'unit') → trait court (l'unité est courte : ml, dam, etc.)
       list.querySelectorAll('.unit-stepper').forEach(wrap => {
         const span = document.createElement('span');
-        span.style.cssText = `display: inline-block; border-bottom: 1px dotted #9CA3AF; width: 48px; height: 14px; vertical-align: middle; margin: 0 2px;`;
+        // Signe à écrire (comparaison, v557) : trait plus court.
+        const w = wrap.classList.contains('unit-stepper-cmp') ? 32 : 48;
+        span.style.cssText = `display: inline-block; border-bottom: 1px dotted #9CA3AF; width: ${w}px; height: 14px; vertical-align: middle; margin: 0 2px;`;
         wrap.parentNode.replaceChild(span, wrap);
       });
     });
@@ -34995,7 +35209,7 @@ async function downloadDomainPdf(domainNum, compoImposee) {
         // Insérer un séparateur visuel après ex.splitAt questions (ex : entre h et i pour
         // les exos unitesTransform avec 8 q "valeur" puis 8 q "unité"). Le séparateur
         // occupe les 2 colonnes de la grille via grid-column: 1 / -1.
-        if (isTransformGrid && ex.splitAt && qIdx === ex.splitAt) {
+        if (isTransformGrid && qIdx > 0 && consigneBlocTransform(ex, qIdx)) {
           const sep = document.createElement('div');
           sep.style.cssText = 'grid-column: 1 / -1; margin: 6px 0 2px 0; padding-top: 6px; border-top: 1px solid #E5E7EB;';
           listWrap.appendChild(sep);
@@ -35040,7 +35254,10 @@ async function downloadDomainPdf(domainNum, compoImposee) {
             parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, "'");
             return (r < 0 ? '-' : '') + parts.join(',');
           };
-          if ((q.mode || 'value') === 'unit') {
+          if (q.compare) {
+            // Comparaison (v557) : le signe trouvé entre les deux mesures.
+            ans = `${q.text} <strong>${String(q.expectedUnit).replace(/</g, '&lt;').replace(/>/g, '&gt;')}</strong> ${q.droite || ''}`;
+          } else if ((q.mode || 'value') === 'unit') {
             // Valeur cible déjà donnée, on souligne l'unité à trouver
             const valStr = (q.outputs && q.outputs[0] && q.outputs[0].valueStr) || '';
             ans = `${q.text} = ${valStr} <strong>${q.expectedUnit}</strong>`;
@@ -36062,7 +36279,9 @@ async function downloadPdf(opts) {
         // Unit-pickers (mode 'unit') → trait court
         list.querySelectorAll('.unit-stepper').forEach(wrap => {
           const span = document.createElement('span');
-          span.style.cssText = `display: inline-block; border-bottom: 1px dotted #9CA3AF; width: 48px; height: 14px; vertical-align: middle; margin: 0 2px;`;
+          // Signe à écrire (comparaison, v557) : trait plus court.
+          const w = wrap.classList.contains('unit-stepper-cmp') ? 32 : 48;
+          span.style.cssText = `display: inline-block; border-bottom: 1px dotted #9CA3AF; width: ${w}px; height: 14px; vertical-align: middle; margin: 0 2px;`;
           wrap.parentNode.replaceChild(span, wrap);
         });
       });
@@ -36710,7 +36929,7 @@ async function downloadPdf(opts) {
           // Insérer un séparateur visuel après ex.splitAt questions (ex : entre h et i pour
           // les exos unitesTransform avec 8 q "valeur" puis 8 q "unité"). Le séparateur
           // occupe les 2 colonnes de la grille via grid-column: 1 / -1.
-          if (isTransformGrid && ex.splitAt && qIdx === ex.splitAt) {
+          if (isTransformGrid && qIdx > 0 && consigneBlocTransform(ex, qIdx)) {
             inner += `<div style="grid-column: 1 / -1; margin: 6px 0 2px 0; padding-top: 6px; border-top: 1px solid #E5E7EB;"></div>`;
           }
           // `attenduExport` : réponse admettant DEUX écritures (10⁻⁴ vaut aussi
@@ -36765,7 +36984,10 @@ async function downloadPdf(opts) {
               parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, "'");
               return (r < 0 ? '-' : '') + parts.join(',');
             };
-            if ((q.mode || 'value') === 'unit') {
+            if (q.compare) {
+              // Comparaison (v557) : le signe trouvé entre les deux mesures.
+              ans = `${q.text} <strong>${String(q.expectedUnit).replace(/</g, '&lt;').replace(/>/g, '&gt;')}</strong> ${q.droite || ''}`;
+            } else if ((q.mode || 'value') === 'unit') {
               const valStr = (q.outputs && q.outputs[0] && q.outputs[0].valueStr) || '';
               ans = `${q.text} = ${valStr} <strong>${q.expectedUnit}</strong>`;
             } else if (Array.isArray(q.expected) && Array.isArray(q.outputs)) {
