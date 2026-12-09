@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace – Symétrie centrale</title>
+<meta property="og:title" content="Espace – Symétrie centrale">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aureliohub.github.io/espace_symetrie_centrale.html">
+<meta property="og:image" content="https://aureliohub.github.io/apercus/espace_symetrie_centrale.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="900">
+
+<style>
+:root{
+  --encre:#1a1a1a;--navy:#1F3A5F;--bleu:#2E75B6;--magenta:#E6007E;--filet:#c9c9c9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:#e9e9e9;color:var(--encre);
+  font-family:"Avenir Next","Avenir","Segoe UI","Trebuchet MS",Verdana,sans-serif;
+  font-size:0;line-height:1.5;
+}
+.barre{
+  position:sticky;top:0;z-index:10;
+  display:flex;gap:10px;align-items:center;justify-content:center;
+  padding:8px;background:var(--navy);color:#fff;font-size:10pt;
+}
+.barre button{font:inherit;font-weight:600;cursor:pointer;background:#fff;color:var(--navy);border:none;border-radius:3px;
+  padding:0;width:30px;height:30px;line-height:1;display:inline-flex;align-items:center;justify-content:center;font-size:13pt}
+.barre button svg{display:block}
+.barre button:focus-visible{outline:2px solid var(--magenta);outline-offset:2px}
+.barre span{opacity:.8}
+.barre .zoom-outils{opacity:1}
+.zoom-outils{display:flex;gap:6px;align-items:center}
+.zoom-taux{font-variant-numeric:tabular-nums;min-width:44px;text-align:center;opacity:.9}
+
+.page{
+  position:relative;zoom:var(--z,1);width:210mm;height:292mm;
+  margin:14px auto;padding:12mm 12mm 18mm 20mm;
+  background:#fff;overflow:hidden;font-size:11.5pt;
+}
+h1{font-size:15pt;font-weight:700;text-align:center;margin:0 0 1mm;letter-spacing:.1px}
+.sur-titre{text-align:center;font-size:11.5pt;margin:0 0 6mm}
+.etiquette-corrige{
+  display:none;position:absolute;top:13mm;right:12mm;margin:0;
+  color:var(--magenta);font-weight:700;font-size:11pt;letter-spacing:1px;
+}
+body.corrige .etiquette-corrige{display:block}
+p{margin:0 0 4mm}
+
+.exo-titre{display:flex;gap:3mm;align-items:flex-start;margin-bottom:2mm}
+.exo-titre .consigne{font-weight:700}
+.pastille{flex:0 0 auto;width:15px;height:15px;margin-top:2px}
+.item{margin:0 0 2mm 8mm}
+
+.fig{display:block;margin:2mm auto 0;width:170mm;height:auto}
+.sol{visibility:hidden}
+body.corrige .sol{visibility:visible}
+
+.pied{
+  position:absolute;left:20mm;right:12mm;bottom:10mm;
+  padding-top:2.5mm;border-top:1px solid var(--filet);
+  display:flex;justify-content:space-between;font-size:9.5pt;color:#333;
+}
+
+@page{size:A4;margin:0}
+@media print{
+  html,body{width:210mm;margin:0;padding:0;overflow:hidden}
+  body{background:#fff}
+  .barre{display:none}
+  .page{zoom:1;margin:0;page-break-after:always}
+  .page:last-of-type{page-break-after:auto}
+}
+@media screen{ .page{box-shadow:0 1px 6px rgba(0,0,0,.18)} }
+/* écran : agrandissement par transform plutôt que par zoom CSS — Firefox pour Android (écran i3TOUCH)
+   ne dessine pas certains tracés SVG quand la page est agrandie avec zoom. L'impression n'est pas touchée.
+   Fiche en paysage : ajouter --pw:297mm;--ph:205mm dans la règle .page. */
+@media screen{
+  .page{
+    zoom:1 !important;
+    transform:scale(var(--z,1));transform-origin:top left;
+    margin-left:max(14px, calc((100% - var(--pw,210mm) * var(--z,1)) / 2));margin-right:0;
+    margin-bottom:calc(14px + (var(--z,1) - 1) * var(--ph,292mm));
+  }
+  /* empêche la marge négative de la dernière page de sortir du body (sinon vide sous la page en réduction) */
+  body{display:flow-root}
+}
+
+.page-corrige{display:none}
+@media print{
+  body.corrige .page:not(.page-corrige) .etiquette-corrige{display:none}
+  body.corrige .page:not(.page-corrige) .sol{visibility:hidden}
+  .page-corrige{display:block}
+  .page-corrige .etiquette-corrige{display:block}
+  .page-corrige .sol{visibility:visible}
+}
+</style>
+<style>
+/* propre à cette fiche : corrigé animé (rotation d'un demi-tour autour du point O) */
+@media screen{ .page:not(.page-corrige) .sym{cursor:pointer} .sym.anime .sol{visibility:visible} }
+.page-corrige .ecran-seul{display:none}
+@media print{ .ecran-seul{display:none} .page:not(.page-corrige) .trace{transform:none !important} }  /* le disque incliné pendant l'animation ne s'imprime jamais incliné */
+@media screen{ body.retour .sol{visibility:visible} body.retour .etiquette-corrige{display:block} }
+</style>
+</head>
+<body>
+
+<div class="barre">
+  <button id="btn" type="button" title="Afficher le corrigé" aria-label="Afficher le corrigé"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.3 8S3.6 3.8 8 3.8 14.7 8 14.7 8 12.4 12.2 8 12.2 1.3 8 1.3 8z"></path><circle cx="8" cy="8" r="2.1"></circle></svg></button>
+  <span class="zoom-outils">
+    <button id="zoom-moins" type="button" title="Réduire">−</button>
+    <span class="zoom-taux" id="zoom-taux">100 %</span>
+    <button id="zoom-plus" type="button" title="Agrandir">+</button>
+    <button id="zoom-page" type="button" title="Page entière" aria-label="Page entière"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="1.6" width="9.6" height="12.8" rx="1.2"></rect><path d="M8 4.6v6.8"></path><path d="M6.3 6.3L8 4.6l1.7 1.7"></path><path d="M6.3 9.7L8 11.4l1.7-1.7"></path></svg></button>
+    <button id="plein-ecran" type="button" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4"></path><path d="M10 2h4v4"></path><path d="M14 10v4h-4"></path><path d="M6 14H2v-4"></path></svg></button>
+  </span>
+</div>
+
+<!-- ══════════════════ PAGE 1 ══════════════════ -->
+<section class="page" data-corrige="">
+  <h1>Espace</h1>
+  <p class="sur-titre">Identifier les axes et le centre de symétrie d'une figure plane</p>
+  <p class="etiquette-corrige">CORRIGÉ</p>
+  <div class="exo-titre">
+    <svg class="pastille" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="2" fill="#1F3A5F"></rect><text x="8" y="12" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Verdana,sans-serif">1</text></svg>
+    <span class="consigne">Indiquez le centre de symétrie de ces figures s'il existe.</span>
+  </div>
+<svg class="fig" viewBox="0 0 170 216" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="figures a) à s)">
+<g transform="translate(3,3.0)">
+<text x="0" y="4" font-family="inherit" font-size="4.2" fill="#1a1a1a">a)</text>
+<text x="50.8" y="4" font-family="inherit" font-size="4.2" fill="#1a1a1a">b)</text>
+<text x="114.3" y="4" font-family="inherit" font-size="4.2" fill="#1a1a1a">c)</text>
+<text x="0" y="44.9" font-family="inherit" font-size="4.2" fill="#1a1a1a">d)</text>
+<text x="37.6" y="44.9" font-family="inherit" font-size="4.2" fill="#1a1a1a">e)</text>
+<text x="79.2" y="44.9" font-family="inherit" font-size="4.2" fill="#1a1a1a">f)</text>
+<text x="127.2" y="44.9" font-family="inherit" font-size="4.2" fill="#1a1a1a">h)</text>
+<text x="0" y="85.3" font-family="inherit" font-size="4.2" fill="#1a1a1a">i)</text>
+<text x="63" y="85.3" font-family="inherit" font-size="4.2" fill="#1a1a1a">j)</text>
+<text x="127.2" y="85.3" font-family="inherit" font-size="4.2" fill="#1a1a1a">k)</text>
+<text x="0" y="135.7" font-family="inherit" font-size="4.2" fill="#1a1a1a">l)</text>
+<text x="50.8" y="135.7" font-family="inherit" font-size="4.2" fill="#1a1a1a">m)</text>
+<text x="88.9" y="135.7" font-family="inherit" font-size="4.2" fill="#1a1a1a">n)</text>
+<text x="127.2" y="135.7" font-family="inherit" font-size="4.2" fill="#1a1a1a">o)</text>
+<text x="0" y="181.1" font-family="inherit" font-size="4.2" fill="#1a1a1a">p)</text>
+<text x="38.3" y="181.1" font-family="inherit" font-size="4.2" fill="#1a1a1a">q)</text>
+<text x="76.4" y="181.1" font-family="inherit" font-size="4.2" fill="#1a1a1a">r)</text>
+<text x="127.2" y="181.1" font-family="inherit" font-size="4.2" fill="#1a1a1a">s)</text>
+<g class="sym" data-cx="14.1" data-cy="19.6" data-s="1" data-incline="1">
+<g class="trace" stroke="#1a1a1a" stroke-width="0.5" fill="none" stroke-linejoin="round"><circle cx="14.1" cy="19.6" r="13.85"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 14.1 19.6)" stroke="#15803D" stroke-width="0.6" fill="#15803D" fill-opacity="0.12" data-c="#15803D" data-t="stroke fill" data-fo="0.12" stroke-linejoin="round"><circle cx="14.1" cy="19.6" r="13.85"/><circle class="ecran-seul" cx="14.1" cy="5.75" r="1.1" fill="#15803D" fill-opacity="1" stroke="none" data-c="#15803D" data-t="fill"/></g>
+<circle cx="14.1" cy="19.6" r="0.9" fill="#15803D" stroke="#fff" stroke-width="0.3" data-c="#15803D" data-t="fill"/>
+</g></g>
+<g class="sym" data-cx="66" data-cy="19.2" data-s="1">
+<g class="trace" stroke="#1a1a1a" stroke-width="0.5" fill="none" stroke-linejoin="round"><ellipse cx="66" cy="19.2" rx="17" ry="11.5" transform="rotate(35 66 19.2)"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 66 19.2)" stroke="#15803D" stroke-width="0.6" fill="#15803D" fill-opacity="0.12" data-c="#15803D" data-t="stroke fill" data-fo="0.12" stroke-linejoin="round"><ellipse cx="66" cy="19.2" rx="17" ry="11.5" transform="rotate(35 66 19.2)"/></g>
+<circle cx="66" cy="19.2" r="0.9" fill="#15803D" stroke="#fff" stroke-width="0.3" data-c="#15803D" data-t="fill"/>
+</g></g>
+<g class="sym" data-cx="134.25" data-cy="22.15" data-s="1">
+<g class="trace" stroke="#1a1a1a" stroke-width="0.5" fill="none" stroke-linejoin="round"><rect x="114.3" y="10.6" width="39.9" height="23.1"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 134.25 22.15)" stroke="#15803D" stroke-width="0.6" fill="#15803D" fill-opacity="0.12" data-c="#15803D" data-t="stroke fill" data-fo="0.12" stroke-linejoin="round"><rect x="114.3" y="10.6" width="39.9" height="23.1"/></g>
+<circle cx="134.25" cy="22.15" r="0.9" fill="#15803D" stroke="#fff" stroke-width="0.3" data-c="#15803D" data-t="fill"/>
+</g></g>
+<g class="sym" data-cx="17.45" data-cy="61.1" data-s="0">
+<g class="trace" stroke="#1a1a1a" stroke-width="0.5" fill="none" stroke-linejoin="round"><polygon points="0.3,73.9 34.6,73.9 28.4,48.3 6.5,48.3"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 17.45 61.1)" stroke="#DC2626" stroke-width="0.6" fill="#DC2626" fill-opacity="0.12" data-c="#DC2626" data-t="stroke fill" data-fo="0.12" stroke-linejoin="round"><polygon points="0.3,73.9 34.6,73.9 28.4,48.3 6.5,48.3"/></g>
+
+</g></g>
+<g class="sym" data-cx="51.5" data-cy="60.7" data-s="1">
+<g class="trace" stroke="#1a1a1a" stroke-width="0.5" fill="none" stroke-linejoin="round"><path fill-rule="evenodd" d="M64.7,60.7 A13.2,13.2 0 1 0 38.3,60.7 A13.2,13.2 0 1 0 64.7,60.7 Z M47.53,53.41 L58.79,64.67 A8.3,8.3 0 0 0 47.53,53.41 Z M44.21,56.73 L55.47,67.99 A8.3,8.3 0 0 1 44.21,56.73 Z"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 51.5 60.7)" stroke="#15803D" stroke-width="0.6" fill="#15803D" fill-opacity="0.12" data-c="#15803D" data-t="stroke fill" data-fo="0.12" stroke-linejoin="round"><path fill-rule="evenodd" d="M64.7,60.7 A13.2,13.2 0 1 0 38.3,60.7 A13.2,13.2 0 1 0 64.7,60.7 Z M47.53,53.41 L58.79,64.67 A8.3,8.3 0 0 0 47.53,53.41 Z M44.21,56.73 L55.47,67.99 A8.3,8.3 0 0 1 44.21,56.73 Z"/></g>
+<circle cx="51.5" cy="60.7" r="0.9" fill="#15803D" stroke="#fff" stroke-width="0.3" data-c="#15803D" data-t="fill"/>
+</g></g>
+<g class="sym" data-cx="97.55" data-cy="61.55" data-s="1">
+<g class="trace" stroke="#1a1a1a" stroke-width="0.5" fill="none" stroke-linejoin="round"><polygon points="76.4,73.9 113.2,73.9 118.7,49.2 81.9,49.2"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 97.55 61.55)" stroke="#15803D" stroke-width="0.6" fill="#15803D" fill-opacity="0.12" data-c="#15803D" data-t="stroke fill" data-fo="0.12" stroke-linejoin="round"><polygon points="76.4,73.9 113.2,73.9 118.7,49.2 81.9,49.2"/></g>
+<circle cx="97.55" cy="61.55" r="0.9" fill="#15803D" stroke="#fff" stroke-width="0.3" data-c="#15803D" data-t="fill"/>
+</g></g>
+<g class="sym" data-cx="141.1" data-cy="60.25" data-s="0">
+<g class="trace" stroke="#1a1a1a" stroke-width="0.5" fill="none" stroke-linejoin="round"><polygon points="141.6,46.6 155,46.6 127.2,73.9 127.2,60.5"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 141.1 60.25)" stroke="#DC2626" stroke-width="0.6" fill="#DC2626" fill-opacity="0.12" data-c="#DC2626" data-t="stroke fill" data-fo="0.12" stroke-linejoin="round"><polygon points="141.6,46.6 155,46.6 127.2,73.9 127.2,60.5"/></g>
+
+</g></g>
+<g class="sym" data-cx="20.25" data-cy="107.1" data-s="1">
+<g class="trace" stroke="#1a1a1a" stroke-width="0.5" fill="none" stroke-linejoin="round"><path d="M4,95.8 L36.5,95.8 A3.7,3.7 0 0 0 40.2,99.5 L40.2,114.7 A3.7,3.7 0 0 0 36.5,118.4 L4,118.4 A3.7,3.7 0 0 0 0.3,114.7 L0.3,99.5 A3.7,3.7 0 0 0 4,95.8 Z"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 20.25 107.1)" stroke="#15803D" stroke-width="0.6" fill="#15803D" fill-opacity="0.12" data-c="#15803D" data-t="stroke fill" data-fo="0.12" stroke-linejoin="round"><path d="M4,95.8 L36.5,95.8 A3.7,3.7 0 0 0 40.2,99.5 L40.2,114.7 A3.7,3.7 0 0 0 36.5,118.4 L4,118.4 A3.7,3.7 0 0 0 0.3,114.7 L0.3,99.5 A3.7,3.7 0 0 0 4,95.8 Z"/></g>
+<circle cx="20.25" cy="107.1" r="0.9" fill="#15803D" stroke="#fff" stroke-width="0.3" data-c="#15803D" data-t="fill"/>
+</g></g>
+<g class="sym" data-cx="80.8" data-cy="104.55" data-s="0">
+<g class="trace" stroke="#1a1a1a" stroke-width="0.5" fill="none" stroke-linejoin="round"><polygon points="63.7,90.1 78.3,90.1 78.3,104.6 97.9,104.6 97.9,119 63.7,119"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 80.8 104.55)" stroke="#DC2626" stroke-width="0.6" fill="#DC2626" fill-opacity="0.12" data-c="#DC2626" data-t="stroke fill" data-fo="0.12" stroke-linejoin="round"><polygon points="63.7,90.1 78.3,90.1 78.3,104.6 97.9,104.6 97.9,119 63.7,119"/></g>
+
+</g></g>
+<g class="sym" data-cx="140.9" data-cy="104.8" data-s="1">
+<g class="trace" stroke="#1a1a1a" stroke-width="0.5" fill="none" stroke-linejoin="round"><polygon points="154.55,110.45 146.55,118.45 135.25,118.45 127.25,110.45 127.25,99.15 135.25,91.15 146.55,91.15 154.55,99.15"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 140.9 104.8)" stroke="#15803D" stroke-width="0.6" fill="#15803D" fill-opacity="0.12" data-c="#15803D" data-t="stroke fill" data-fo="0.12" stroke-linejoin="round"><polygon points="154.55,110.45 146.55,118.45 135.25,118.45 127.25,110.45 127.25,99.15 135.25,91.15 146.55,91.15 154.55,99.15"/></g>
+<circle cx="140.9" cy="104.8" r="0.9" fill="#15803D" stroke="#fff" stroke-width="0.3" data-c="#15803D" data-t="fill"/>
+</g></g>
+<g class="sym" data-cx="19.3" data-cy="151.45" data-s="1">
+<g class="trace" stroke="#1a1a1a" stroke-width="0.5" fill="none" stroke-linejoin="round"><polygon points="0.3,138.5 33.9,138.5 38.3,142.9 38.3,164.4 4.7,164.4 0.3,160"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 19.3 151.45)" stroke="#15803D" stroke-width="0.6" fill="#15803D" fill-opacity="0.12" data-c="#15803D" data-t="stroke fill" data-fo="0.12" stroke-linejoin="round"><polygon points="0.3,138.5 33.9,138.5 38.3,142.9 38.3,164.4 4.7,164.4 0.3,160"/></g>
+<circle cx="19.3" cy="151.45" r="0.9" fill="#15803D" stroke="#fff" stroke-width="0.3" data-c="#15803D" data-t="fill"/>
+</g></g>
+<g class="sym" data-cx="65.6" data-cy="150.82" data-s="0">
+<g class="trace" stroke="#1a1a1a" stroke-width="0.5" fill="none" stroke-linejoin="round"><polygon points="65.6,137.2 79.92,147.61 74.45,164.44 56.75,164.44 51.28,147.61"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 65.6 150.82)" stroke="#DC2626" stroke-width="0.6" fill="#DC2626" fill-opacity="0.12" data-c="#DC2626" data-t="stroke fill" data-fo="0.12" stroke-linejoin="round"><polygon points="65.6,137.2 79.92,147.61 74.45,164.44 56.75,164.44 51.28,147.61"/></g>
+
+</g></g>
+<g class="sym" data-cx="104.8" data-cy="150.8" data-s="0">
+<g class="trace" stroke="#1a1a1a" stroke-width="0.5" fill="none" stroke-linejoin="round"><polygon points="104.8,137.2 89.1,164.4 120.5,164.4"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 104.8 150.8)" stroke="#DC2626" stroke-width="0.6" fill="#DC2626" fill-opacity="0.12" data-c="#DC2626" data-t="stroke fill" data-fo="0.12" stroke-linejoin="round"><polygon points="104.8,137.2 89.1,164.4 120.5,164.4"/></g>
+
+</g></g>
+<g class="sym" data-cx="140.9" data-cy="150.8" data-s="0">
+<g class="trace" stroke="#1a1a1a" stroke-width="0.5" fill="none" stroke-linejoin="round"><circle cx="140.9" cy="150.8" r="13.85"/><circle cx="136.5" cy="146.6" r="1.4" fill="#c8c8c8"/><circle cx="145.3" cy="146.6" r="1.4" fill="#c8c8c8"/><path d="M133.3,155.2 Q140.9,162.6 148.5,155.2" fill="none"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 140.9 150.8)" stroke="#DC2626" stroke-width="0.6" fill="#DC2626" fill-opacity="0.12" data-c="#DC2626" data-t="stroke fill" data-fo="0.12" stroke-linejoin="round"><circle cx="140.9" cy="150.8" r="13.85"/><circle cx="136.5" cy="146.6" r="1.4"/><circle cx="145.3" cy="146.6" r="1.4"/><path d="M133.3,155.2 Q140.9,162.6 148.5,155.2" fill="none"/></g>
+
+</g></g>
+<g class="sym" data-cx="13.85" data-cy="196.5" data-s="1">
+<g class="trace" stroke="#1a1a1a" stroke-width="0.5" fill="none" stroke-linejoin="round"><circle cx="13.85" cy="196.5" r="6.9"/><polygon points="13.85,182.65 15.95,187.2 11.75,187.2"/><polygon points="23.64,186.71 21.91,191.41 18.94,188.44"/><polygon points="27.7,196.5 23.15,198.6 23.15,194.4"/><polygon points="23.64,206.29 18.94,204.56 21.91,201.59"/><polygon points="13.85,210.35 11.75,205.8 15.95,205.8"/><polygon points="4.06,206.29 5.79,201.59 8.76,204.56"/><polygon points="0,196.5 4.55,194.4 4.55,198.6"/><polygon points="4.06,186.71 8.76,188.44 5.79,191.41"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 13.85 196.5)" stroke="#15803D" stroke-width="0.6" fill="#15803D" fill-opacity="0.12" data-c="#15803D" data-t="stroke fill" data-fo="0.12" stroke-linejoin="round"><circle cx="13.85" cy="196.5" r="6.9"/><polygon points="13.85,182.65 15.95,187.2 11.75,187.2"/><polygon points="23.64,186.71 21.91,191.41 18.94,188.44"/><polygon points="27.7,196.5 23.15,198.6 23.15,194.4"/><polygon points="23.64,206.29 18.94,204.56 21.91,201.59"/><polygon points="13.85,210.35 11.75,205.8 15.95,205.8"/><polygon points="4.06,206.29 5.79,201.59 8.76,204.56"/><polygon points="0,196.5 4.55,194.4 4.55,198.6"/><polygon points="4.06,186.71 8.76,188.44 5.79,191.41"/></g>
+<circle cx="13.85" cy="196.5" r="0.9" fill="#15803D" stroke="#fff" stroke-width="0.3" data-c="#15803D" data-t="fill"/>
+</g></g>
+<g class="sym" data-cx="52.05" data-cy="203.2" data-s="0">
+<g class="trace" stroke="#1a1a1a" stroke-width="0.5" fill="none" stroke-linejoin="round"><path d="M38.3,210.1 A13.75,13.75 0 0 1 65.8,210.1 A15.7,15.7 0 0 0 38.3,210.1 Z"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 52.05 203.2)" stroke="#DC2626" stroke-width="0.6" fill="#DC2626" fill-opacity="0.12" data-c="#DC2626" data-t="stroke fill" data-fo="0.12" stroke-linejoin="round"><path d="M38.3,210.1 A13.75,13.75 0 0 1 65.8,210.1 A15.7,15.7 0 0 0 38.3,210.1 Z"/></g>
+
+</g></g>
+<g class="sym" data-cx="90" data-cy="196.5" data-s="0">
+<g class="trace" stroke="#1a1a1a" stroke-width="0.5" fill="none" stroke-linejoin="round"><path d="M76.4,182.9 L103.6,182.9 L103.6,205.5 L99.0,210.1 L76.4,210.1 Z"/><path d="M103.6,205.5 L99.0,210.1 L100.1,206.6 Z" fill="#c8c8c8"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 90 196.5)" stroke="#DC2626" stroke-width="0.6" fill="#DC2626" fill-opacity="0.12" data-c="#DC2626" data-t="stroke fill" data-fo="0.12" stroke-linejoin="round"><path d="M76.4,182.9 L103.6,182.9 L103.6,205.5 L99.0,210.1 L76.4,210.1 Z"/><path d="M103.6,205.5 L99.0,210.1 L100.1,206.6 Z"/></g>
+
+</g></g>
+<g class="sym" data-cx="140.85" data-cy="196.5" data-s="1">
+<g class="trace" stroke="#1a1a1a" stroke-width="0.5" fill="none" stroke-linejoin="round"><path d="M127.2,185 Q134.03,188.6 140.85,185 Q147.68,181.4 154.5,185 L154.5,208 Q147.68,204.4 140.85,208 Q134.03,211.6 127.2,208 Z"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 140.85 196.5)" stroke="#15803D" stroke-width="0.6" fill="#15803D" fill-opacity="0.12" data-c="#15803D" data-t="stroke fill" data-fo="0.12" stroke-linejoin="round"><path d="M127.2,185 Q134.03,188.6 140.85,185 Q147.68,181.4 154.5,185 L154.5,208 Q147.68,204.4 140.85,208 Q134.03,211.6 127.2,208 Z"/></g>
+<circle cx="140.85" cy="196.5" r="0.9" fill="#15803D" stroke="#fff" stroke-width="0.3" data-c="#15803D" data-t="fill"/>
+</g></g>
+</g></svg>
+  <div class="pied"><span>Espace - utilisation des instruments de géométrie - UOG/AM</span><span>1</span></div>
+</section>
+
+<!-- ══════════════════ PAGE 2 ══════════════════ -->
+<section class="page" data-corrige="">
+  <h1>Espace</h1>
+  <p class="sur-titre">Identifier les axes et le centre de symétrie d'une figure plane</p>
+  <p class="etiquette-corrige">CORRIGÉ</p>
+  <div class="exo-titre">
+    <svg class="pastille" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="2" fill="#1F3A5F"></rect><text x="8" y="12" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Verdana,sans-serif">2</text></svg>
+    <span class="consigne">Parmi ces chiffres, entourez ceux qui ont un centre de symétrie et indiquez sa position.</span>
+  </div>
+<svg class="fig" viewBox="0 0 170 79" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="chiffres de 0 à 9">
+<g transform="translate(6,0)">
+<g stroke="#e4e4e4" stroke-width="0.3">
+<line x1="6" y1="4" x2="6" y2="77"/>
+<line x1="18" y1="4" x2="18" y2="77"/>
+<line x1="30" y1="4" x2="30" y2="77"/>
+<line x1="42" y1="4" x2="42" y2="77"/>
+<line x1="54" y1="4" x2="54" y2="77"/>
+<line x1="66" y1="4" x2="66" y2="77"/>
+<line x1="78" y1="4" x2="78" y2="77"/>
+<line x1="90" y1="4" x2="90" y2="77"/>
+<line x1="102" y1="4" x2="102" y2="77"/>
+<line x1="114" y1="4" x2="114" y2="77"/>
+<line x1="126" y1="4" x2="126" y2="77"/>
+<line x1="138" y1="4" x2="138" y2="77"/>
+<line x1="150" y1="4" x2="150" y2="77"/>
+<line x1="0" y1="10" x2="159" y2="10"/>
+<line x1="0" y1="22" x2="159" y2="22"/>
+<line x1="0" y1="34" x2="159" y2="34"/>
+<line x1="0" y1="46" x2="159" y2="46"/>
+<line x1="0" y1="58" x2="159" y2="58"/>
+<line x1="0" y1="70" x2="159" y2="70"/>
+</g>
+<g class="sym" data-cx="12" data-cy="22" data-s="1">
+<g class="trace" stroke="#22223a" stroke-width="0.9" stroke-linecap="round"><line x1="6" y1="10" x2="18" y2="10"/><line x1="18" y1="10" x2="18" y2="22"/><line x1="18" y1="22" x2="18" y2="34"/><line x1="6" y1="34" x2="18" y2="34"/><line x1="6" y1="22" x2="6" y2="34"/><line x1="6" y1="10" x2="6" y2="22"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 12 22)" stroke="#15803D" stroke-width="0.9" data-c="#15803D" data-t="stroke" stroke-linecap="round"><line x1="6" y1="10" x2="18" y2="10"/><line x1="18" y1="10" x2="18" y2="22"/><line x1="18" y1="22" x2="18" y2="34"/><line x1="6" y1="34" x2="18" y2="34"/><line x1="6" y1="22" x2="6" y2="34"/><line x1="6" y1="10" x2="6" y2="22"/></g>
+<circle cx="12" cy="22" r="1.1" fill="#15803D" stroke="#fff" stroke-width="0.3" data-c="#15803D" data-t="fill"/>
+</g></g>
+<g class="sym" data-cx="42" data-cy="22" data-s="1">
+<g class="trace" stroke="#22223a" stroke-width="0.9" stroke-linecap="round"><line x1="42" y1="10" x2="42" y2="34"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 42 22)" stroke="#15803D" stroke-width="0.9" data-c="#15803D" data-t="stroke" stroke-linecap="round"><line x1="42" y1="10" x2="42" y2="34"/></g>
+<circle cx="42" cy="22" r="1.1" fill="#15803D" stroke="#fff" stroke-width="0.3" data-c="#15803D" data-t="fill"/>
+</g></g>
+<g class="sym" data-cx="72" data-cy="22" data-s="1">
+<g class="trace" stroke="#22223a" stroke-width="0.9" stroke-linecap="round"><line x1="66" y1="10" x2="78" y2="10"/><line x1="78" y1="10" x2="78" y2="22"/><line x1="66" y1="22" x2="78" y2="22"/><line x1="66" y1="22" x2="66" y2="34"/><line x1="66" y1="34" x2="78" y2="34"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 72 22)" stroke="#15803D" stroke-width="0.9" data-c="#15803D" data-t="stroke" stroke-linecap="round"><line x1="66" y1="10" x2="78" y2="10"/><line x1="78" y1="10" x2="78" y2="22"/><line x1="66" y1="22" x2="78" y2="22"/><line x1="66" y1="22" x2="66" y2="34"/><line x1="66" y1="34" x2="78" y2="34"/></g>
+<circle cx="72" cy="22" r="1.1" fill="#15803D" stroke="#fff" stroke-width="0.3" data-c="#15803D" data-t="fill"/>
+</g></g>
+<g class="sym" data-cx="108" data-cy="22" data-s="0">
+<g class="trace" stroke="#22223a" stroke-width="0.9" stroke-linecap="round"><line x1="102" y1="10" x2="114" y2="10"/><line x1="114" y1="10" x2="114" y2="22"/><line x1="102" y1="22" x2="114" y2="22"/><line x1="114" y1="22" x2="114" y2="34"/><line x1="102" y1="34" x2="114" y2="34"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 108 22)" stroke="#DC2626" stroke-width="0.9" data-c="#DC2626" data-t="stroke" stroke-linecap="round" opacity="0"><line x1="102" y1="10" x2="114" y2="10"/><line x1="114" y1="10" x2="114" y2="22"/><line x1="102" y1="22" x2="114" y2="22"/><line x1="114" y1="22" x2="114" y2="34"/><line x1="102" y1="34" x2="114" y2="34"/></g>
+
+</g></g>
+<g class="sym" data-cx="144" data-cy="22" data-s="0">
+<g class="trace" stroke="#22223a" stroke-width="0.9" stroke-linecap="round"><line x1="138" y1="10" x2="138" y2="22"/><line x1="138" y1="22" x2="150" y2="22"/><line x1="150" y1="10" x2="150" y2="22"/><line x1="150" y1="22" x2="150" y2="34"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 144 22)" stroke="#DC2626" stroke-width="0.9" data-c="#DC2626" data-t="stroke" stroke-linecap="round" opacity="0"><line x1="138" y1="10" x2="138" y2="22"/><line x1="138" y1="22" x2="150" y2="22"/><line x1="150" y1="10" x2="150" y2="22"/><line x1="150" y1="22" x2="150" y2="34"/></g>
+
+</g></g>
+<g class="sym" data-cx="12" data-cy="58" data-s="1">
+<g class="trace" stroke="#22223a" stroke-width="0.9" stroke-linecap="round"><line x1="6" y1="46" x2="18" y2="46"/><line x1="6" y1="46" x2="6" y2="58"/><line x1="6" y1="58" x2="18" y2="58"/><line x1="18" y1="58" x2="18" y2="70"/><line x1="6" y1="70" x2="18" y2="70"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 12 58)" stroke="#15803D" stroke-width="0.9" data-c="#15803D" data-t="stroke" stroke-linecap="round"><line x1="6" y1="46" x2="18" y2="46"/><line x1="6" y1="46" x2="6" y2="58"/><line x1="6" y1="58" x2="18" y2="58"/><line x1="18" y1="58" x2="18" y2="70"/><line x1="6" y1="70" x2="18" y2="70"/></g>
+<circle cx="12" cy="58" r="1.1" fill="#15803D" stroke="#fff" stroke-width="0.3" data-c="#15803D" data-t="fill"/>
+</g></g>
+<g class="sym" data-cx="48" data-cy="58" data-s="0">
+<g class="trace" stroke="#22223a" stroke-width="0.9" stroke-linecap="round"><line x1="42" y1="46" x2="54" y2="46"/><line x1="42" y1="46" x2="42" y2="58"/><line x1="42" y1="58" x2="42" y2="70"/><line x1="42" y1="70" x2="54" y2="70"/><line x1="54" y1="58" x2="54" y2="70"/><line x1="42" y1="58" x2="54" y2="58"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 48 58)" stroke="#DC2626" stroke-width="0.9" data-c="#DC2626" data-t="stroke" stroke-linecap="round" opacity="0"><line x1="42" y1="46" x2="54" y2="46"/><line x1="42" y1="46" x2="42" y2="58"/><line x1="42" y1="58" x2="42" y2="70"/><line x1="42" y1="70" x2="54" y2="70"/><line x1="54" y1="58" x2="54" y2="70"/><line x1="42" y1="58" x2="54" y2="58"/></g>
+
+</g></g>
+<g class="sym" data-cx="72" data-cy="58" data-s="0">
+<g class="trace" stroke="#22223a" stroke-width="0.9" stroke-linecap="round"><line x1="66" y1="46" x2="78" y2="46"/><line x1="78" y1="46" x2="78" y2="58"/><line x1="78" y1="58" x2="78" y2="70"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 72 58)" stroke="#DC2626" stroke-width="0.9" data-c="#DC2626" data-t="stroke" stroke-linecap="round" opacity="0"><line x1="66" y1="46" x2="78" y2="46"/><line x1="78" y1="46" x2="78" y2="58"/><line x1="78" y1="58" x2="78" y2="70"/></g>
+
+</g></g>
+<g class="sym" data-cx="108" data-cy="58" data-s="1">
+<g class="trace" stroke="#22223a" stroke-width="0.9" stroke-linecap="round"><line x1="102" y1="46" x2="114" y2="46"/><line x1="114" y1="46" x2="114" y2="58"/><line x1="114" y1="58" x2="114" y2="70"/><line x1="102" y1="70" x2="114" y2="70"/><line x1="102" y1="58" x2="102" y2="70"/><line x1="102" y1="46" x2="102" y2="58"/><line x1="102" y1="58" x2="114" y2="58"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 108 58)" stroke="#15803D" stroke-width="0.9" data-c="#15803D" data-t="stroke" stroke-linecap="round"><line x1="102" y1="46" x2="114" y2="46"/><line x1="114" y1="46" x2="114" y2="58"/><line x1="114" y1="58" x2="114" y2="70"/><line x1="102" y1="70" x2="114" y2="70"/><line x1="102" y1="58" x2="102" y2="70"/><line x1="102" y1="46" x2="102" y2="58"/><line x1="102" y1="58" x2="114" y2="58"/></g>
+<circle cx="108" cy="58" r="1.1" fill="#15803D" stroke="#fff" stroke-width="0.3" data-c="#15803D" data-t="fill"/>
+</g></g>
+<g class="sym" data-cx="144" data-cy="58" data-s="0">
+<g class="trace" stroke="#22223a" stroke-width="0.9" stroke-linecap="round"><line x1="138" y1="46" x2="150" y2="46"/><line x1="150" y1="46" x2="150" y2="58"/><line x1="150" y1="58" x2="150" y2="70"/><line x1="138" y1="70" x2="150" y2="70"/><line x1="138" y1="46" x2="138" y2="58"/><line x1="138" y1="58" x2="150" y2="58"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 144 58)" stroke="#DC2626" stroke-width="0.9" data-c="#DC2626" data-t="stroke" stroke-linecap="round" opacity="0"><line x1="138" y1="46" x2="150" y2="46"/><line x1="150" y1="46" x2="150" y2="58"/><line x1="150" y1="58" x2="150" y2="70"/><line x1="138" y1="70" x2="150" y2="70"/><line x1="138" y1="46" x2="138" y2="58"/><line x1="138" y1="58" x2="150" y2="58"/></g>
+
+</g></g>
+</g></svg>
+  <div class="exo-titre" style="margin-top:9mm">
+    <svg class="pastille" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="2" fill="#1F3A5F"></rect><text x="8" y="12" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Verdana,sans-serif">3</text></svg>
+    <span class="consigne">Parmi ces lettres, entourez celles qui ont un centre de symétrie et indiquez sa position.</span>
+  </div>
+<svg class="fig" viewBox="0 0 170 91" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="lettres A, C, E, N, H, L, P, X">
+<g transform="translate(6,0)">
+<g stroke="#e4e4e4" stroke-width="0.3">
+<line x1="7" y1="2" x2="7" y2="89"/>
+<line x1="21" y1="2" x2="21" y2="89"/>
+<line x1="35" y1="2" x2="35" y2="89"/>
+<line x1="49" y1="2" x2="49" y2="89"/>
+<line x1="63" y1="2" x2="63" y2="89"/>
+<line x1="77" y1="2" x2="77" y2="89"/>
+<line x1="91" y1="2" x2="91" y2="89"/>
+<line x1="105" y1="2" x2="105" y2="89"/>
+<line x1="119" y1="2" x2="119" y2="89"/>
+<line x1="133" y1="2" x2="133" y2="89"/>
+<line x1="147" y1="2" x2="147" y2="89"/>
+<line x1="0" y1="10" x2="159" y2="10"/>
+<line x1="0" y1="24" x2="159" y2="24"/>
+<line x1="0" y1="38" x2="159" y2="38"/>
+<line x1="0" y1="52" x2="159" y2="52"/>
+<line x1="0" y1="66" x2="159" y2="66"/>
+<line x1="0" y1="80" x2="159" y2="80"/>
+</g>
+<g class="sym" data-cx="14" data-cy="24" data-s="0">
+<g class="trace" stroke="#22223a" stroke-width="0.9" stroke-linecap="round"><line x1="7" y1="10" x2="21" y2="10"/><line x1="21" y1="10" x2="21" y2="24"/><line x1="21" y1="24" x2="21" y2="38"/><line x1="7" y1="24" x2="7" y2="38"/><line x1="7" y1="10" x2="7" y2="24"/><line x1="7" y1="24" x2="21" y2="24"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 14 24)" stroke="#DC2626" stroke-width="0.9" data-c="#DC2626" data-t="stroke" stroke-linecap="round" opacity="0"><line x1="7" y1="10" x2="21" y2="10"/><line x1="21" y1="10" x2="21" y2="24"/><line x1="21" y1="24" x2="21" y2="38"/><line x1="7" y1="24" x2="7" y2="38"/><line x1="7" y1="10" x2="7" y2="24"/><line x1="7" y1="24" x2="21" y2="24"/></g>
+
+</g></g>
+<g class="sym" data-cx="56" data-cy="24" data-s="0">
+<g class="trace" stroke="#22223a" stroke-width="0.9" stroke-linecap="round"><line x1="49" y1="10" x2="63" y2="10"/><line x1="49" y1="10" x2="49" y2="24"/><line x1="49" y1="24" x2="49" y2="38"/><line x1="49" y1="38" x2="63" y2="38"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 56 24)" stroke="#DC2626" stroke-width="0.9" data-c="#DC2626" data-t="stroke" stroke-linecap="round" opacity="0"><line x1="49" y1="10" x2="63" y2="10"/><line x1="49" y1="10" x2="49" y2="24"/><line x1="49" y1="24" x2="49" y2="38"/><line x1="49" y1="38" x2="63" y2="38"/></g>
+
+</g></g>
+<g class="sym" data-cx="98" data-cy="24" data-s="0">
+<g class="trace" stroke="#22223a" stroke-width="0.9" stroke-linecap="round"><line x1="91" y1="10" x2="105" y2="10"/><line x1="91" y1="10" x2="91" y2="24"/><line x1="91" y1="24" x2="105" y2="24"/><line x1="91" y1="24" x2="91" y2="38"/><line x1="91" y1="38" x2="105" y2="38"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 98 24)" stroke="#DC2626" stroke-width="0.9" data-c="#DC2626" data-t="stroke" stroke-linecap="round" opacity="0"><line x1="91" y1="10" x2="105" y2="10"/><line x1="91" y1="10" x2="91" y2="24"/><line x1="91" y1="24" x2="105" y2="24"/><line x1="91" y1="24" x2="91" y2="38"/><line x1="91" y1="38" x2="105" y2="38"/></g>
+
+</g></g>
+<g class="sym" data-cx="140" data-cy="24" data-s="1">
+<g class="trace" stroke="#22223a" stroke-width="0.9" stroke-linecap="round"><line x1="133" y1="10" x2="133" y2="38"/><line x1="147" y1="10" x2="147" y2="38"/><line x1="133" y1="10" x2="147" y2="38"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 140 24)" stroke="#15803D" stroke-width="0.9" data-c="#15803D" data-t="stroke" stroke-linecap="round"><line x1="133" y1="10" x2="133" y2="38"/><line x1="147" y1="10" x2="147" y2="38"/><line x1="133" y1="10" x2="147" y2="38"/></g>
+<circle cx="140" cy="24" r="1.1" fill="#15803D" stroke="#fff" stroke-width="0.3" data-c="#15803D" data-t="fill"/>
+</g></g>
+<g class="sym" data-cx="14" data-cy="66" data-s="1">
+<g class="trace" stroke="#22223a" stroke-width="0.9" stroke-linecap="round"><line x1="21" y1="52" x2="21" y2="66"/><line x1="21" y1="66" x2="21" y2="80"/><line x1="7" y1="66" x2="7" y2="80"/><line x1="7" y1="52" x2="7" y2="66"/><line x1="7" y1="66" x2="21" y2="66"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 14 66)" stroke="#15803D" stroke-width="0.9" data-c="#15803D" data-t="stroke" stroke-linecap="round"><line x1="21" y1="52" x2="21" y2="66"/><line x1="21" y1="66" x2="21" y2="80"/><line x1="7" y1="66" x2="7" y2="80"/><line x1="7" y1="52" x2="7" y2="66"/><line x1="7" y1="66" x2="21" y2="66"/></g>
+<circle cx="14" cy="66" r="1.1" fill="#15803D" stroke="#fff" stroke-width="0.3" data-c="#15803D" data-t="fill"/>
+</g></g>
+<g class="sym" data-cx="56" data-cy="66" data-s="0">
+<g class="trace" stroke="#22223a" stroke-width="0.9" stroke-linecap="round"><line x1="49" y1="52" x2="49" y2="66"/><line x1="49" y1="66" x2="49" y2="80"/><line x1="49" y1="80" x2="63" y2="80"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 56 66)" stroke="#DC2626" stroke-width="0.9" data-c="#DC2626" data-t="stroke" stroke-linecap="round" opacity="0"><line x1="49" y1="52" x2="49" y2="66"/><line x1="49" y1="66" x2="49" y2="80"/><line x1="49" y1="80" x2="63" y2="80"/></g>
+
+</g></g>
+<g class="sym" data-cx="98" data-cy="66" data-s="0">
+<g class="trace" stroke="#22223a" stroke-width="0.9" stroke-linecap="round"><line x1="91" y1="52" x2="105" y2="52"/><line x1="105" y1="52" x2="105" y2="66"/><line x1="91" y1="52" x2="91" y2="66"/><line x1="91" y1="66" x2="91" y2="80"/><line x1="91" y1="66" x2="105" y2="66"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 98 66)" stroke="#DC2626" stroke-width="0.9" data-c="#DC2626" data-t="stroke" stroke-linecap="round" opacity="0"><line x1="91" y1="52" x2="105" y2="52"/><line x1="105" y1="52" x2="105" y2="66"/><line x1="91" y1="52" x2="91" y2="66"/><line x1="91" y1="66" x2="91" y2="80"/><line x1="91" y1="66" x2="105" y2="66"/></g>
+
+</g></g>
+<g class="sym" data-cx="140" data-cy="66" data-s="1">
+<g class="trace" stroke="#22223a" stroke-width="0.9" stroke-linecap="round"><line x1="133" y1="52" x2="147" y2="80"/><line x1="147" y1="52" x2="133" y2="80"/></g>
+<g class="sol">
+<g class="fantome" transform="rotate(180 140 66)" stroke="#15803D" stroke-width="0.9" data-c="#15803D" data-t="stroke" stroke-linecap="round"><line x1="133" y1="52" x2="147" y2="80"/><line x1="147" y1="52" x2="133" y2="80"/></g>
+<circle cx="140" cy="66" r="1.1" fill="#15803D" stroke="#fff" stroke-width="0.3" data-c="#15803D" data-t="fill"/>
+</g></g>
+</g></svg>
+  <div class="pied"><span>Espace - utilisation des instruments de géométrie - UOG/AM</span><span>2</span></div>
+</section>
+
+<script>
+document.querySelectorAll('.page[data-corrige]').forEach(p => {
+  const c = p.cloneNode(true);          /* le corrigé garde le numéro de la page d'origine */
+  c.removeAttribute('data-corrige');
+  c.classList.add('page-corrige');
+  document.body.appendChild(c);
+});
+
+const btn = document.getElementById('btn');
+const OEIL = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.3 8S3.6 3.8 8 3.8 14.7 8 14.7 8 12.4 12.2 8 12.2 1.3 8 1.3 8z"/><circle cx="8" cy="8" r="2.1"/></svg>';
+const OEIL_B = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.3 8S3.6 3.8 8 3.8 14.7 8 14.7 8 12.4 12.2 8 12.2 1.3 8 1.3 8z"/><circle cx="8" cy="8" r="2.1"/><path d="M2.5 13.5L13.5 2.5"/></svg>';
+btn.addEventListener('click', () => {
+  const on = document.body.classList.toggle('corrige');
+  btn.innerHTML = on ? OEIL_B : OEIL;
+  btn.title = on ? 'Masquer le corrigé' : 'Afficher le corrigé';
+  btn.setAttribute('aria-label', btn.title);
+});
+
+(function(){
+  const racine = document.documentElement;
+  const barre = document.querySelector('.barre');
+  const taux = document.getElementById('zoom-taux');
+  let z = 1;
+  function applique(v){
+    z = Math.max(0.15, Math.min(v, 4));
+    racine.style.setProperty('--z', z);
+    if (taux) taux.textContent = Math.round(z * 100) + ' %';
+  }
+  function pageEntiere(){
+    racine.style.setProperty('--z', 1);
+    const p = document.querySelector('.page');
+    if (!p) return;
+    const r = p.getBoundingClientRect();
+    const hBarre = barre ? barre.getBoundingClientRect().height : 0;
+    applique(Math.min((document.documentElement.clientWidth - 36) / r.width,
+                      (document.documentElement.clientHeight - hBarre - 36) / r.height));
+  }
+  /* largeur de l'écran : page calée sur la largeur, défilement vertical.
+     clientWidth et offsetWidth ne sont pas faussés si le navigateur du téléphone a dézoomé. */
+  function largeur(){
+    const p = document.querySelector('.page');
+    if (!p) return;
+    applique((document.documentElement.clientWidth - 28) / p.offsetWidth);
+  }
+  /* téléphone (côté court de l'écran < 600 px) : 100 % y est plus large que l'écran */
+  const petitEcran = Math.min(screen.width, screen.height) < 600;
+  let cale = pageEntiere;   /* recalage automatique en cours */
+  /* auto = la page suit la taille de la fenêtre ; un zoom manuel coupe ce suivi
+     jusqu'au prochain clic sur « Page entière ». À l'ouverture : 100 %, sans suivi. */
+  let auto = false, lw = window.innerWidth, lh = window.innerHeight;
+  document.getElementById('zoom-moins').addEventListener('click', () => { auto = false; applique(z / 1.15); });
+  document.getElementById('zoom-plus').addEventListener('click', () => { auto = false; applique(z * 1.15); });
+  document.getElementById('zoom-page').addEventListener('click', () => { auto = true; cale = pageEntiere; pageEntiere(); });
+  let t; window.addEventListener('resize', () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      const w = window.innerWidth, h = window.innerHeight;
+      /* le défilement tactile fait apparaître ou disparaître des barres du navigateur :
+         seule la hauteur bouge un peu, ce n'est pas un vrai redimensionnement */
+      const vrai = Math.abs(w - lw) > 2 || Math.abs(h - lh) > 150;
+      lw = w; lh = h;
+      if (auto && vrai) cale();
+    }, 150);
+  });
+  /* téléphone : ouverture calée sur la largeur, et la page suit les rotations ;
+     ailleurs : 100 %, sans suivi */
+  if (petitEcran) { auto = true; cale = largeur; largeur(); } else applique(1);
+
+  /* position de lecture, mémorisée hors passage en plein écran pour être restituée ensuite */
+  let posY = 0, posH = 1, tPos, transition = false;
+  const notePos = () => { posY = window.scrollY; posH = document.documentElement.scrollHeight || 1; };
+  window.addEventListener('scroll', () => {
+    if (transition) return;
+    clearTimeout(tPos); tPos = setTimeout(notePos, 200);
+  }, { passive: true });
+
+  const bpe = document.getElementById('plein-ecran');
+  if (bpe) {
+    bpe.addEventListener('click', () => {
+      clearTimeout(tPos); notePos();
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    });
+    document.addEventListener('fullscreenchange', () => {
+      const plein = !!document.fullscreenElement;
+      bpe.innerHTML = plein
+        ? '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v4H2"/><path d="M14 6h-4V2"/><path d="M10 14v-4h4"/><path d="M2 10h4v4"/></svg>'
+        : '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4"/><path d="M10 2h4v4"/><path d="M14 10v4h-4"/><path d="M6 14H2v-4"/></svg>';
+      bpe.title = plein ? 'Quitter le plein écran' : 'Plein écran';
+      /* le zoom choisi avec + ou − est conservé ; sans zoom manuel, la page se recale en page entière.
+         La même portion de page reste à l'écran. */
+      clearTimeout(tPos); transition = true;
+      setTimeout(() => {
+        lw = window.innerWidth; lh = window.innerHeight;
+        if (auto) cale();
+        const voulu = posY / posH * document.documentElement.scrollHeight;
+        window.scrollTo(0, voulu);
+        /* si la fenêtre ne permet pas de descendre aussi bas (fiche d'une page en plein écran),
+           la position d'origine est gardée en mémoire pour être restituée au retour */
+        const borne = window.scrollY < voulu - 2;
+        setTimeout(() => { transition = false; if (!borne) notePos(); }, 400);
+      }, 120);
+    });
+  }
+})();
+</script>
+<script>
+/* propre à cette fiche : animation du corrigé. Une copie de la figure, noire au départ, tourne de 180°
+   autour du point O et prend peu à peu sa couleur : verte s'il y a un centre de symétrie, rouge sinon.
+   Clic sur une figure (corrigé affiché ou non) : sa rotation démarre ; clic suivant : retour en sens inverse
+   (même en cours de rotation, la figure repart en arrière depuis où elle est).
+   Œil (ouverture du corrigé) : toutes les figures tournent ensemble ;
+   œil (fermeture) : elles tournent en sens inverse jusqu'à leur position d'origine, puis le corrigé se masque.
+   Le disque a) s'incline pendant sa rotation, et un repère sur son bord rend le demi-tour visible. */
+(function(){
+  const ROT = 1400, INCL = 600, ATTENTE = 1000, K = Math.cos(55 * Math.PI / 180);
+  const lisse = t => t < .5 ? 2*t*t : -1 + (4 - 2*t) * t;
+  const NOIR = [26, 26, 26];
+  const rvb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
+  const figures = [...document.querySelectorAll('.page:not(.page-corrige) .sym')];
+
+  function teinte(g, p){
+    g._teints.forEach(([el, c, attrs, fo]) => {
+      const m = 'rgb(' + c.map((v, i) => Math.round(NOIR[i] + (v - NOIR[i]) * p)).join(',') + ')';
+      attrs.forEach(a => el.setAttribute(a, m));
+      if (fo) el.setAttribute('fill-opacity', (fo * p).toFixed(3));
+    });
+  }
+  function pose(g, deg, k){
+    const cx = +g.dataset.cx, cy = +g.dataset.cy;
+    const inc = k === 1 ? '' : 'translate(' + cx + ' ' + cy + ') scale(1 ' + k.toFixed(4) + ') translate(' + (-cx) + ' ' + (-cy) + ') ';
+    g._f.setAttribute('transform', inc + 'rotate(' + deg.toFixed(2) + ' ' + cx + ' ' + cy + ')');
+    if (g._incl) g._t.setAttribute('transform', inc.trim());
+    g._deg = deg; g._k = k;
+    teinte(g, Math.min(Math.abs(deg) / 180, 1));   /* la couleur suit la rotation : noir à 0°, couleur pleine à 180° */
+  }
+  function joue(g, a, fin){
+    cancelAnimationFrame(g._raf);
+    g._cible = a;
+    const de = g._deg, k0 = g._k, e = [];
+    if (g._incl && k0 > K + 1e-4) e.push([INCL * (k0 - K) / (1 - K), u => pose(g, de, k0 - (k0 - K) * u)]);
+    e.push([ROT * Math.abs(a - de) / 180 || 1, u => pose(g, de + (a - de) * u, g._incl ? K : 1)]);
+    if (g._incl) { e.push([ATTENTE, () => {}]); e.push([INCL, u => pose(g, a, K + (1 - K) * u)]); }
+    let i = 0, t0 = null;
+    const pas = ts => {
+      if (t0 === null) t0 = ts;
+      const [d, fn] = e[i];
+      const u = Math.min((ts - t0) / d, 1);
+      fn(lisse(u));
+      if (u >= 1) { i++; t0 = ts; if (i >= e.length) { g._raf = null; if (fin) fin(); return; } }
+      g._raf = requestAnimationFrame(pas);
+    };
+    g._raf = requestAnimationFrame(pas);
+  }
+
+  const NS = 'http://www.w3.org/2000/svg';
+  figures.forEach(g => {
+    g._f = g.querySelector('.fantome'); g._t = g.querySelector('.trace');
+    g._incl = g.dataset.incline === '1';
+    g._teints = [...g.querySelectorAll('[data-c]')].map(el =>
+      [el, rvb(el.dataset.c), el.dataset.t.split(' '), el.dataset.fo ? +el.dataset.fo : 0]);
+    g._f.setAttribute('opacity', '1');
+    /* zone de clic invisible couvrant toute la figure, même quand le corrigé est masqué */
+    const b = g._t.getBBox(), m = 2.5, w = Math.max(b.width + 2 * m, 12), h = b.height + 2 * m;
+    const r = document.createElementNS(NS, 'rect');
+    r.setAttribute('x', b.x + b.width / 2 - w / 2); r.setAttribute('y', b.y - m);
+    r.setAttribute('width', w); r.setAttribute('height', h);
+    r.setAttribute('fill', '#fff'); r.setAttribute('fill-opacity', '0');
+    g.insertBefore(r, g.firstChild);
+    pose(g, 0, 1);                       /* à l'écran, la copie part noire et superposée à la figure */
+    g._cible = 0;
+    g.addEventListener('click', () => {
+      if (g._cible === 0) { g.classList.add('anime'); joue(g, 180); }
+      else joue(g, 0, () => { if (!document.body.classList.contains('corrige')) g.classList.remove('anime'); });
+    });
+  });
+
+  let tRetour;
+  document.getElementById('btn').addEventListener('click', () => {
+    clearTimeout(tRetour);
+    if (document.body.classList.contains('corrige')) {
+      document.body.classList.remove('retour');
+      figures.forEach(g => joue(g, 180));
+    } else {
+      /* le corrigé reste affiché le temps du retour en sens inverse */
+      document.body.classList.add('retour');
+      figures.forEach(g => joue(g, 0));
+      const duree = ROT + (figures.some(g => g._incl) ? 2 * INCL + ATTENTE : 0);
+      tRetour = setTimeout(() => {
+        document.body.classList.remove('retour');
+        figures.forEach(g => g.classList.remove('anime'));
+      }, duree + 150);
+    }
+  });
+})();
+</script>
+</body>
+</html>
