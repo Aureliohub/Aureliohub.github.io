@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace – Connaître l’utilisation des instruments de géométrie</title>
+<!-- aperçu pour Padlet et les autres sites qui affichent une vignette du lien -->
+<meta property="og:title" content="Espace – Connaître l’utilisation des instruments de géométrie">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aureliohub.github.io/espace_instruments_geometrie.html">
+<meta property="og:image" content="https://aureliohub.github.io/apercus/espace_instruments_geometrie.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="900">
+
+
+<style>
+:root{
+  --encre:#1a1a1a;--navy:#1F3A5F;--bleu:#2E75B6;--magenta:#E6007E;--filet:#c9c9c9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:#e9e9e9;color:var(--encre);
+  font-family:"Avenir Next","Avenir","Segoe UI","Trebuchet MS",Verdana,sans-serif;
+  font-size:0;line-height:1.5;
+}
+.barre{
+  position:sticky;top:0;z-index:10;
+  display:flex;gap:10px;align-items:center;justify-content:center;
+  padding:8px;background:var(--navy);color:#fff;font-size:10pt;
+}
+.barre button{font:inherit;font-weight:600;cursor:pointer;background:#fff;color:var(--navy);border:none;border-radius:3px;
+  padding:0;width:30px;height:30px;line-height:1;display:inline-flex;align-items:center;justify-content:center;font-size:13pt}
+.barre button svg{display:block}
+.barre button:focus-visible{outline:2px solid var(--magenta);outline-offset:2px}
+.barre span{opacity:.8}
+.barre .zoom-outils{opacity:1}
+.zoom-outils{display:flex;gap:6px;align-items:center}
+.zoom-taux{font-variant-numeric:tabular-nums;min-width:44px;text-align:center;opacity:.9}
+
+.page{
+  position:relative;zoom:var(--z,1);width:210mm;height:292mm;
+  margin:14px auto;padding:12mm 12mm 18mm 20mm;
+  background:#fff;overflow:hidden;font-size:11.5pt;
+}
+h1{font-size:15pt;font-weight:700;text-align:center;margin:0 0 1mm;letter-spacing:.1px}
+.sur-titre{text-align:center;font-size:11.5pt;margin:0 0 6mm}
+.etiquette-corrige{
+  display:none;position:absolute;top:13mm;right:12mm;margin:0;
+  color:var(--magenta);font-weight:700;font-size:11pt;letter-spacing:1px;
+}
+body.corrige .etiquette-corrige{display:block}
+p{margin:0 0 4mm}
+
+.exo-titre{display:flex;gap:3mm;align-items:flex-start;margin-bottom:2mm}
+.exo-titre .consigne{font-weight:700}
+.pastille{flex:0 0 auto;width:15px;height:15px;margin-top:2px}
+.item{margin:0 0 2mm 8mm}
+
+.fig{display:block;margin:2mm auto 0;width:170mm;height:auto}
+.sol{visibility:hidden}
+body.corrige .sol{visibility:visible}
+
+.pied{
+  position:absolute;left:20mm;right:12mm;bottom:10mm;
+  padding-top:2.5mm;border-top:1px solid var(--filet);
+  display:flex;justify-content:space-between;font-size:9.5pt;color:#333;
+}
+
+@page{size:A4;margin:0}
+@media print{
+  html,body{width:210mm;margin:0;padding:0;overflow:hidden}
+  body{background:#fff}
+  .barre{display:none}
+  .page{zoom:1;margin:0;page-break-after:always}
+  .page:last-of-type{page-break-after:auto}
+}
+@media screen{ .page{box-shadow:0 1px 6px rgba(0,0,0,.18)} }
+/* écran : agrandissement par transform plutôt que par zoom CSS — Firefox pour Android (écran i3TOUCH)
+   ne dessine pas certains tracés SVG quand la page est agrandie avec zoom. L'impression n'est pas touchée.
+   Fiche en paysage : ajouter --pw:297mm;--ph:205mm dans la règle .page. */
+@media screen{
+  .page{
+    zoom:1 !important;
+    transform:scale(var(--z,1));transform-origin:top left;
+    margin-left:max(14px, calc((100% - var(--pw,210mm) * var(--z,1)) / 2));margin-right:0;
+    margin-bottom:calc(14px + (var(--z,1) - 1) * var(--ph,292mm));
+  }
+  /* empêche la marge négative de la dernière page de sortir du body (sinon vide sous la page en réduction) */
+  body{display:flow-root}
+}
+
+.page-corrige{display:none}
+@media print{
+  body.corrige .page:not(.page-corrige) .etiquette-corrige{display:none}
+  body.corrige .page:not(.page-corrige) .sol{visibility:hidden}
+  .page-corrige{display:block}
+  .page-corrige .etiquette-corrige{display:block}
+  .page-corrige .sol{visibility:visible}
+}
+</style>
+<style>
+/* propre à la fiche */
+.entete{text-align:right;font-size:9.5pt;font-weight:700;color:#ababab;margin:-5mm 0 4mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{margin-bottom:7mm}
+/* titre long : l’étiquette CORRIGÉ passe en haut à gauche, sur la ligne de l’en-tête */
+.etiquette-corrige{top:6.6mm;right:auto;left:20mm;font-size:9.5pt}
+/* exercices 7 et 8 côte à côte : colonnes de 85 mm, 1 unité de viewBox = 1 mm */
+.duo{display:flex;gap:8mm;margin-top:3mm}
+.duo>div{flex:0 0 85mm}
+.fig.demi{width:85mm}
+</style>
+</head>
+<body>
+
+<div class="barre">
+  <button id="btn" type="button" title="Afficher le corrigé" aria-label="Afficher le corrigé"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.3 8S3.6 3.8 8 3.8 14.7 8 14.7 8 12.4 12.2 8 12.2 1.3 8 1.3 8z"></path><circle cx="8" cy="8" r="2.1"></circle></svg></button>
+  <span class="zoom-outils">
+    <button id="zoom-moins" type="button" title="Réduire">−</button>
+    <span class="zoom-taux" id="zoom-taux">100 %</span>
+    <button id="zoom-plus" type="button" title="Agrandir">+</button>
+    <button id="zoom-page" type="button" title="Page entière" aria-label="Page entière"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="1.6" width="9.6" height="12.8" rx="1.2"></rect><path d="M8 4.6v6.8"></path><path d="M6.3 6.3L8 4.6l1.7 1.7"></path><path d="M6.3 9.7L8 11.4l1.7-1.7"></path></svg></button>
+    <button id="plein-ecran" type="button" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4"></path><path d="M10 2h4v4"></path><path d="M14 10v4h-4"></path><path d="M6 14H2v-4"></path></svg></button>
+  </span>
+</div>
+
+<!-- ══════════════════ PAGE 1 ══════════════════ -->
+<section class="page" data-corrige="">
+  <p class="entete">Espace</p>
+  <h1>Connaître l’utilisation des instruments de géométrie</h1>
+  <p class="etiquette-corrige">CORRIGÉ</p>
+
+  <div class="exo-titre">
+    <svg class="pastille" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="2" fill="#1F3A5F"/><text x="8" y="12" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Verdana,sans-serif">1</text></svg>
+    <span class="consigne">Trace&nbsp;:</span>
+  </div>
+  <p class="item">a) une parallèle à (<i>d</i>) passant par le point <i>a</i>&nbsp;;</p>
+  <p class="item">b) une perpendiculaire à (<i>d</i>) passant par le point <i>b</i>.</p>
+  <svg class="fig" viewBox="0 0 170 78" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="droite d, point a au-dessus, point b au-dessous">
+    <line x1="12" y1="50" x2="160" y2="40" stroke="#1a1a1a" stroke-width="0.5"/>
+    <text x="152" y="36.5" font-family="Georgia,serif" font-style="italic" font-size="5" fill="#1a1a1a" stroke="none">(d)</text>
+    <path d="M69.8 17.8 L74.2 22.2 M74.2 17.8 L69.8 22.2" stroke="#1a1a1a" stroke-width="0.5" fill="none"/>
+    <text x="74.8" y="17.4" font-family="Georgia,serif" font-style="italic" font-size="5.5" fill="#1a1a1a" stroke="none">a</text>
+    <path d="M111.8 63.8 L116.2 68.2 M116.2 63.8 L111.8 68.2" stroke="#1a1a1a" stroke-width="0.5" fill="none"/>
+    <text x="116.8" y="63.4" font-family="Georgia,serif" font-style="italic" font-size="5.5" fill="#1a1a1a" stroke="none">b</text>
+    <g class="sol" fill="none">
+      <line x1="12" y1="24.1" x2="160" y2="14.1" stroke="#E6007E" stroke-width="0.55"/>
+      <line x1="114.5" y1="74" x2="111" y2="21.3" stroke="#E6007E" stroke-width="0.55"/>
+      <path d="M116.5 42.9 L116.2 39 L112.2 39.2" stroke="#E6007E" stroke-width="0.4" fill="none"/>
+    </g>
+  </svg>
+  <div class="exo-titre" style="margin-top:3mm">
+    <svg class="pastille" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="2" fill="#1F3A5F"/><text x="8" y="12" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Verdana,sans-serif">2</text></svg>
+    <span class="consigne">Trace&nbsp;:</span>
+  </div>
+  <p class="item">a) une parallèle (<i>e</i>) à <i>d</i>, distante de 4 cm&nbsp;;</p>
+  <p class="item">b) une perpendiculaire (<i>f</i>) à <i>d</i> et à <i>e</i>, passant par le point <i>p</i>&nbsp;;</p>
+  <p class="item">c) une parallèle (<i>g</i>) à <i>f</i>, distante de 6 cm.</p>
+  <svg class="fig" viewBox="0 0 170 92" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="droite d et point p">
+    <line x1="10" y1="27" x2="162" y2="39" stroke="#1a1a1a" stroke-width="0.5"/>
+    <text x="154" y="35.5" font-family="Georgia,serif" font-style="italic" font-size="5" fill="#1a1a1a" stroke="none">(d)</text>
+    <path d="M31.8 10.8 L36.2 15.2 M36.2 10.8 L31.8 15.2" stroke="#1a1a1a" stroke-width="0.5" fill="none"/>
+    <text x="36.8" y="10.4" font-family="Georgia,serif" font-style="italic" font-size="5.5" fill="#1a1a1a" stroke="none">p</text>
+    <g class="sol" fill="none">
+      <line x1="6.9" y1="66.9" x2="158.9" y2="78.9" stroke="#E6007E" stroke-width="0.55"/>
+      <text x="150.9" y="75.7" font-family="Georgia,serif" font-style="italic" font-size="5" fill="#E6007E" stroke="none">(e)</text>
+      <line x1="34.9" y1="2" x2="28.7" y2="80.6" stroke="#E6007E" stroke-width="0.55"/>
+      <text x="27.4" y="5" font-family="Georgia,serif" font-style="italic" font-size="5" fill="#E6007E" stroke="none">(f)</text>
+      <line x1="94.7" y1="6.8" x2="88.5" y2="85.4" stroke="#E6007E" stroke-width="0.55"/>
+      <text x="96.7" y="9.8" font-family="Georgia,serif" font-style="italic" font-size="5" fill="#E6007E" stroke="none">(g)</text>
+      <path d="M36.7 29.1 L36.4 33.1 L32.4 32.8" stroke="#E6007E" stroke-width="0.4" fill="none"/>
+      <path d="M33.6 69 L33.9 65 L29.9 64.7" stroke="#E6007E" stroke-width="0.4" fill="none"/>
+      <line x1="141.6" y1="37.4" x2="138.4" y2="77.3" stroke="#E6007E" stroke-width="0.3" stroke-dasharray="1.2 1"/>
+      <text x="142.4" y="60.8" stroke="none" fill="#E6007E" font-family="inherit" font-size="4.2" font-weight="700">4 cm</text>
+      <line x1="29.1" y1="75.7" x2="88.9" y2="80.4" stroke="#E6007E" stroke-width="0.3" stroke-dasharray="1.2 1"/>
+      <text x="59" y="83.5" text-anchor="middle" stroke="none" fill="#E6007E" font-family="inherit" font-size="4.2" font-weight="700">6 cm</text>
+    </g>
+  </svg>
+
+  <div class="pied"><span>Espace - utilisation des instruments de géométrie - UOG/AM</span><span>1</span></div>
+</section>
+
+<!-- ══════════════════ PAGE 2 ══════════════════ -->
+<section class="page" data-corrige="">
+  <p class="entete">Espace</p>
+  <h1>Connaître l’utilisation des instruments de géométrie</h1>
+  <p class="etiquette-corrige">CORRIGÉ</p>
+
+  <div class="exo-titre">
+    <svg class="pastille" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="2" fill="#1F3A5F"/><text x="8" y="12" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Verdana,sans-serif">3</text></svg>
+    <span class="consigne">Mesure les angles.</span>
+  </div>
+  <p class="item">a) <span class="sol" style="color:#E6007E;font-weight:700">45°</span></p>
+  <svg class="fig" viewBox="0 0 170 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="angle a">
+    <path d="M136.4 9.3 L45 50 L143 87.6" stroke="#1a1a1a" stroke-width="0.5" fill="none"/>
+    <path d="M52.5 52.9 A8 8 0 0 0 52.3 46.7" stroke="#1a1a1a" stroke-width="0.5" fill="none"/>
+    <g class="sol" fill="none">
+      <text x="55.5" y="51.5" stroke="none" fill="#E6007E" font-family="inherit" font-size="4.2" font-weight="700">45°</text>
+    </g>
+  </svg>
+  <p class="item" style="margin-top:4mm">b) <span class="sol" style="color:#E6007E;font-weight:700">255°</span></p>
+  <svg class="fig" viewBox="0 0 170 106" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="angle b">
+    <path d="M69.2 3.4 L112 51 L77.1 104.7" stroke="#1a1a1a" stroke-width="0.5" fill="none"/>
+    <path d="M108.7 56 A6 6 0 1 0 108 46.5" stroke="#1a1a1a" stroke-width="0.5" fill="none"/>
+    <g class="sol" fill="none">
+      <text x="121" y="52.5" stroke="none" fill="#E6007E" font-family="inherit" font-size="4.2" font-weight="700">255°</text>
+    </g>
+  </svg>
+
+  <div class="pied"><span>Espace - utilisation des instruments de géométrie - UOG/AM</span><span>2</span></div>
+</section>
+
+<!-- ══════════════════ PAGE 3 ══════════════════ -->
+<section class="page" data-corrige="">
+  <p class="entete">Espace</p>
+  <h1>Connaître l’utilisation des instruments de géométrie</h1>
+  <p class="etiquette-corrige">CORRIGÉ</p>
+
+  <div class="exo-titre">
+    <svg class="pastille" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="2" fill="#1F3A5F"/><text x="8" y="12" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Verdana,sans-serif">4</text></svg>
+    <span class="consigne">Trace la médiatrice du segment à l’aide du compas.</span>
+  </div>
+  <svg class="fig" viewBox="0 0 170 102" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="segment AB">
+    <line x1="35" y1="36" x2="140" y2="64" stroke="#1a1a1a" stroke-width="0.5"/>
+    <line x1="35.6" y1="33.9" x2="34.4" y2="38.1" stroke="#1a1a1a" stroke-width="0.5"/>
+    <line x1="140.6" y1="61.9" x2="139.4" y2="66.1" stroke="#1a1a1a" stroke-width="0.5"/>
+    <text x="29" y="35" font-family="Georgia,serif" font-style="italic" font-size="5.5" fill="#1a1a1a" stroke="none">A</text>
+    <text x="143" y="68" font-family="Georgia,serif" font-style="italic" font-size="5.5" fill="#1a1a1a" stroke="none">B</text>
+    <g class="sol" fill="none">
+      <path d="M102.6 17.7 A70 70 0 0 0 93.6 -2.3" stroke="#E6007E" stroke-width="0.35" fill="none"/>
+      <path d="M66.8 98.4 A70 70 0 0 0 84.5 85.5" stroke="#E6007E" stroke-width="0.35" fill="none"/>
+      <path d="M108.2 1.6 A70 70 0 0 0 90.5 14.5" stroke="#E6007E" stroke-width="0.35" fill="none"/>
+      <path d="M72.4 82.3 A70 70 0 0 0 81.4 102.3" stroke="#E6007E" stroke-width="0.35" fill="none"/>
+      <line x1="99.9" y1="3.5" x2="75.1" y2="96.5" stroke="#E6007E" stroke-width="0.55"/>
+      <path d="M91.4 51 L90.3 54.9 L86.5 53.9" stroke="#E6007E" stroke-width="0.4" fill="none"/>
+    </g>
+  </svg>
+  <div class="exo-titre" style="margin-top:3mm">
+    <svg class="pastille" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="2" fill="#1F3A5F"/><text x="8" y="12" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Verdana,sans-serif">5</text></svg>
+    <span class="consigne">Trace la bissectrice de l’angle à l’aide du compas.</span>
+  </div>
+  <svg class="fig" viewBox="0 0 170 104" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="angle à partager">
+    <path d="M53.5 28.9 L80 98 L129 13.1" stroke="#1a1a1a" stroke-width="0.5" fill="none"/>
+    <g class="sol" fill="none">
+      <path d="M100.6 69.7 A35 35 0 0 0 64.1 66.8" stroke="#E6007E" stroke-width="0.35" fill="none"/>
+      <path d="M90.4 38.5 A30 30 0 0 0 79.2 43.9" stroke="#E6007E" stroke-width="0.35" fill="none"/>
+      <path d="M89.3 44.7 A30 30 0 0 0 79 37.6" stroke="#E6007E" stroke-width="0.35" fill="none"/>
+      <line x1="80" y1="98" x2="87.2" y2="6.3" stroke="#E6007E" stroke-width="0.55"/>
+    </g>
+  </svg>
+
+  <div class="pied"><span>Espace - utilisation des instruments de géométrie - UOG/AM</span><span>3</span></div>
+</section>
+
+<!-- ══════════════════ PAGE 4 ══════════════════ -->
+<section class="page" data-corrige="">
+  <p class="entete">Espace</p>
+  <h1>Connaître l’utilisation des instruments de géométrie</h1>
+  <p class="etiquette-corrige">CORRIGÉ</p>
+
+  <div class="exo-titre">
+    <svg class="pastille" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="2" fill="#1F3A5F"/><text x="8" y="12" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Verdana,sans-serif">6</text></svg>
+    <span class="consigne">Trace un cercle de diamètre 8 cm.</span>
+  </div>
+  <svg class="fig" viewBox="0 0 170 94" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="zone de tracé du cercle">
+    <g class="sol" fill="none">
+      <circle cx="85" cy="47" r="40" stroke="#E6007E" stroke-width="0.55"/>
+      <line x1="45" y1="47" x2="125" y2="47" stroke="#E6007E" stroke-width="0.4"/>
+      <circle cx="85" cy="47" r="0.9" fill="#E6007E" stroke="none"/>
+      <text x="85" y="44" text-anchor="middle" stroke="none" fill="#E6007E" font-family="inherit" font-size="4.2" font-weight="700">8 cm</text>
+    </g>
+  </svg>
+  <div class="duo">
+    <div>
+  <div class="exo-titre">
+    <svg class="pastille" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="2" fill="#1F3A5F"/><text x="8" y="12" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Verdana,sans-serif">7</text></svg>
+    <span class="consigne">Trace le carré ABCD de côté 4 cm.</span>
+  </div>
+  <svg class="fig demi" viewBox="0 0 85 92" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="zone de tracé du carré">
+    <g class="sol" fill="none">
+      <path d="M22 68 L62 68 L62 28 L22 28 Z" stroke="#E6007E" stroke-width="0.55"/>
+      <path d="M26 68 L26 64 L22 64" stroke="#E6007E" stroke-width="0.4" fill="none"/>
+      <path d="M58 68 L58 64 L62 64" stroke="#E6007E" stroke-width="0.4" fill="none"/>
+      <path d="M58 28 L58 32 L62 32" stroke="#E6007E" stroke-width="0.4" fill="none"/>
+      <path d="M26 28 L26 32 L22 32" stroke="#E6007E" stroke-width="0.4" fill="none"/>
+      <text x="17" y="72.5" font-family="Georgia,serif" font-style="italic" font-size="5.5" fill="#E6007E" stroke="none">A</text>
+      <text x="63.5" y="72.5" font-family="Georgia,serif" font-style="italic" font-size="5.5" fill="#E6007E" stroke="none">B</text>
+      <text x="63.5" y="26.5" font-family="Georgia,serif" font-style="italic" font-size="5.5" fill="#E6007E" stroke="none">C</text>
+      <text x="17" y="26.5" font-family="Georgia,serif" font-style="italic" font-size="5.5" fill="#E6007E" stroke="none">D</text>
+      <text x="42" y="75" text-anchor="middle" stroke="none" fill="#E6007E" font-family="inherit" font-size="4.2" font-weight="700">4 cm</text>
+    </g>
+  </svg>
+    </div>
+    <div>
+  <div class="exo-titre">
+    <svg class="pastille" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="2" fill="#1F3A5F"/><text x="8" y="12" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Verdana,sans-serif">8</text></svg>
+    <span class="consigne">Trace le triangle équilatéral ABC de côté 6 cm, au compas.</span>
+  </div>
+  <svg class="fig demi" viewBox="0 0 85 92" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="zone de tracé du triangle">
+    <g class="sol" fill="none">
+      <path d="M12 80 L72 80 L42 28 Z" stroke="#E6007E" stroke-width="0.55"/>
+      <path d="M52.1 35.4 A60 60 0 0 0 30.5 22.9" stroke="#E6007E" stroke-width="0.35" fill="none"/>
+      <path d="M53.5 22.9 A60 60 0 0 0 31.9 35.4" stroke="#E6007E" stroke-width="0.35" fill="none"/>
+      <text x="7" y="84.5" font-family="Georgia,serif" font-style="italic" font-size="5.5" fill="#E6007E" stroke="none">A</text>
+      <text x="73.5" y="84.5" font-family="Georgia,serif" font-style="italic" font-size="5.5" fill="#E6007E" stroke="none">B</text>
+      <text x="40.2" y="25" font-family="Georgia,serif" font-style="italic" font-size="5.5" fill="#E6007E" stroke="none">C</text>
+      <text x="42" y="87" text-anchor="middle" stroke="none" fill="#E6007E" font-family="inherit" font-size="4.2" font-weight="700">6 cm</text>
+    </g>
+  </svg>
+    </div>
+  </div>
+
+  <div class="pied"><span>Espace - utilisation des instruments de géométrie - UOG/AM</span><span>4</span></div>
+</section>
+
+<script>
+document.querySelectorAll('.page[data-corrige]').forEach(p => {
+  const c = p.cloneNode(true);          /* le corrigé garde le numéro de la page d'origine */
+  c.removeAttribute('data-corrige');
+  c.classList.add('page-corrige');
+  document.body.appendChild(c);
+});
+
+const btn = document.getElementById('btn');
+const OEIL = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.3 8S3.6 3.8 8 3.8 14.7 8 14.7 8 12.4 12.2 8 12.2 1.3 8 1.3 8z"/><circle cx="8" cy="8" r="2.1"/></svg>';
+const OEIL_B = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.3 8S3.6 3.8 8 3.8 14.7 8 14.7 8 12.4 12.2 8 12.2 1.3 8 1.3 8z"/><circle cx="8" cy="8" r="2.1"/><path d="M2.5 13.5L13.5 2.5"/></svg>';
+btn.addEventListener('click', () => {
+  const on = document.body.classList.toggle('corrige');
+  btn.innerHTML = on ? OEIL_B : OEIL;
+  btn.title = on ? 'Masquer le corrigé' : 'Afficher le corrigé';
+  btn.setAttribute('aria-label', btn.title);
+});
+
+(function(){
+  const racine = document.documentElement;
+  const barre = document.querySelector('.barre');
+  const taux = document.getElementById('zoom-taux');
+  let z = 1;
+  function applique(v){
+    z = Math.max(0.15, Math.min(v, 4));
+    racine.style.setProperty('--z', z);
+    if (taux) taux.textContent = Math.round(z * 100) + ' %';
+  }
+  function pageEntiere(){
+    racine.style.setProperty('--z', 1);
+    const p = document.querySelector('.page');
+    if (!p) return;
+    const r = p.getBoundingClientRect();
+    const hBarre = barre ? barre.getBoundingClientRect().height : 0;
+    applique(Math.min((document.documentElement.clientWidth - 36) / r.width,
+                      (document.documentElement.clientHeight - hBarre - 36) / r.height));
+  }
+  /* largeur de l'écran : page calée sur la largeur, défilement vertical.
+     clientWidth et offsetWidth ne sont pas faussés si le navigateur du téléphone a dézoomé. */
+  function largeur(){
+    const p = document.querySelector('.page');
+    if (!p) return;
+    applique((document.documentElement.clientWidth - 28) / p.offsetWidth);
+  }
+  /* téléphone (côté court de l'écran < 600 px) : 100 % y est plus large que l'écran */
+  const petitEcran = Math.min(screen.width, screen.height) < 600;
+  let cale = pageEntiere;   /* recalage automatique en cours */
+  /* auto = la page suit la taille de la fenêtre ; un zoom manuel coupe ce suivi
+     jusqu'au prochain clic sur « Page entière ». À l'ouverture : 100 %, sans suivi. */
+  let auto = false, lw = window.innerWidth, lh = window.innerHeight;
+  document.getElementById('zoom-moins').addEventListener('click', () => { auto = false; applique(z / 1.15); });
+  document.getElementById('zoom-plus').addEventListener('click', () => { auto = false; applique(z * 1.15); });
+  document.getElementById('zoom-page').addEventListener('click', () => { auto = true; cale = pageEntiere; pageEntiere(); });
+  let t; window.addEventListener('resize', () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      const w = window.innerWidth, h = window.innerHeight;
+      /* le défilement tactile fait apparaître ou disparaître des barres du navigateur :
+         seule la hauteur bouge un peu, ce n'est pas un vrai redimensionnement */
+      const vrai = Math.abs(w - lw) > 2 || Math.abs(h - lh) > 150;
+      lw = w; lh = h;
+      if (auto && vrai) cale();
+    }, 150);
+  });
+  /* téléphone : ouverture calée sur la largeur, et la page suit les rotations ;
+     ailleurs : 100 %, sans suivi */
+  if (petitEcran) { auto = true; cale = largeur; largeur(); } else applique(1);
+
+  /* position de lecture, mémorisée hors passage en plein écran pour être restituée ensuite */
+  let posY = 0, posH = 1, tPos, transition = false;
+  const notePos = () => { posY = window.scrollY; posH = document.documentElement.scrollHeight || 1; };
+  window.addEventListener('scroll', () => {
+    if (transition) return;
+    clearTimeout(tPos); tPos = setTimeout(notePos, 200);
+  }, { passive: true });
+
+  const bpe = document.getElementById('plein-ecran');
+  if (bpe) {
+    bpe.addEventListener('click', () => {
+      clearTimeout(tPos); notePos();
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    });
+    document.addEventListener('fullscreenchange', () => {
+      const plein = !!document.fullscreenElement;
+      bpe.innerHTML = plein
+        ? '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v4H2"/><path d="M14 6h-4V2"/><path d="M10 14v-4h4"/><path d="M2 10h4v4"/></svg>'
+        : '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4"/><path d="M10 2h4v4"/><path d="M14 10v4h-4"/><path d="M6 14H2v-4"/></svg>';
+      bpe.title = plein ? 'Quitter le plein écran' : 'Plein écran';
+      /* le zoom choisi avec + ou − est conservé ; sans zoom manuel, la page se recale en page entière.
+         La même portion de page reste à l'écran. */
+      clearTimeout(tPos); transition = true;
+      setTimeout(() => {
+        lw = window.innerWidth; lh = window.innerHeight;
+        if (auto) cale();
+        const voulu = posY / posH * document.documentElement.scrollHeight;
+        window.scrollTo(0, voulu);
+        /* si la fenêtre ne permet pas de descendre aussi bas (fiche d'une page en plein écran),
+           la position d'origine est gardée en mémoire pour être restituée au retour */
+        const borne = window.scrollY < voulu - 2;
+        setTimeout(() => { transition = false; if (!borne) notePos(); }, 400);
+      }, 120);
+    });
+  }
+})();
+</script>
+</body>
+</html>
