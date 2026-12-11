@@ -1,0 +1,576 @@
+{
+ "mode": "sousdomaine",
+ "domainNum": 1,
+ "items": [
+  {
+   "subId": "probleme",
+   "niveau": 1,
+   "ex": {
+    "multi": true,
+    "intro": "",
+    "questions": [
+     {
+      "label": "",
+      "text": "Cette semaine, Mafatoumata a travaillé 28 heures, payées 26 CHF de l'heure. On déduit ensuite 200 CHF de charges sociales. Quel est son salaire net de la semaine ?",
+      "answer": "Salaire brut de la semaine : 28×26 = 728 CHF. Salaire net : 728−200 = 528 CHF.",
+      "solutionDetail": "Salaire brut de la semaine : 28×26 = 728 CHF. Salaire net : 728−200 = 528 CHF.",
+      "_modele": "probleme-5",
+      "uniteApres": "CHF"
+     }
+    ],
+    "stackedStatements": true
+   }
+  },
+  {
+   "subId": "decimaux",
+   "niveau": "mixed",
+   "ex": {
+    "multi": true,
+    "intro": "Pose les opérations en colonne (pour les divisions, quotient à deux décimales au minimum)",
+    "questions": [
+     {
+      "label": "a)",
+      "text": "162,7 × 7,18 = ",
+      "answer": "1168,186"
+     },
+     {
+      "label": "b)",
+      "text": "34,133 ÷ 1,1 = ",
+      "answer": "31,03"
+     }
+    ]
+   }
+  },
+  {
+   "subId": "relatifs",
+   "niveau": "mixed",
+   "ex": {
+    "multi": true,
+    "intro": "Effectue les calculs suivants :",
+    "questions": [
+     {
+      "label": "a)",
+      "text": "(+19) + (-10) = ",
+      "answer": "9"
+     },
+     {
+      "label": "b)",
+      "text": "(+11) − (+8) = ",
+      "answer": "3"
+     },
+     {
+      "label": "c)",
+      "text": "(-16) + 7 + (-19) = ",
+      "answer": "-28"
+     },
+     {
+      "label": "d)",
+      "text": "(+112) ÷ (+4) ÷ (-7) = ",
+      "answer": "-4"
+     }
+    ]
+   }
+  },
+  {
+   "subId": "rationnels",
+   "niveau": "mixed",
+   "ex": {
+    "multi": true,
+    "intro": "Calcule et donne le résultat sous forme de fraction irréductible :",
+    "questions": [
+     {
+      "label": "a)",
+      "text": "<span style=\"display:inline-flex; flex-direction:column; align-items:stretch; vertical-align:middle; margin:0 2px; line-height:1.05;\">\n    <span style=\"padding:0 6px; text-align:center;\">1</span>\n    <span style=\"border-top:1.2px solid currentColor; padding:0 6px; text-align:center;\">5</span>\n  </span> + <span style=\"display:inline-flex; flex-direction:column; align-items:stretch; vertical-align:middle; margin:0 2px; line-height:1.05;\">\n    <span style=\"padding:0 6px; text-align:center;\">1</span>\n    <span style=\"border-top:1.2px solid currentColor; padding:0 6px; text-align:center;\">2</span>\n  </span> = ",
+      "answer": "<span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 2px; line-height:1.05;\">\n    <span style=\"padding:0 4px;\">7</span>\n    <span style=\"border-top:1.2px solid currentColor; padding:0 4px; min-width:14px; text-align:center;\">10</span>\n  </span>"
+     },
+     {
+      "label": "b)",
+      "text": "<span style=\"display:inline-flex; flex-direction:column; align-items:stretch; vertical-align:middle; margin:0 2px; line-height:1.05;\">\n    <span style=\"padding:0 6px; text-align:center;\">2</span>\n    <span style=\"border-top:1.2px solid currentColor; padding:0 6px; text-align:center;\">7</span>\n  </span> × <span style=\"display:inline-flex; flex-direction:column; align-items:stretch; vertical-align:middle; margin:0 2px; line-height:1.05;\">\n    <span style=\"padding:0 6px; text-align:center;\">9</span>\n    <span style=\"border-top:1.2px solid currentColor; padding:0 6px; text-align:center;\">5</span>\n  </span> × <span style=\"display:inline-flex; flex-direction:column; align-items:stretch; vertical-align:middle; margin:0 2px; line-height:1.05;\">\n    <span style=\"padding:0 6px; text-align:center;\">6</span>\n    <span style=\"border-top:1.2px solid currentColor; padding:0 6px; text-align:center;\">9</span>\n  </span> = ",
+      "answer": "<span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 2px; line-height:1.05;\">\n    <span style=\"padding:0 4px;\">12</span>\n    <span style=\"border-top:1.2px solid currentColor; padding:0 4px; min-width:14px; text-align:center;\">35</span>\n  </span>"
+     },
+     {
+      "label": "c)",
+      "text": "<span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.05;\">\n      <span style=\"padding:4px 8px;\"><span style=\"display:inline-flex; flex-direction:column; align-items:stretch; vertical-align:middle; margin:0 2px; line-height:1.05;\">\n    <span style=\"padding:0 6px; text-align:center;\">2</span>\n    <span style=\"border-top:1.2px solid currentColor; padding:0 6px; text-align:center;\">10</span>\n  </span></span>\n      <span style=\"border-top:1.6px solid currentColor; padding:4px 8px; min-width:30px; text-align:center;\"><span style=\"display:inline-flex; flex-direction:column; align-items:stretch; vertical-align:middle; margin:0 2px; line-height:1.05;\">\n    <span style=\"padding:0 6px; text-align:center;\">7</span>\n    <span style=\"border-top:1.2px solid currentColor; padding:0 6px; text-align:center;\">4</span>\n  </span></span>\n    </span> = ",
+      "answer": "<span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 2px; line-height:1.05;\">\n    <span style=\"padding:0 4px;\">4</span>\n    <span style=\"border-top:1.2px solid currentColor; padding:0 4px; min-width:14px; text-align:center;\">35</span>\n  </span>"
+     }
+    ]
+   }
+  },
+  {
+   "subId": "puissances",
+   "niveau": 1,
+   "ex": {
+    "multi": true,
+    "intro": "Calcule les puissances suivantes :",
+    "questions": [
+     {
+      "label": "a)",
+      "text": "<span data-math-type=\"pow\" data-base=\"(−10)\" data-exp=\"3\">(−10)<sup style=\"font-size:0.72em; vertical-align:baseline; position:relative; top:-0.4em; line-height:0;\">3</sup></span> = ",
+      "answer": "-1000"
+     },
+     {
+      "label": "b)",
+      "text": "<span data-math-type=\"pow\" data-base=\"10\" data-exp=\"−1\">10<sup style=\"font-size:0.72em; vertical-align:baseline; position:relative; top:-0.4em; line-height:0;\">−1</sup></span> = ",
+      "answer": "0,1",
+      "acceptAlt": [
+       "1/10"
+      ],
+      "attenduExport": "1/10 ou 0,1"
+     },
+     {
+      "label": "c)",
+      "text": "<span data-math-type=\"pow\" data-base=\"3\" data-exp=\"3\">3<sup style=\"font-size:0.72em; vertical-align:baseline; position:relative; top:-0.4em; line-height:0;\">3</sup></span> × <span data-math-type=\"pow\" data-base=\"3\" data-exp=\"2\">3<sup style=\"font-size:0.72em; vertical-align:baseline; position:relative; top:-0.4em; line-height:0;\">2</sup></span> = ",
+      "answer": "<span data-math-type=\"pow\" data-base=\"3\" data-exp=\"5\">3<sup style=\"font-size:0.72em; vertical-align:baseline; position:relative; top:-0.4em; line-height:0;\">5</sup></span>",
+      "answerType": "power",
+      "expectedBase": 3,
+      "expectedExp": 5
+     },
+     {
+      "label": "d)",
+      "text": "<span data-math-type=\"pow\" data-base=\"(&lt;span data-math-type=&quot;pow&quot; data-base=&quot;4&quot; data-exp=&quot;4&quot;&gt;4&lt;sup style=&quot;font-size:0.72em; vertical-align:baseline; position:relative; top:-0.4em; line-height:0;&quot;&gt;4&lt;/sup&gt;&lt;/span&gt;)\" data-exp=\"2\">(<span data-math-type=\"pow\" data-base=\"4\" data-exp=\"4\">4<sup style=\"font-size:0.72em; vertical-align:baseline; position:relative; top:-0.4em; line-height:0;\">4</sup></span>)<sup style=\"font-size:0.72em; vertical-align:baseline; position:relative; top:-0.4em; line-height:0;\">2</sup></span> = ",
+      "answer": "<span data-math-type=\"pow\" data-base=\"4\" data-exp=\"8\">4<sup style=\"font-size:0.72em; vertical-align:baseline; position:relative; top:-0.4em; line-height:0;\">8</sup></span>",
+      "answerType": "power",
+      "expectedBase": 4,
+      "expectedExp": 8
+     }
+    ]
+   }
+  },
+  {
+   "subId": "racines",
+   "niveau": 1,
+   "ex": {
+    "multi": true,
+    "intro": "Calcule les racines suivantes. Pour les réponses du type <em>3√5</em>, remplis les champs à côté du symbole √. Pour les autres, tape juste le résultat.",
+    "introPdf": "Calcule les racines suivantes.",
+    "questions": [
+     {
+      "label": "a)",
+      "answerType": null,
+      "prefix": null,
+      "radicand": null,
+      "text": "<span class=\"math-katex\" data-tex=\"\\sqrt{4}\"></span> = ",
+      "answer": "2"
+     },
+     {
+      "label": "b)",
+      "answerType": null,
+      "prefix": null,
+      "radicand": null,
+      "text": "<span class=\"math-katex\" data-tex=\"\\sqrt{\\dfrac{16}{64}}\"></span> = ",
+      "answer": "<span class=\"math-katex\" data-tex=\"\\dfrac{4}{8}\"></span>"
+     },
+     {
+      "label": "c)",
+      "answerType": "sqrt-prefix",
+      "prefix": 4,
+      "radicand": 2,
+      "text": "<span class=\"math-katex\" data-tex=\"\\sqrt{32}\"></span> = ",
+      "answer": "4<span class=\"math-katex\" data-tex=\"\\sqrt{2}\"></span>"
+     },
+     {
+      "label": "d)",
+      "answerType": null,
+      "prefix": null,
+      "radicand": null,
+      "text": "<span class=\"math-katex\" data-tex=\"\\sqrt{11}\"></span> × <span class=\"math-katex\" data-tex=\"\\sqrt{11}\"></span> = ",
+      "answer": "11"
+     },
+     {
+      "label": "e)",
+      "answerType": "sqrt-prefix",
+      "prefix": null,
+      "radicand": 5,
+      "text": "<span class=\"math-katex\" data-tex=\"\\dfrac{\\sqrt{125}}{5}\"></span> = ",
+      "answer": "<span class=\"math-katex\" data-tex=\"\\sqrt{5}\"></span>"
+     }
+    ]
+   }
+  },
+  {
+   "subId": "hierarchie",
+   "niveau": 1,
+   "ex": {
+    "multi": true,
+    "intro": "Calcule en appliquant la hiérarchie des opérations :",
+    "questions": [
+     {
+      "label": "a)",
+      "text": "29 + 8 × 4 = ",
+      "answer": "61"
+     },
+     {
+      "label": "b)",
+      "text": "(4 + 9) × 6 − 2 = ",
+      "answer": "76"
+     },
+     {
+      "label": "c)",
+      "text": "<span data-math-type=\"pow\" data-base=\"(12 − 3)\" data-exp=\"2\">(12 − 3)<sup style=\"font-size:0.72em; vertical-align:baseline; position:relative; top:-0.4em; line-height:0;\">2</sup></span> ÷ 3 = ",
+      "answer": "27"
+     },
+     {
+      "label": "d)",
+      "text": "[20 − (7 + 6)] × 4 = ",
+      "answer": "28"
+     }
+    ]
+   }
+  },
+  {
+   "subId": "droite",
+   "niveau": 2,
+   "ex": {
+    "svg": "<svg id=\"droite-1orxl0e\" viewBox=\"0 0 600 95\" xmlns=\"http://www.w3.org/2000/svg\" data-start=\"0\" data-end=\"0.4\" data-padx=\"30\" data-w=\"600\" data-basey=\"60\" data-snap=\"0.005\"><line x1=\"15\" y1=\"60\" x2=\"585\" y2=\"60\" stroke=\"#222\" stroke-width=\"2\"/><polygon points=\"585,60 578,55 578,65\" fill=\"#222\"/><line x1=\"30\" y1=\"53\" x2=\"30\" y2=\"67\" stroke=\"#222\" stroke-width=\"1.5\"/><text x=\"30\" y=\"82\" text-anchor=\"middle\" font-size=\"12\" fill=\"#222\">0</text><line x1=\"165\" y1=\"53\" x2=\"165\" y2=\"67\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"300\" y1=\"53\" x2=\"300\" y2=\"67\" stroke=\"#222\" stroke-width=\"1.5\"/><text x=\"300\" y=\"82\" text-anchor=\"middle\" font-size=\"12\" fill=\"#222\">0,2</text><line x1=\"435.00000000000006\" y1=\"53\" x2=\"435.00000000000006\" y2=\"67\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"570\" y1=\"53\" x2=\"570\" y2=\"67\" stroke=\"#222\" stroke-width=\"1.5\"/><text x=\"570\" y=\"82\" text-anchor=\"middle\" font-size=\"12\" fill=\"#222\">0,4</text><line x1=\"43.5\" y1=\"57\" x2=\"43.5\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"57\" y1=\"57\" x2=\"57\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"70.5\" y1=\"57\" x2=\"70.5\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"84\" y1=\"57\" x2=\"84\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"97.5\" y1=\"55\" x2=\"97.5\" y2=\"65\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"111\" y1=\"57\" x2=\"111\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"124.50000000000001\" y1=\"57\" x2=\"124.50000000000001\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"138\" y1=\"57\" x2=\"138\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"151.5\" y1=\"57\" x2=\"151.5\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"178.49999999999997\" y1=\"57\" x2=\"178.49999999999997\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"191.99999999999997\" y1=\"57\" x2=\"191.99999999999997\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"205.49999999999994\" y1=\"57\" x2=\"205.49999999999994\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"218.99999999999997\" y1=\"57\" x2=\"218.99999999999997\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"232.49999999999997\" y1=\"55\" x2=\"232.49999999999997\" y2=\"65\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"245.99999999999997\" y1=\"57\" x2=\"245.99999999999997\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"259.5\" y1=\"57\" x2=\"259.5\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"273\" y1=\"57\" x2=\"273\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"286.5\" y1=\"57\" x2=\"286.5\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"313.50000000000006\" y1=\"57\" x2=\"313.50000000000006\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"327.00000000000006\" y1=\"57\" x2=\"327.00000000000006\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"340.5000000000001\" y1=\"57\" x2=\"340.5000000000001\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"354.0000000000001\" y1=\"57\" x2=\"354.0000000000001\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"367.50000000000006\" y1=\"55\" x2=\"367.50000000000006\" y2=\"65\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"381.00000000000006\" y1=\"57\" x2=\"381.00000000000006\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"394.50000000000006\" y1=\"57\" x2=\"394.50000000000006\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"408.0000000000001\" y1=\"57\" x2=\"408.0000000000001\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"421.5000000000001\" y1=\"57\" x2=\"421.5000000000001\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"448.5000000000001\" y1=\"57\" x2=\"448.5000000000001\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"462.00000000000017\" y1=\"57\" x2=\"462.00000000000017\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"475.50000000000017\" y1=\"57\" x2=\"475.50000000000017\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"489.00000000000017\" y1=\"57\" x2=\"489.00000000000017\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"502.50000000000017\" y1=\"55\" x2=\"502.50000000000017\" y2=\"65\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"516.0000000000002\" y1=\"57\" x2=\"516.0000000000002\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"529.5000000000002\" y1=\"57\" x2=\"529.5000000000002\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"543.0000000000002\" y1=\"57\" x2=\"543.0000000000002\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"556.5000000000002\" y1=\"57\" x2=\"556.5000000000002\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><polygon points=\"43.5,58 39.5,50 47.5,50\" fill=\"#dc2626\"/><line x1=\"43.5\" y1=\"50\" x2=\"43.5\" y2=\"44\" stroke=\"#dc2626\" stroke-width=\"1.5\"/><text x=\"43.5\" y=\"40\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"bold\" fill=\"#dc2626\">A</text><polygon points=\"286.5,58 282.5,50 290.5,50\" fill=\"#dc2626\"/><line x1=\"286.5\" y1=\"50\" x2=\"286.5\" y2=\"44\" stroke=\"#dc2626\" stroke-width=\"1.5\"/><text x=\"286.5\" y=\"40\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"bold\" fill=\"#dc2626\">B</text><polygon points=\"421.49999999999994,58 417.49999999999994,50 425.49999999999994,50\" fill=\"#dc2626\"/><line x1=\"421.49999999999994\" y1=\"50\" x2=\"421.49999999999994\" y2=\"44\" stroke=\"#dc2626\" stroke-width=\"1.5\"/><text x=\"421.49999999999994\" y=\"40\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"bold\" fill=\"#dc2626\">C</text><polygon points=\"536.25,58 532.25,50 540.25,50\" fill=\"#dc2626\"/><line x1=\"536.25\" y1=\"50\" x2=\"536.25\" y2=\"44\" stroke=\"#dc2626\" stroke-width=\"1.5\"/><text x=\"536.25\" y=\"40\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"bold\" fill=\"#dc2626\">D</text><rect class=\"droite-clickarea no-print\" x=\"20\" y=\"36\" width=\"560\" height=\"48\" fill=\"transparent\" style=\"cursor: crosshair;\" onclick=\"placePointOnDroite(event, 'droite-1orxl0e')\"/></svg>",
+    "svgCorrige": "<svg id=\"droite-1orxl0e\" viewBox=\"0 0 600 95\" xmlns=\"http://www.w3.org/2000/svg\" data-start=\"0\" data-end=\"0.4\" data-padx=\"30\" data-w=\"600\" data-basey=\"60\" data-snap=\"0.005\"><line x1=\"15\" y1=\"60\" x2=\"585\" y2=\"60\" stroke=\"#222\" stroke-width=\"2\"/><polygon points=\"585,60 578,55 578,65\" fill=\"#222\"/><line x1=\"30\" y1=\"53\" x2=\"30\" y2=\"67\" stroke=\"#222\" stroke-width=\"1.5\"/><text x=\"30\" y=\"82\" text-anchor=\"middle\" font-size=\"12\" fill=\"#222\">0</text><line x1=\"165\" y1=\"53\" x2=\"165\" y2=\"67\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"300\" y1=\"53\" x2=\"300\" y2=\"67\" stroke=\"#222\" stroke-width=\"1.5\"/><text x=\"300\" y=\"82\" text-anchor=\"middle\" font-size=\"12\" fill=\"#222\">0,2</text><line x1=\"435.00000000000006\" y1=\"53\" x2=\"435.00000000000006\" y2=\"67\" stroke=\"#222\" stroke-width=\"1.5\"/><line x1=\"570\" y1=\"53\" x2=\"570\" y2=\"67\" stroke=\"#222\" stroke-width=\"1.5\"/><text x=\"570\" y=\"82\" text-anchor=\"middle\" font-size=\"12\" fill=\"#222\">0,4</text><line x1=\"43.5\" y1=\"57\" x2=\"43.5\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"57\" y1=\"57\" x2=\"57\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"70.5\" y1=\"57\" x2=\"70.5\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"84\" y1=\"57\" x2=\"84\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"97.5\" y1=\"55\" x2=\"97.5\" y2=\"65\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"111\" y1=\"57\" x2=\"111\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"124.50000000000001\" y1=\"57\" x2=\"124.50000000000001\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"138\" y1=\"57\" x2=\"138\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"151.5\" y1=\"57\" x2=\"151.5\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"178.49999999999997\" y1=\"57\" x2=\"178.49999999999997\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"191.99999999999997\" y1=\"57\" x2=\"191.99999999999997\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"205.49999999999994\" y1=\"57\" x2=\"205.49999999999994\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"218.99999999999997\" y1=\"57\" x2=\"218.99999999999997\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"232.49999999999997\" y1=\"55\" x2=\"232.49999999999997\" y2=\"65\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"245.99999999999997\" y1=\"57\" x2=\"245.99999999999997\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"259.5\" y1=\"57\" x2=\"259.5\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"273\" y1=\"57\" x2=\"273\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"286.5\" y1=\"57\" x2=\"286.5\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"313.50000000000006\" y1=\"57\" x2=\"313.50000000000006\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"327.00000000000006\" y1=\"57\" x2=\"327.00000000000006\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"340.5000000000001\" y1=\"57\" x2=\"340.5000000000001\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"354.0000000000001\" y1=\"57\" x2=\"354.0000000000001\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"367.50000000000006\" y1=\"55\" x2=\"367.50000000000006\" y2=\"65\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"381.00000000000006\" y1=\"57\" x2=\"381.00000000000006\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"394.50000000000006\" y1=\"57\" x2=\"394.50000000000006\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"408.0000000000001\" y1=\"57\" x2=\"408.0000000000001\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"421.5000000000001\" y1=\"57\" x2=\"421.5000000000001\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"448.5000000000001\" y1=\"57\" x2=\"448.5000000000001\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"462.00000000000017\" y1=\"57\" x2=\"462.00000000000017\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"475.50000000000017\" y1=\"57\" x2=\"475.50000000000017\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"489.00000000000017\" y1=\"57\" x2=\"489.00000000000017\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"502.50000000000017\" y1=\"55\" x2=\"502.50000000000017\" y2=\"65\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"516.0000000000002\" y1=\"57\" x2=\"516.0000000000002\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"529.5000000000002\" y1=\"57\" x2=\"529.5000000000002\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"543.0000000000002\" y1=\"57\" x2=\"543.0000000000002\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><line x1=\"556.5000000000002\" y1=\"57\" x2=\"556.5000000000002\" y2=\"63\" stroke=\"#666\" stroke-width=\"1\"/><polygon points=\"43.5,58 39.5,50 47.5,50\" fill=\"#dc2626\"/><line x1=\"43.5\" y1=\"50\" x2=\"43.5\" y2=\"44\" stroke=\"#dc2626\" stroke-width=\"1.5\"/><text x=\"43.5\" y=\"40\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"bold\" fill=\"#dc2626\">A</text><polygon points=\"286.5,58 282.5,50 290.5,50\" fill=\"#dc2626\"/><line x1=\"286.5\" y1=\"50\" x2=\"286.5\" y2=\"44\" stroke=\"#dc2626\" stroke-width=\"1.5\"/><text x=\"286.5\" y=\"40\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"bold\" fill=\"#dc2626\">B</text><polygon points=\"421.49999999999994,58 417.49999999999994,50 425.49999999999994,50\" fill=\"#dc2626\"/><line x1=\"421.49999999999994\" y1=\"50\" x2=\"421.49999999999994\" y2=\"44\" stroke=\"#dc2626\" stroke-width=\"1.5\"/><text x=\"421.49999999999994\" y=\"40\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"bold\" fill=\"#dc2626\">C</text><polygon points=\"536.25,58 532.25,50 540.25,50\" fill=\"#dc2626\"/><line x1=\"536.25\" y1=\"50\" x2=\"536.25\" y2=\"44\" stroke=\"#dc2626\" stroke-width=\"1.5\"/><text x=\"536.25\" y=\"40\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"bold\" fill=\"#dc2626\">D</text><circle cx=\"340.5\" cy=\"60\" r=\"4\" fill=\"#16A34A\" stroke=\"#FFFFFF\" stroke-width=\"1.5\"/><text x=\"340.5\" y=\"90\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"800\" fill=\"#16A34A\">E</text><circle cx=\"185.25\" cy=\"60\" r=\"4\" fill=\"#16A34A\" stroke=\"#FFFFFF\" stroke-width=\"1.5\"/><text x=\"185.25\" y=\"90\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"800\" fill=\"#16A34A\">F</text></svg>",
+    "intro": "Lis la valeur de chaque flèche rouge, puis place les points verts sur la droite :",
+    "multi": true,
+    "questions": [
+     {
+      "label": "a)",
+      "text": "<strong style=\"color:#dc2626\">A</strong> = ",
+      "answer": "0,01"
+     },
+     {
+      "label": "b)",
+      "text": "<strong style=\"color:#dc2626\">B</strong> = ",
+      "answer": "0,19"
+     },
+     {
+      "label": "c)",
+      "text": "<strong style=\"color:#dc2626\">C</strong> = ",
+      "answer": "0,29"
+     },
+     {
+      "label": "d)",
+      "text": "<strong style=\"color:#dc2626\">D</strong> = ",
+      "answer": "0,375"
+     },
+     {
+      "label": "e)",
+      "text": "Place <strong style=\"color:#16A34A\">E</strong> = 0,23",
+      "answer": "0,23",
+      "answerType": "place",
+      "oneD": true,
+      "pointLabel": "E",
+      "expectedX": 0.23,
+      "expectedY": 0,
+      "svgId": "droite-1orxl0e"
+     },
+     {
+      "label": "f)",
+      "text": "Place <strong style=\"color:#16A34A\">F</strong> = 0,115",
+      "answer": "0,115",
+      "answerType": "place",
+      "oneD": true,
+      "pointLabel": "F",
+      "expectedX": 0.115,
+      "expectedY": 0,
+      "svgId": "droite-1orxl0e"
+     }
+    ],
+    "threeColsByColumn": true,
+    "svgId": "droite-1orxl0e",
+    "placePoints": [
+     {
+      "label": "E",
+      "value": 0.23
+     },
+     {
+      "label": "F",
+      "value": 0.115
+     }
+    ],
+    "_sansOutilsQuestion": true
+   }
+  },
+  {
+   "subId": "estimer",
+   "niveau": 1,
+   "ex": {
+    "multi": true,
+    "intro": "Estime le résultat (sans calculer précisément) et sélectionne la réponse la plus proche :",
+    "questions": [
+     {
+      "label": "a)",
+      "text": "(100,1 + 99,5) × 47 = ",
+      "answerType": "choice",
+      "choices": [
+       "100",
+       "9'400",
+       "94'000",
+       "24"
+      ],
+      "correctIdx": 1,
+      "answer": "9'400"
+     }
+    ]
+   }
+  },
+  {
+   "subId": "frac-pct",
+   "niveau": 1,
+   "ex": {
+    "multi": true,
+    "intro": "Calcule :",
+    "questions": [
+     {
+      "label": "a)",
+      "text": "11 % de 200 = ",
+      "answer": "22",
+      "_cle": "pct-11"
+     },
+     {
+      "label": "b)",
+      "text": "<span style=\"display:inline-flex; flex-direction:column; align-items:stretch; vertical-align:middle; margin:0 2px; line-height:1.05;\">\n    <span style=\"padding:0 6px; text-align:center;\">1</span>\n    <span style=\"border-top:1.2px solid currentColor; padding:0 6px; text-align:center;\">5</span>\n  </span> de 350 = ",
+      "answer": "70",
+      "_cle": "frac-1/5"
+     }
+    ],
+    "_noNiveauTag": true,
+    "_realNiveau": 1
+   }
+  },
+  {
+   "subId": "pct-inverse",
+   "niveau": 1,
+   "ex": {
+    "multi": true,
+    "intro": "Calcule la valeur manquante :",
+    "questions": [
+     {
+      "label": "a)",
+      "text": "64 = 8 % de ",
+      "answer": "800",
+      "inlineInput": false
+     },
+     {
+      "label": "b)",
+      "text": "160 = __INPUT__ % de 800",
+      "answer": "20",
+      "inlineInput": true
+     }
+    ]
+   }
+  },
+  {
+   "subId": "prop-concret",
+   "niveau": 1,
+   "ex": {
+    "multi": true,
+    "intro": "",
+    "questions": [
+     {
+      "label": "a)",
+      "text": "Le magasin A vend 24 yogourts pour 19,70 CHF. Le magasin B vend 15 yogourts pour 13,40 CHF. Quelle est la meilleure offre ?",
+      "answer": "Magasin A",
+      "answerType": "choice",
+      "choices": [
+       "Magasin A",
+       "Magasin B"
+      ],
+      "correctIdx": 0,
+      "solutionDetail": "Magasin A : 19,70 ÷ 24 ≈ 0,82 CHF le yogourt. Magasin B : 13,40 ÷ 15 ≈ 0,89 CHF le yogourt. Le magasin A est le moins cher.",
+      "attenduExport": "Magasin A (≈ 0,82 CHF le yogourt, contre ≈ 0,89 CHF)",
+      "_modele": "prop-9"
+     },
+     {
+      "label": "b)",
+      "text": "À l'épicerie, on a payé 10,20 CHF pour 850 g de café. Quel est le prix au kilo ?",
+      "answer": "Prix au kilo : (10,20 ÷ 850) × 1000 = 12 CHF/kg.",
+      "_modele": "prop-1",
+      "uniteApres": "CHF/kg"
+     }
+    ],
+    "stackedStatements": true
+   }
+  },
+  {
+   "subId": "prop-concret",
+   "niveau": 2,
+   "ex": {
+    "multi": true,
+    "intro": "",
+    "questions": [
+     {
+      "label": "a)",
+      "text": "Maria a parcouru 5/7 d'un trajet de 259 km ; Shkelkim a parcouru 4/7 d'un trajet de 427 km. Qui a parcouru le plus de km ?",
+      "answer": "Shkelkim",
+      "solutionDetail": "Maria : 259 ÷ 7 × 5 = 185 km. Shkelkim : 427 ÷ 7 × 4 = 244 km. Shkelkim a parcouru le plus.",
+      "_modele": "fraction-8",
+      "answerType": "choice",
+      "choices": [
+       "Maria",
+       "Shkelkim"
+      ],
+      "correctIdx": 1
+     },
+     {
+      "label": "b)",
+      "text": "Un agriculteur vend 5/12 de sa récolte de pommes au marché et 3/8 à un magasin. Il lui reste 110 kg de pommes. Combien de kg de pommes a-t-il récoltés ?",
+      "answer": "528 kg",
+      "solutionDetail": "Parts retirées : 5/12 + 3/8 = 10/24 + 9/24 = 19/24. Reste : 24/24 − 19/24 = 5/24. 5/24 → 110 kg, donc 1/24 → 110 ÷ 5 = 22 kg. Le tout (24/24) : 22 × 24 = 528 kg.",
+      "_modele": "fraction-12",
+      "uniteApres": "kg"
+     }
+    ],
+    "stackedStatements": true
+   }
+  },
+  {
+   "subId": "prop-concret",
+   "niveau": 3,
+   "ex": {
+    "multi": true,
+    "intro": "",
+    "questions": [
+     {
+      "label": "a)",
+      "text": "Maria a payé un casque audio 136,95 CHF. Calcule la réduction en %, sachant que cet article coûtait au départ 249 CHF.",
+      "answer": "Réduction en CHF : 249 − 136,95 = 112,05 CHF. Réduction en % : (112,05 ÷ 249) × 100 = 45 %.",
+      "_modele": "rabais-A",
+      "uniteApres": "%"
+     },
+     {
+      "label": "b)",
+      "text": "Une boutique de sport baisse ses prix de 25 %, puis de 24 % sur le nouveau prix. Quel est le rabais total en % ?",
+      "answer": "Sur 100 CHF : 100 × 0,75 = 75 CHF, puis 75 × 0,76 = 57 CHF. Rabais total : 100 − 57 = 43 %.",
+      "_modele": "rabais-double",
+      "uniteApres": "%"
+     },
+     {
+      "label": "c)",
+      "text": "Quel était le poids d'un filet de porc cru sachant qu'il pèse 1,04 kg cuit et qu'il a perdu 35% à la cuisson ?",
+      "answer": "Le poids cuit représente (100 − 35) = 65 % du poids cru. Poids cru : 1,04 kg ÷ 65 × 100 = 1,6 kg.",
+      "_modele": "cuisine-J",
+      "uniteApres": "kg"
+     }
+    ],
+    "stackedStatements": true
+   }
+  },
+  {
+   "subId": "reperage",
+   "niveau": 1,
+   "ex": {
+    "multi": true,
+    "svg": "<svg id=\"rep-a3a0p1o\" viewBox=\"0 0 360 360\" xmlns=\"http://www.w3.org/2000/svg\" style=\"display:block; margin:0 auto; max-width:380px; width:100%;\" data-min=\"-6\" data-max=\"6\" data-pad-x=\"28\" data-pad-y=\"28\" data-step=\"25.333333333333332\"><rect x=\"0\" y=\"0\" width=\"360\" height=\"360\" fill=\"#FFFFFF\"/><line x1=\"28\" y1=\"28\" x2=\"28\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"332\" x2=\"332\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"53.33333333333333\" y1=\"28\" x2=\"53.33333333333333\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"306.66666666666663\" x2=\"332\" y2=\"306.66666666666663\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"78.66666666666666\" y1=\"28\" x2=\"78.66666666666666\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"281.3333333333333\" x2=\"332\" y2=\"281.3333333333333\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"104\" y1=\"28\" x2=\"104\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"256\" x2=\"332\" y2=\"256\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"129.33333333333331\" y1=\"28\" x2=\"129.33333333333331\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"230.66666666666666\" x2=\"332\" y2=\"230.66666666666666\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"154.66666666666666\" y1=\"28\" x2=\"154.66666666666666\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"205.33333333333331\" x2=\"332\" y2=\"205.33333333333331\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"180\" y1=\"28\" x2=\"180\" y2=\"332\" stroke=\"#1F2937\" stroke-width=\"1.6\"/><line x1=\"28\" y1=\"180\" x2=\"332\" y2=\"180\" stroke=\"#1F2937\" stroke-width=\"1.6\"/><line x1=\"205.33333333333331\" y1=\"28\" x2=\"205.33333333333331\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"154.66666666666666\" x2=\"332\" y2=\"154.66666666666666\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"230.66666666666666\" y1=\"28\" x2=\"230.66666666666666\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"129.33333333333331\" x2=\"332\" y2=\"129.33333333333331\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"256\" y1=\"28\" x2=\"256\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"104\" x2=\"332\" y2=\"104\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"281.3333333333333\" y1=\"28\" x2=\"281.3333333333333\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"78.66666666666666\" x2=\"332\" y2=\"78.66666666666666\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"306.66666666666663\" y1=\"28\" x2=\"306.66666666666663\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"53.33333333333333\" x2=\"332\" y2=\"53.33333333333333\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"332\" y1=\"28\" x2=\"332\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"28\" x2=\"332\" y2=\"28\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><polygon points=\"342,180 334,184 334,176\" fill=\"#1F2937\"/><polygon points=\"180,18 184,26 176,26\" fill=\"#1F2937\"/><text x=\"346\" y=\"184\" font-size=\"13\" font-weight=\"700\" fill=\"#1F2937\">x</text><text x=\"176\" y=\"14\" text-anchor=\"end\" font-size=\"13\" font-weight=\"700\" fill=\"#1F2937\">y</text><text x=\"28\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">-6</text><text x=\"174\" y=\"336\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">-6</text><text x=\"53.33333333333333\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">-5</text><text x=\"174\" y=\"310.66666666666663\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">-5</text><text x=\"78.66666666666666\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">-4</text><text x=\"174\" y=\"285.3333333333333\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">-4</text><text x=\"104\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">-3</text><text x=\"174\" y=\"260\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">-3</text><text x=\"129.33333333333331\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">-2</text><text x=\"174\" y=\"234.66666666666666\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">-2</text><text x=\"154.66666666666666\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">-1</text><text x=\"174\" y=\"209.33333333333331\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">-1</text><text x=\"205.33333333333331\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">1</text><text x=\"174\" y=\"158.66666666666666\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">1</text><text x=\"230.66666666666666\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">2</text><text x=\"174\" y=\"133.33333333333331\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">2</text><text x=\"256\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">3</text><text x=\"174\" y=\"108\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">3</text><text x=\"281.3333333333333\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">4</text><text x=\"174\" y=\"82.66666666666666\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">4</text><text x=\"306.66666666666663\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">5</text><text x=\"174\" y=\"57.33333333333333\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">5</text><text x=\"332\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">6</text><text x=\"174\" y=\"32\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">6</text><text x=\"174\" y=\"194\" text-anchor=\"end\" font-size=\"12\" font-weight=\"700\" fill=\"#1F2937\">O</text><circle cx=\"104\" cy=\"129.33333333333331\" r=\"5.5\" fill=\"#2D6BE4\" stroke=\"#FFFFFF\" stroke-width=\"1.5\"/><text x=\"94\" y=\"121.33333333333331\" text-anchor=\"end\" font-size=\"14\" font-weight=\"800\" fill=\"#2D6BE4\">A</text><circle cx=\"230.66666666666666\" cy=\"205.33333333333331\" r=\"5.5\" fill=\"#2D6BE4\" stroke=\"#FFFFFF\" stroke-width=\"1.5\"/><text x=\"240.66666666666666\" y=\"223.33333333333331\" text-anchor=\"start\" font-size=\"14\" font-weight=\"800\" fill=\"#2D6BE4\">B</text><rect class=\"rep-clickarea no-print\" x=\"28\" y=\"28\" width=\"304\" height=\"304\" fill=\"transparent\" style=\"cursor: crosshair;\" onclick=\"placePointInRepere(event, 'rep-a3a0p1o')\"/></svg>",
+    "svgCorrige": "<svg id=\"rep-a3a0p1o\" viewBox=\"0 0 360 360\" xmlns=\"http://www.w3.org/2000/svg\" style=\"display:block; margin:0 auto; max-width:380px; width:100%;\" data-min=\"-6\" data-max=\"6\" data-pad-x=\"28\" data-pad-y=\"28\" data-step=\"25.333333333333332\"><rect x=\"0\" y=\"0\" width=\"360\" height=\"360\" fill=\"#FFFFFF\"/><line x1=\"28\" y1=\"28\" x2=\"28\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"332\" x2=\"332\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"53.33333333333333\" y1=\"28\" x2=\"53.33333333333333\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"306.66666666666663\" x2=\"332\" y2=\"306.66666666666663\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"78.66666666666666\" y1=\"28\" x2=\"78.66666666666666\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"281.3333333333333\" x2=\"332\" y2=\"281.3333333333333\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"104\" y1=\"28\" x2=\"104\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"256\" x2=\"332\" y2=\"256\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"129.33333333333331\" y1=\"28\" x2=\"129.33333333333331\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"230.66666666666666\" x2=\"332\" y2=\"230.66666666666666\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"154.66666666666666\" y1=\"28\" x2=\"154.66666666666666\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"205.33333333333331\" x2=\"332\" y2=\"205.33333333333331\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"180\" y1=\"28\" x2=\"180\" y2=\"332\" stroke=\"#1F2937\" stroke-width=\"1.6\"/><line x1=\"28\" y1=\"180\" x2=\"332\" y2=\"180\" stroke=\"#1F2937\" stroke-width=\"1.6\"/><line x1=\"205.33333333333331\" y1=\"28\" x2=\"205.33333333333331\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"154.66666666666666\" x2=\"332\" y2=\"154.66666666666666\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"230.66666666666666\" y1=\"28\" x2=\"230.66666666666666\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"129.33333333333331\" x2=\"332\" y2=\"129.33333333333331\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"256\" y1=\"28\" x2=\"256\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"104\" x2=\"332\" y2=\"104\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"281.3333333333333\" y1=\"28\" x2=\"281.3333333333333\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"78.66666666666666\" x2=\"332\" y2=\"78.66666666666666\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"306.66666666666663\" y1=\"28\" x2=\"306.66666666666663\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"53.33333333333333\" x2=\"332\" y2=\"53.33333333333333\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"332\" y1=\"28\" x2=\"332\" y2=\"332\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><line x1=\"28\" y1=\"28\" x2=\"332\" y2=\"28\" stroke=\"#D8DBE0\" stroke-width=\"0.8\"/><polygon points=\"342,180 334,184 334,176\" fill=\"#1F2937\"/><polygon points=\"180,18 184,26 176,26\" fill=\"#1F2937\"/><text x=\"346\" y=\"184\" font-size=\"13\" font-weight=\"700\" fill=\"#1F2937\">x</text><text x=\"176\" y=\"14\" text-anchor=\"end\" font-size=\"13\" font-weight=\"700\" fill=\"#1F2937\">y</text><text x=\"28\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">-6</text><text x=\"174\" y=\"336\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">-6</text><text x=\"53.33333333333333\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">-5</text><text x=\"174\" y=\"310.66666666666663\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">-5</text><text x=\"78.66666666666666\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">-4</text><text x=\"174\" y=\"285.3333333333333\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">-4</text><text x=\"104\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">-3</text><text x=\"174\" y=\"260\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">-3</text><text x=\"129.33333333333331\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">-2</text><text x=\"174\" y=\"234.66666666666666\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">-2</text><text x=\"154.66666666666666\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">-1</text><text x=\"174\" y=\"209.33333333333331\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">-1</text><text x=\"205.33333333333331\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">1</text><text x=\"174\" y=\"158.66666666666666\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">1</text><text x=\"230.66666666666666\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">2</text><text x=\"174\" y=\"133.33333333333331\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">2</text><text x=\"256\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">3</text><text x=\"174\" y=\"108\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">3</text><text x=\"281.3333333333333\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">4</text><text x=\"174\" y=\"82.66666666666666\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">4</text><text x=\"306.66666666666663\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">5</text><text x=\"174\" y=\"57.33333333333333\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">5</text><text x=\"332\" y=\"194\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6B7280\">6</text><text x=\"174\" y=\"32\" text-anchor=\"end\" font-size=\"11\" fill=\"#6B7280\">6</text><text x=\"174\" y=\"194\" text-anchor=\"end\" font-size=\"12\" font-weight=\"700\" fill=\"#1F2937\">O</text><circle cx=\"104\" cy=\"129.33333333333331\" r=\"5.5\" fill=\"#2D6BE4\" stroke=\"#FFFFFF\" stroke-width=\"1.5\"/><text x=\"94\" y=\"121.33333333333331\" text-anchor=\"end\" font-size=\"14\" font-weight=\"800\" fill=\"#2D6BE4\">A</text><circle cx=\"230.66666666666666\" cy=\"205.33333333333331\" r=\"5.5\" fill=\"#2D6BE4\" stroke=\"#FFFFFF\" stroke-width=\"1.5\"/><text x=\"240.66666666666666\" y=\"223.33333333333331\" text-anchor=\"start\" font-size=\"14\" font-weight=\"800\" fill=\"#2D6BE4\">B</text><circle cx=\"205.33333333333331\" cy=\"66\" r=\"5.5\" fill=\"#16A34A\" stroke=\"#FFFFFF\" stroke-width=\"1.5\"/><text x=\"215.33333333333331\" y=\"58\" text-anchor=\"start\" font-size=\"14\" font-weight=\"800\" fill=\"#16A34A\">C</text><circle cx=\"104\" cy=\"256\" r=\"5.5\" fill=\"#16A34A\" stroke=\"#FFFFFF\" stroke-width=\"1.5\"/><text x=\"94\" y=\"274\" text-anchor=\"end\" font-size=\"14\" font-weight=\"800\" fill=\"#16A34A\">D</text></svg>",
+    "intro": "Complète les coordonnées des points <strong style=\"color:#2D6BE4\">A</strong> et <strong style=\"color:#2D6BE4\">B</strong>, puis place les points <strong style=\"color:#16A34A\">C</strong> et <strong style=\"color:#16A34A\">D</strong> sur la grille.",
+    "questions": [
+     {
+      "label": "a)",
+      "text": "<strong style=\"color:#2D6BE4\">A</strong> = ",
+      "answer": "(-3 ; 2)",
+      "answerType": "pair",
+      "expectedX": -3,
+      "expectedY": 2
+     },
+     {
+      "label": "b)",
+      "text": "<strong style=\"color:#2D6BE4\">B</strong> = ",
+      "answer": "(2 ; -1)",
+      "answerType": "pair",
+      "expectedX": 2,
+      "expectedY": -1
+     },
+     {
+      "label": "c)",
+      "text": "Place <strong style=\"color:#16A34A\">C</strong>(1 ; 4,5) sur la grille.",
+      "answer": "(1 ; 4,5)",
+      "answerType": "place",
+      "pointLabel": "C",
+      "expectedX": 1,
+      "expectedY": 4.5,
+      "svgId": "rep-a3a0p1o"
+     },
+     {
+      "label": "d)",
+      "text": "Place <strong style=\"color:#16A34A\">D</strong>(-3 ; -3) sur la grille.",
+      "answer": "(-3 ; -3)",
+      "answerType": "place",
+      "pointLabel": "D",
+      "expectedX": -3,
+      "expectedY": -3,
+      "svgId": "rep-a3a0p1o"
+     }
+    ],
+    "sideLayout": true,
+    "svgId": "rep-a3a0p1o",
+    "pointsCD": [
+     {
+      "label": "C",
+      "x": 1,
+      "y": 4.5
+     },
+     {
+      "label": "D",
+      "x": -3,
+      "y": -3
+     }
+    ]
+   }
+  }
+ ],
+ "sortie": "test",
+ "test": {
+  "nom": "Test – 3 domaines",
+  "tentativeUnique": false,
+  "chrono": true,
+  "prerempli": {
+   "prenom": "Paul",
+   "justes": [
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ }
+}
