@@ -9,7 +9,7 @@
     a × T = b × c   |   T × m = C × k   |   C + T = S − d   |   S × e = ½ de P   |   P : S = R + f   |   R × R = ?
   (modèle d'origine : 6×5 = 3×10 ; 5×20 = 25×4 ; 25+5 = 100−70 ; 100×8 = ½ de 1600 ; 1600:100 = 11+5 ; 121).
   Correction pas à pas : bouton « Étape suivante » ou flèche droite = affiche la valeur de la forme suivante
-  à droite de sa ligne, puis la réponse finale ; bouton « Étape précédente » ou flèche gauche = recule.
+  à droite de sa ligne. Les égalités sont en grille de 7 colonnes (fonction ligne) pour aligner verticalement nombres, signes et =, puis la réponse finale ; bouton « Étape précédente » ou flèche gauche = recule.
   Bouton de réinitialisation = nouveau tirage, correction masquée.
 -->
 <html lang="fr">
@@ -54,23 +54,21 @@ body.pleinecran .plein .sortir{display:block}
 }
 
 /* --- énigme --- */
-.titre{position:absolute;left:0;right:0;top:16px;text-align:center;font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gris)}
 .enigme{
-  position:absolute;left:30px;right:30px;top:56px;
-  display:grid;grid-template-columns:280px 46px 310px 1fr;row-gap:14px;align-items:center;
+  position:absolute;left:30px;right:30px;top:34px;
+  display:grid;grid-template-columns:100px 56px 100px 70px 120px 56px 100px 1fr;row-gap:16px;justify-items:center;align-items:center;
   font-size:40px;font-weight:700;user-select:none;
 }
-.enigme .g{justify-self:end;display:flex;align-items:center;gap:12px;white-space:nowrap}
-.enigme .eg{justify-self:center}
-.enigme .d{justify-self:start;display:flex;align-items:center;gap:12px;white-space:nowrap}
-.enigme .sol{justify-self:start;display:flex;align-items:center;gap:8px;font-size:28px;color:var(--bleu-fonce);padding-left:14px;white-space:nowrap}
+.enigme .c{display:flex;align-items:center;white-space:nowrap}
+.enigme .c.large{grid-column:span 2;justify-self:end;padding-right:12px}
+.enigme .sol{justify-self:start;display:flex;align-items:center;gap:8px;font-size:28px;color:var(--bleu-fonce);padding-left:40px;justify-self:start;white-space:nowrap}
 .enigme .sol svg{width:34px;height:34px}
 .enigme .sol.cache{visibility:hidden}
 .enigme .sol.montre{animation:entre .4s cubic-bezier(.2,.8,.3,1)}
-.enigme .ligne-sep{grid-column:1 / -1;height:1px;background:var(--trait);margin:6px 0}
+.enigme .ligne-sep{grid-column:1 / -1;justify-self:stretch;height:1px;background:var(--trait);margin:6px 0}
 .enigme svg.forme{width:52px;height:52px;flex:none}
 .enigme svg.rect{width:72px}
-.enigme .demi{font-size:34px}
+.enigme .demi{font-size:27px}
 .enigme .demi sup,.enigme .demi sub{font-size:22px}
 .enigme .rep{color:var(--bleu-fonce)}
 @keyframes entre{from{opacity:0;translate:30px 0}to{opacity:1;translate:0 0}}
@@ -109,7 +107,6 @@ body.pleinecran .plein .sortir{display:block}
     <div class="boite" id="boite">
       <div class="plateau" id="stage">
         <div class="feuille" id="feuille">
-          <div class="titre">Chaque forme vaut un nombre. Trouve-les !</div>
           <div class="enigme" id="enigme" aria-live="polite"></div>
           <div class="rang" id="rang"></div>
           <div class="outils">
@@ -200,16 +197,23 @@ body.pleinecran .plein .sortir{display:block}
     const f = ORDRE[i];
     return '<div class="sol cache" data-i="' + i + '">' + FORMES[f] + '<span>= ' + nombre(V[f]) + '</span></div>';
   }
+  function ligne(g1, o1, g2, d1, o2, d2, i){   // 7 colonnes alignées : opérande, signe, opérande, =, opérande, signe, opérande
+    const cases = [g1, o1, g2, "=", d1, o2, d2];
+    if(o2 === null) cases.splice(5, 1);          // « la moitié de » occupe 2 colonnes
+    return cases.map(function(x, j){
+      return '<div class="c' + (o2 === null && j === 4 ? ' large' : '') + '">' + x + '</div>';
+    }).join("") + (i === undefined ? '<div></div>' : sol(i));
+  }
   function construire(){
     const F = FORMES;
     enigme.innerHTML =
-      '<div class="g">' + D.a + ' × ' + F.T + '</div><div class="eg">=</div><div class="d">' + D.b + ' × ' + D.c + '</div>' + sol(0) +
-      '<div class="g">' + F.T + ' × ' + D.m + '</div><div class="eg">=</div><div class="d">' + F.C + ' × ' + D.k + '</div>' + sol(1) +
-      '<div class="g">' + F.C + ' + ' + F.T + '</div><div class="eg">=</div><div class="d">' + F.S + ' − ' + D.d + '</div>' + sol(2) +
-      '<div class="g">' + F.S + ' × ' + D.e + '</div><div class="eg">=</div><div class="d"><span class="demi">la moitié de</span> ' + F.P + '</div>' + sol(3) +
-      '<div class="g">' + F.P + ' : ' + F.S + '</div><div class="eg">=</div><div class="d">' + F.R + ' + ' + D.f + '</div>' + sol(4) +
+      ligne(D.a, "×", F.T, D.b, "×", D.c, 0) +
+      ligne(F.T, "×", D.m, F.C, "×", D.k, 1) +
+      ligne(F.C, "+", F.T, F.S, "−", D.d, 2) +
+      ligne(F.S, "×", D.e, '<span class="demi">la moitié de</span>', null, F.P, 3) +
+      ligne(F.P, ":", F.S, F.R, "+", D.f, 4) +
       '<div class="ligne-sep"></div>' +
-      '<div class="g">' + F.R + ' × ' + F.R + '</div><div class="eg">=</div><div class="d"><span id="reponse">?</span></div><div></div>';
+      ligne(F.R, "×", F.R, '<span id="reponse">?</span>', "", "");
     majEtape();
   }
   function majEtape(){
