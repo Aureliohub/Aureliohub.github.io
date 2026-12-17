@@ -8,8 +8,15 @@ générant des exercices de mathématiques pour adultes (programme PAI, Suisse).
 Product owner : Aurelio (Onex/Genève). Répondre en FRANÇAIS.
 
 ───────────────────────────────────────────────────────────────────────────────
-0. OÙ ON EN EST (v574, 15.12.2026) — à lire en premier
+0. OÙ ON EN EST (v575, 17.12.2026) — à lire en premier
 ───────────────────────────────────────────────────────────────────────────────
+v575 — FRACTIONS, « Résoudre un problème concret », ÉLIMINATIONS VERSION D
+(demande d'Aurelio, 17.12, d'après son énoncé : agriculteur, 1/3 en octobre,
+2/5 du reste en novembre, reste 960 kg → 2400 kg). Une version D sur deux est
+désormais une récolte vendue en deux fois (VENTE_CTX : pommes, pommes de
+terre, raisin ; 600 à 3000 kg, non rond). Même calcul, mêmes paires
+(elimPaire('reste') : pas de 1/2, 1/3, 1/4). Rien d'autre n'est touché.
+
 v574 — COMPTEUR DE VISITES GOATCOUNTER (demande d'Aurelio, 15.12) : une ligne
 <script data-goatcounter="https://aurelioform.goatcounter.com/count" async
 src="https://gc.zgo.at/count.js"> juste avant </body>. Sans cookie. Les ouvertures
@@ -13142,6 +13149,19 @@ function genPropConcretFractions() {
     }
     return cands.length ? choice(cands) : null;
   }
+  // v575 : récoltes vendues en deux fois (version D seulement). Masses non
+  // rondes de 600 à 3000 kg ; elimNombre lit min / max.
+  const VENTE_CTX = [
+    { t1: (f) => `Un agriculteur vend ${f} de sa récolte de pommes au mois d'octobre.`,
+      t2: (f) => `En novembre, il vend ${f} de la quantité restante.`,
+      de: 'de pommes', q: 'Quelle était la masse totale de sa récolte initiale ?', min: 600, max: 3000 },
+    { t1: (f) => `Un maraîcher vend ${f} de sa récolte de pommes de terre à un magasin.`,
+      t2: (f) => `Au marché, il vend ensuite ${f} de la quantité restante.`,
+      de: 'de pommes de terre', q: 'Quelle était la masse totale de sa récolte ?', min: 600, max: 3000 },
+    { t1: (f) => `Un vigneron vend ${f} de sa récolte de raisin à une cave.`,
+      t2: (f) => `Il vend ensuite ${f} de la quantité restante à des particuliers.`,
+      de: 'de raisin', q: 'Combien de kg de raisin a-t-il récoltés ?', min: 600, max: 3000 }
+  ];
   const detailReste = (p) => `Il reste d'abord 1 − ${p.a}/${p.b} = ${p.b - p.a}/${p.b}. Puis ${p.b - p.a}/${p.b} × ${p.d - p.c}/${p.d} = ${p.num}/${p.den} = ${p.n}/${p.dn}.`;
 
   // Palier 2 : A (fraction qui reste) ou C (nombre qui reste).
@@ -13179,7 +13199,21 @@ function genPropConcretFractions() {
           solutionDetail: `Après le premier tri, il reste 1 − ${p.a}/${p.b} = ${p.b - p.a}/${p.b} des ${ctx.grp}. ${ctx.e2.charAt(0).toUpperCase() + ctx.e2.slice(1)}, on en retire ${p.c}/${p.d} : ${p.b - p.a}/${p.b} × ${p.c}/${p.d} = ${p.num}/${p.den} = ${p.n}/${p.dn} de l'ensemble (et non ${p.c}/${p.d}).`
         };
       }
-      const p = elimPaire('reste'), t = elimNombre(ctx, p);
+      const p = elimPaire('reste');
+      // v575 (demandé par Aurelio, 17.12) : la moitié des versions D sont une
+      // récolte vendue en deux fois, la 2e fraction portant sur ce qui reste.
+      if (Math.random() < 0.5) {
+        const v = choice(VENTE_CTX), tv = elimNombre(v, p);
+        if (!tv) continue;
+        const mil = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+        const les1 = p.a > 1 ? 'les ' : '', les2 = p.c > 1 ? 'les ' : '';
+        return {
+          text: `${v.t1(les1 + p.a + '/' + p.b)} ${v.t2(les2 + p.c + '/' + p.d)} Après ces deux ventes, il lui reste ${mil(tv.fin)} kg ${v.de}. ${v.q}`,
+          answer: `${mil(tv.N)} kg`,
+          solutionDetail: `${detailReste(p)} Donc ${p.n}/${p.dn} → ${mil(tv.fin)} kg${p.n > 1 ? `, 1/${p.dn} → ${mil(tv.fin)} ÷ ${p.n} = ${mil(tv.fin / p.n)} kg` : ''} ; au départ : ${mil(tv.fin / p.n)} × ${p.dn} = ${mil(tv.N)} kg.`
+        };
+      }
+      const t = elimNombre(ctx, p);
       if (!t) continue;
       return {
         text: `${elimPhrases(ctx, p)} Il reste ${t.fin} ${ctx.grp}. ${ctx.depart}`,
@@ -22000,7 +22034,7 @@ const ICONE_ENSEIGNANT = '<svg viewBox="0 0 24 24" width="21" height="21" fill="
 const ICONE_PDF = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJkAAACUCAMAAAC3HHtWAAAAk1BMVEXi5ef////xVkKwt73K0dji6OrxW0jyUDnG2eHlzczmgnrV2t/x8/T19vbxUTzwTDX4u7Xnvr28wsf+8/L84N3yYlD1jID1hXf1kYb4q6L4t7D96ujwQib1mY7++Pf70c3zcWHxSC/zeGn3pJv6ysX72dXy2Nbj1dXtgnfyaFf3sKj6w73UubvV4ebco6HkioPitLFLhhsqAAAElUlEQVR4nO3ca5eaOhQG4ICOtHUa7AAqIgiIbdVezv//dUcS7tlAXIYkq4v308xCzeNOCAEVZAzmKxKWj8Xi4324tVbQyGahsqdow7J3wbLFgp82LHsTLuOv2rBMIKyQ8dMGZQLHfyXjpsmX8dIUyDhpKmR8NCUyLpoa2eLjq64yjqqpko1XTZlstGrqZGM0hbIRmkrZME2pbJCmVjZEUywboKmW9dOUy3qnXPWyvqppIOupmg4yuGpayMCq6SGDqiZPthySAVWTJ1sPytiqyZMNdydbNYmykaJ1aRJlY0Xr0GTKnqNJlY3sn22aXBlaL4fr1qBJlpEsB/KmVDZEUywboKmW9dOUy3pp6mV9NA1kPTQdZDBNCxlI00MG0TSRATRdZCxNGxlD00fWpWkkQ/rKkL4ypK8M6StD+sqQvjKkrwzpK0P6ypC+MqSvDOkrQ/rKkL6ytbYyVF+tnWWiZW8T5jlZ4Lby/fN0+YFAGyxzw9hbyUoc/oBooOxi2tiUFmybEA2SRaklz5XH/slZs5PEgtGsPrNFg2R3W7YMf+OTbWbZLJtls2yWzbJWrORYJklaaxFs2WUsiznm1htpoIPySzK8PQVl3Oyc1gQrDX3/nMc/h/t0lbTb3vqthDGwkHlFhneO0YyTXYtHWdvWFsc9xA3b6m504nhs1V6R2QemhT192OrS3WJs4rLx7hvKcz8KlVkbpoWI9ovnMlsMN4ULSnJIJpA5gUNStL+qZRFN+RLBDvfJgpXY3qSy2zXOs/MpIbRLWeT/3OYJb0UFL7R9KnMOdXzRewCV+TYmsa8BKdqxku3oFsvGu4C+SFLL3MakwU4rgmTlv/u8ak5emEJWVcKOadmuuJYBmKlkmHpiQGZaMenrg61EZppknso9jMw8khnG9fSTWWletCjF9TizHnmMwsdInFqG6S4A9mY5keR7LpUFYRX4JFugLPHzf6OK0ZatTuWDmfnM2UO012XnI931zTMZ5KfGrNFsEGdkF0igmdaJgQ59XZaFZE1xO9GZlrx/QGYS2Q2UGdtJZO3c6+NmZ5yRg/wZ6k3j4rEvLlrm0h2NlRW7R17R4uh0qnIA1kCCZVF2pW2wMjvMH+BcG7MGmTbywBfmBMqcU2gWbQDzGSnZhfwpa6Y9nWn2qVm9d0ZGZxQyzOTJzkfaJc0+6cjwMSQ7bmRLrZkPbClkCSZoHG+iumQayIzs9lgV3g73YqYzsuJp6mWdXK7N1baMccYpy7xi2EmQ2ed8C3Q4Zs/qorA6CcFpLhu9WP7a1YNNFB3AdULqRjXKcU/bY+P5OHQiN51UhnG6gz/AsLxdndSz2s+249119IOPF68F9axHyZY6TzxNmGzCzLJZNstm2TSyTPpnwh7nZ8KBbBiOGVfPdw9u7DXeSWHHX785ZVGYJNV52ORJ8J/lmlP2WOv54b6VL5Pl73/LT0/Iunn/NF3yLzXyjjNAxvzkQWy0lQEwPWTAKOOXrScM5PoXvrM3y2bZLJtls+zfk3He90Do3TnFykTe0ZQr9Q8XRmTSi9a4zcyITOQNap+Djckk92fzbin/A8PQxx30Ei25AAAAAElFTkSuQmCC';
 
 // Numéro de version, affiché en pied de menu.
-const APP_VERSION = '574';
+const APP_VERSION = '575';
 
 const DOMAINS = [
   {
