@@ -8,8 +8,48 @@ générant des exercices de mathématiques pour adultes (programme PAI, Suisse).
 Product owner : Aurelio (Onex/Genève). Répondre en FRANÇAIS.
 
 ───────────────────────────────────────────────────────────────────────────────
-0. OÙ ON EN EST (v575, 17.12.2026) — à lire en premier
+0. OÙ ON EN EST (v577, 17.12.2026) — à lire en premier
 ───────────────────────────────────────────────────────────────────────────────
+v577 — SANS CALCULATRICE : ÉQUIVALENCES ET COMPARER (demande d'Aurelio,
+17.12 : « indiquer sans calculatrice pour Équivalence et Comparer ; dans les
+tests, placer ces exercices dans la première partie, sans calculatrice »).
+ · Comparer porte `_sansCalc` ; sa consigne devient « Complète avec <, > ou =
+   (sans calculatrice). » (intro + consigneBlocTransform, donc écran, PDF,
+   série, test, export). Équivalences le disait déjà dans sa consigne.
+ · Barre de titre de l'écran : « (sans calculatrice) » aussi quand
+   l'exercice affiché porte `_sansCalc` (niveaux 2 et 3 de frac-pct).
+ · TESTS (fichier et évaluation composée) : ordonnerSansCalcEnTete — les
+   exercices sans calculatrice (domaine 1, puis `_sansCalc`) d'abord, puis
+   les autres ; dans chaque partie, domaines dans l'ordre, composition
+   conservée à domaine égal. Les numéros d'exercices suivent ce nouvel ordre.
+ · notesCalculatrice lit le statut PAR EXERCICE (itemSansCalc) : « sans
+   calculatrice – exercices 1 à 3 », puis, au changement de statut au milieu
+   d'un domaine, une ligne seule (noteCalcSeule ; export : séparation sans
+   nom de domaine) « calculatrice autorisée – exercices 4 à 5 ».
+ · Vérifié au vrai navigateur : écran des trois niveaux, test de 5 exercices
+   (ordre, séparations, validation), export PDF regardé, PDF « Comparer ».
+ · Non reporté dans revision.html.
+
+v576 — « CALCULER UNE FRACTION OU UN POURCENTAGE DE … » : NIVEAU 3
+« COMPARER » (demande d'Aurelio, 17.12 : « 8 questions, décimaux, fractions,
+% à comparer avec <>= ; on peut avoir 2 décimaux, 2 fractions mais pas 2 % ;
+on doit avoir des comparaisons entre les différentes formes »).
+ · genFracPctComparer, aiguillé par genFracPct (state.niveau 3) ; niveauMenu :
+   Équivalences, Fraction ou % de, Comparer. Rien n'est renuméroté.
+ · 8 questions : décimal/fraction, décimal/%, fraction/% (chacune 2 fois,
+   dans les deux sens), 1 décimal/décimal, 1 fraction/fraction, jamais %/%.
+   Signes 3 <, 3 >, 2 = ; jamais = entre deux décimaux ; deux fractions
+   égales s'écrivent 3/4 et 9/12. Valeurs de 0 à 1,5, une question au plus
+   au-delà de 1, jamais 1/2 ; écart ≤ 0,2 sauf piège décimal/% « mêmes
+   chiffres » (0,4 et 4 %). 5 000 tirages vérifiés (signes recalculés).
+ · Mécanique des comparaisons d'unités (v557-v558) : unitesTransform +
+   questions transform-row / mode 'unit' / compare, menu déroulant.
+ · PDF du sous-domaine depuis le niveau 3 : deux exercices « Comparer »
+   (le premier = l'écran), fichier « …_Comparer.pdf ». Niveaux 1 et 2 :
+   PDF inchangé (vérifié). Accueil : aperçu dessiné (APERCUS_NIVEAUX 3).
+ · Calculatrice : `_sansCalc` posé en v577 (voir plus haut).
+ · Non reporté dans revision.html.
+
 v575 — FRACTIONS, « Résoudre un problème concret », ÉLIMINATIONS VERSION D
 (demande d'Aurelio, 17.12, d'après son énoncé : agriculteur, 1/3 en octobre,
 2/5 du reste en novembre, reste 960 kg → 2400 kg). Une version D sur deux est
@@ -9988,6 +10028,8 @@ function equivCorrigeHtml(ex) {
 function genFracPct() {
   // Niveau 2 « Équivalences » (v542) : tableau fraction / % / nombre à virgule.
   if (state.niveau === 2) return genFracPctEquivalences();
+  // Niveau 3 « Comparer » (v576) : <, > ou = entre décimaux, fractions et %.
+  if (state.niveau === 3) return genFracPctComparer();
   // Patrons : chacun retourne {text, answer, key?} où `key` est un identifiant
   // optionnel pour éviter qu'une même fraction (p/q) apparaisse plus d'une fois
   // dans la même série, indépendamment de la base.
@@ -10114,6 +10156,139 @@ function genFracPct() {
   // `_realNiveau` : l'atelier retrouve un niveau par lui avant de se fier à sa
   // position (posé en v542, quand le PDF rangeait ce niveau en second).
   return { multi: true, intro: "Calcule :", questions, _noNiveauTag: true, _realNiveau: 1 };
+}
+
+
+// 2.1 ter — Niveau « Comparer » (v576, demande d'Aurelio du 17.12) : un
+// exercice de 8 questions « Complète avec <, > ou = » entre un nombre à
+// virgule, une fraction et un pourcentage. Deux écritures différentes dans
+// 6 questions sur 8 (décimal / fraction, décimal / %, fraction / % — chacune
+// deux fois, dans un sens puis dans l'autre), plus UNE comparaison de deux
+// décimaux et UNE de deux fractions ; jamais deux % (demande d'Aurelio).
+// Signes : 3 <, 3 >, 2 = (jamais = entre deux décimaux : 0,5 et 0,50 n'a
+// pas d'intérêt ; deux fractions égales s'écrivent 3/4 et 9/12).
+// Valeurs entre 0 et 1,5 (une question au plus au-delà de 1), jamais 1/2 ; écarts de 0,2 au plus (pas de
+// comparaison qui se lit d'un coup d'œil) ; pièges de la fiche des unités :
+// mêmes chiffres, virgule ou % décalé (0,4 et 4 % ; 0,7 et 0,65 ; 3/8 et 3/5).
+// Même mécanique que les comparaisons des unités (v557-v558) : questions
+// 'transform-row' / mode 'unit' / `compare`, menu déroulant des signes ;
+// correction, Solutions, PDF, test et export servent tels quels.
+function genFracPctComparer() {
+  const DENS = [2, 3, 4, 5, 6, 8, 10, 20, 25];
+  // Toutes les valeurs n/d (irréductibles) de 0 à 1,5, sauf 1/2 et 1.
+  const valeurs = [];
+  const vu = new Set();
+  DENS.forEach(d => { for (let n = 1; n <= Math.floor(1.5 * d); n++) {
+    if (gcd(n, d) !== 1 || n === d || 2 * n === d) continue;
+    const v = n / d, cle = Math.round(v * 1e6);
+    if (vu.has(cle)) continue; vu.add(cle);
+    valeurs.push({ n, d, v });
+  } });
+  const est = (x, y) => Math.abs(x - y) < 1e-9;
+  // Écritures possibles d'une valeur dans une forme (null si impossible).
+  const peut = (val, f) => {
+    if (f === 'F') return true;
+    if (f === 'P') return est(Math.round(val.v * 100), val.v * 100);
+    return est(Math.round(val.v * 1000), val.v * 1000);          // D : 3 décimales au plus
+  };
+  const virg = (v) => String(Math.round(v * 1000) / 1000).replace('.', ',');
+  const ecrire = (val, f, k) => {
+    if (f === 'F') return k ? frac(val.n * k, val.d * k) : frac(val.n, val.d);
+    if (f === 'P') return `${Math.round(val.v * 100)}&nbsp;%`;
+    return virg(val.v);
+  };
+  const cleEcr = (val, f, k) => f === 'F' ? `${val.n * (k || 1)}/${val.d * (k || 1)}` : (f === 'P' ? `${Math.round(val.v * 100)}%` : virg(val.v));
+  const melange = (t) => { for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t; };
+  const construire = (out) => {
+    const labels = ['a)', 'b)', 'c)', 'd)', 'e)', 'f)', 'g)', 'h)'];
+    return {
+      multi: true,
+      intro: 'Complète avec &lt;, &gt; ou = (sans calculatrice).',
+      _sansCalc: true,   // v577 : lu par la consigne, la barre de titre et les tests
+      unitesTransform: true,
+      pdfDouble: true,
+      _niveauLibelle: 'Comparer',
+      _realNiveau: 3,
+      questions: out.map((c, i) => ({
+        label: labels[i],
+        text: c.g,
+        droite: c.d,
+        answerType: 'transform-row',
+        mode: 'unit',
+        compare: true,
+        outputs: [{ value: null, valueStr: '', unitOptions: ['<', '=', '>'] }],
+        expectedUnit: c.sg,
+        expectedUnits: [c.sg],
+        _cle: `cmp|${c.cle}`
+      }))
+    };
+  };
+
+  for (let essai = 0; essai < 300; essai++) {
+    const paires = melange([['D', 'F'], ['F', 'D'], ['D', 'P'], ['P', 'D'], ['F', 'P'], ['P', 'F'], ['D', 'D'], ['F', 'F']]);
+    const signes = melange(['<', '<', '<', '>', '>', '>', '=', '=']);
+    // Jamais « = » entre deux décimaux : échanger avec une autre question.
+    const iDD = paires.findIndex(p => p[0] === 'D' && p[1] === 'D');
+    if (signes[iDD] === '=') {
+      const j = signes.findIndex(sg => sg !== '=');
+      [signes[iDD], signes[j]] = [signes[j], signes[iDD]];
+    }
+    const out = [], dejaVal = new Map(), dejaPaire = new Set();
+    let rate = false, grand = 0;   // au plus UNE question au-delà de 1
+    for (let q = 0; q < 8 && !rate; q++) {
+      const [A, B] = paires[q], sg = signes[q];
+      let trouve = null;
+      for (let k = 0; k < 400 && !trouve; k++) {
+        const a = choice(valeurs);
+        if (!peut(a, A) || (dejaVal.get(a.v) || 0) >= 2) continue;
+        let b, kb = 0;
+        if (sg === '=') {
+          if (!peut(a, B)) continue;
+          b = a;
+          if (A === 'F' && B === 'F') kb = choice([2, 3, 4, 5]);
+        } else {
+          const piege = Math.random() < 0.4;
+          let cands = valeurs.filter(c => peut(c, B) && !est(c.v, a.v)
+            && (sg === '<' ? a.v < c.v : a.v > c.v) && Math.abs(c.v - a.v) <= 0.2);
+          if (piege) {
+            // Mêmes chiffres : 0,4 / 4 % ; 3/8 / 3/5 ; 0,7 / 0,65 ; 0,25 / 2/5.
+            const pg = cands.filter(c => {
+              if (A === 'D' && B === 'P' || A === 'P' && B === 'D') return true;   // écart large permis ci-dessous
+              if (A === 'F' && B === 'F') return c.n === a.n || c.d === a.d;
+              if (A === 'D' && B === 'D') return virg(c.v).length !== virg(a.v).length;
+              return false;
+            });
+            if (pg.length) cands = pg;
+            if ((A === 'D' && B === 'P') || (A === 'P' && B === 'D')) {
+              const p10 = valeurs.filter(c => peut(c, B) && (est(c.v, a.v * 10) || est(c.v, a.v / 10))
+                && (sg === '<' ? a.v < c.v : a.v > c.v));
+              if (p10.length) cands = p10;
+            }
+          }
+          if (!cands.length) continue;
+          b = choice(cands);
+        }
+        const g = ecrire(a, A, 0), d = ecrire(b, B, kb);
+        const cle = `${cleEcr(a, A, 0)}|${cleEcr(b, B, kb)}`;
+        if (g === d || dejaPaire.has(cle)) continue;
+        if ((dejaVal.get(b.v) || 0) >= 2) continue;
+        const auDela = a.v > 1 || b.v > 1;
+        if (auDela && grand >= 1) continue;
+        if (auDela) grand++;
+        trouve = { g, d, sg, cle };
+        dejaPaire.add(cle);
+        dejaVal.set(a.v, (dejaVal.get(a.v) || 0) + 1);
+        if (b !== a) dejaVal.set(b.v, (dejaVal.get(b.v) || 0) + 1);
+      }
+      if (!trouve) rate = true; else out.push(trouve);
+    }
+    if (rate) continue;
+    return construire(out);
+  }
+  // Secours (jamais atteint au banc) : huit comparaisons fixes.
+  return construire([['0,4', '4&nbsp;%', '>'], [frac(3, 8), frac(3, 5), '<'], ['0,7', '0,65', '>'], [frac(3, 4), '0,75', '='],
+    ['0,3', frac(1, 3), '<'], ['35&nbsp;%', frac(2, 5), '<'], [frac(2, 5), frac(6, 15), '='], ['80&nbsp;%', '0,08', '>']]
+    .map(([g, d, sg]) => ({ g, d, sg, cle: `${g}|${d}` })));
 }
 
 // 1.9 Droite graduée – 2 niveaux
@@ -17725,6 +17900,8 @@ function consigneBlocTransform(ex, qIdx) {
   const qs = (ex && ex.questions) || [];
   const b = blocTransform(qs[qIdx]);
   if (qIdx > 0 && blocTransform(qs[qIdx - 1]) === b) return null;
+  // v577 : « Comparer » (frac-pct) se fait sans calculatrice, la consigne le dit.
+  if (b === 'compare' && ex && ex._sansCalc) return "Complète avec &lt;, &gt; ou = (sans calculatrice).";
   return CONSIGNES_BLOC_TRANSFORM[b];
 }
 
@@ -22034,7 +22211,7 @@ const ICONE_ENSEIGNANT = '<svg viewBox="0 0 24 24" width="21" height="21" fill="
 const ICONE_PDF = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJkAAACUCAMAAAC3HHtWAAAAk1BMVEXi5ef////xVkKwt73K0dji6OrxW0jyUDnG2eHlzczmgnrV2t/x8/T19vbxUTzwTDX4u7Xnvr28wsf+8/L84N3yYlD1jID1hXf1kYb4q6L4t7D96ujwQib1mY7++Pf70c3zcWHxSC/zeGn3pJv6ysX72dXy2Nbj1dXtgnfyaFf3sKj6w73UubvV4ebco6HkioPitLFLhhsqAAAElUlEQVR4nO3ca5eaOhQG4ICOtHUa7AAqIgiIbdVezv//dUcS7tlAXIYkq4v308xCzeNOCAEVZAzmKxKWj8Xi4324tVbQyGahsqdow7J3wbLFgp82LHsTLuOv2rBMIKyQ8dMGZQLHfyXjpsmX8dIUyDhpKmR8NCUyLpoa2eLjq64yjqqpko1XTZlstGrqZGM0hbIRmkrZME2pbJCmVjZEUywboKmW9dOUy3qnXPWyvqppIOupmg4yuGpayMCq6SGDqiZPthySAVWTJ1sPytiqyZMNdydbNYmykaJ1aRJlY0Xr0GTKnqNJlY3sn22aXBlaL4fr1qBJlpEsB/KmVDZEUywboKmW9dOUy3pp6mV9NA1kPTQdZDBNCxlI00MG0TSRATRdZCxNGxlD00fWpWkkQ/rKkL4ypK8M6StD+sqQvjKkrwzpK0P6ypC+MqSvDOkrQ/rKkL6ytbYyVF+tnWWiZW8T5jlZ4Lby/fN0+YFAGyxzw9hbyUoc/oBooOxi2tiUFmybEA2SRaklz5XH/slZs5PEgtGsPrNFg2R3W7YMf+OTbWbZLJtls2yWzbJWrORYJklaaxFs2WUsiznm1htpoIPySzK8PQVl3Oyc1gQrDX3/nMc/h/t0lbTb3vqthDGwkHlFhneO0YyTXYtHWdvWFsc9xA3b6m504nhs1V6R2QemhT192OrS3WJs4rLx7hvKcz8KlVkbpoWI9ovnMlsMN4ULSnJIJpA5gUNStL+qZRFN+RLBDvfJgpXY3qSy2zXOs/MpIbRLWeT/3OYJb0UFL7R9KnMOdXzRewCV+TYmsa8BKdqxku3oFsvGu4C+SFLL3MakwU4rgmTlv/u8ak5emEJWVcKOadmuuJYBmKlkmHpiQGZaMenrg61EZppknso9jMw8khnG9fSTWWletCjF9TizHnmMwsdInFqG6S4A9mY5keR7LpUFYRX4JFugLPHzf6OK0ZatTuWDmfnM2UO012XnI931zTMZ5KfGrNFsEGdkF0igmdaJgQ59XZaFZE1xO9GZlrx/QGYS2Q2UGdtJZO3c6+NmZ5yRg/wZ6k3j4rEvLlrm0h2NlRW7R17R4uh0qnIA1kCCZVF2pW2wMjvMH+BcG7MGmTbywBfmBMqcU2gWbQDzGSnZhfwpa6Y9nWn2qVm9d0ZGZxQyzOTJzkfaJc0+6cjwMSQ7bmRLrZkPbClkCSZoHG+iumQayIzs9lgV3g73YqYzsuJp6mWdXK7N1baMccYpy7xi2EmQ2ed8C3Q4Zs/qorA6CcFpLhu9WP7a1YNNFB3AdULqRjXKcU/bY+P5OHQiN51UhnG6gz/AsLxdndSz2s+249119IOPF68F9axHyZY6TzxNmGzCzLJZNstm2TSyTPpnwh7nZ8KBbBiOGVfPdw9u7DXeSWHHX785ZVGYJNV52ORJ8J/lmlP2WOv54b6VL5Pl73/LT0/Iunn/NF3yLzXyjjNAxvzkQWy0lQEwPWTAKOOXrScM5PoXvrM3y2bZLJtls+zfk3He90Do3TnFykTe0ZQr9Q8XRmTSi9a4zcyITOQNap+Djckk92fzbin/A8PQxx30Ei25AAAAAElFTkSuQmCC';
 
 // Numéro de version, affiché en pied de menu.
-const APP_VERSION = '575';
+const APP_VERSION = '577';
 
 const DOMAINS = [
   {
@@ -22105,7 +22282,8 @@ const DOMAINS = [
         // renommerait le niveau 1 dans les titres du PDF de domaine et du test.
         niveauMenu: [
           { niveau: 2, label: 'Équivalences' },
-          { niveau: 1, label: 'Fraction ou % de' }
+          { niveau: 1, label: 'Fraction ou % de' },
+          { niveau: 3, label: 'Comparer' }        // v576
         ],
         patrons: () => [genFracPct] },
       { id: 'pct-inverse',      title: "Retrouver une grandeur dont on connaît un pourcentage", titreEcran: "Retrouver une grandeur", titrePdf: "Retrouver une grandeur", gen: genPctInverse, hasNiveau2: true, niveauLabels: ['%', 'Fractions'], patrons: () => [genPctInverse] },
@@ -23993,6 +24171,7 @@ async function demarrerTestFichier() {
     }
     if (it.ex) it.ex._subId = it.sub.id;
   });
+  a.items = ordonnerSansCalcEnTete(a.items);   // v577
   state.test = {
     domaines,
     items: a.items,
@@ -24074,6 +24253,8 @@ function renderTest() {
     if (it.domainTitle && it.domainTitle !== domCourant) {
       domCourant = it.domainTitle;
       html += separateurDomaine(it, i === 0, t.domaines.length > 1, notesCalc[i] || '');
+    } else if (notesCalc[i]) {
+      html += noteCalcSeule(notesCalc[i]);
     }
     if (i === iAstuce) html += HTML_ASTUCE;
     // Sous-titre : le nom du sous-domaine, complété par sa rubrique quand il en
@@ -24462,36 +24643,41 @@ function copierComposition() {
 // autorisée – exercices 10 à 31 ». Répéter la mention à chaque domaine
 // l'aurait vidée de son sens.
 function notesCalculatrice(items) {
+  // v577 : le statut se lit PAR EXERCICE — domaine sans calculatrice, ou
+  // exercice qui l'interdit (`ex._sansCalc` : Équivalences, Comparer). Les
+  // exercices consécutifs de même statut forment un bloc, annoncé une fois à
+  // son premier exercice (sur la séparation de domaine s'il y en a une, sinon
+  // sur une ligne à lui : noteCalcSeule).
   const notes = {};
   let debut = 0;
   while (debut < items.length) {
-    const sans = DOMAINES_SANS_CALCULATRICE.has(items[debut].domainNum);
+    const sans = itemSansCalc(items[debut]);
     let fin = debut;
-    while (fin + 1 < items.length
-           && DOMAINES_SANS_CALCULATRICE.has(items[fin + 1].domainNum) === sans) fin++;
+    while (fin + 1 < items.length && itemSansCalc(items[fin + 1]) === sans) fin++;
     const quoi = sans ? 'sans calculatrice' : 'calculatrice autorisée';
     notes[debut] = (debut === fin)
       ? `${quoi} – exercice ${debut + 1}`
       : `${quoi} – exercices ${debut + 1} à ${fin + 1}`;
-    // v542 : un exercice peut interdire la calculatrice dans un domaine qui
-    // l'autorise (`ex._sansCalc`, tableau d'équivalences). Le bloc le dit,
-    // sans quoi « calculatrice autorisée » contredirait sa consigne.
-    if (!sans && items.slice(debut, fin + 1).some(it => it && it.ex && it.ex._sansCalc)) {
-      const morceaux = [];
-      let a = debut;
-      while (a <= fin) {
-        const sc = !!(items[a].ex && items[a].ex._sansCalc);
-        let z = a;
-        while (z + 1 <= fin && !!(items[z + 1].ex && items[z + 1].ex._sansCalc) === sc) z++;
-        const q = sc ? 'sans calculatrice' : 'calculatrice autorisée';
-        morceaux.push(a === z ? `${q} – exercice ${a + 1}` : `${q} – exercices ${a + 1} à ${z + 1}`);
-        a = z + 1;
-      }
-      notes[debut] = morceaux.join(' · ');
-    }
     debut = fin + 1;
   }
   return notes;
+}
+function itemSansCalc(it) {
+  return !!it && (DOMAINES_SANS_CALCULATRICE.has(it.domainNum) || !!(it.ex && it.ex._sansCalc));
+}
+// v577 (demande d'Aurelio) : dans un test, les exercices sans calculatrice
+// passent en PREMIÈRE PARTIE — domaine 1, puis Équivalences et Comparer.
+// Dans chaque partie, les domaines restent dans leur ordre (1, 2, 3…) ; à
+// domaine égal, l'ordre de la composition est conservé (tri stable).
+function ordonnerSansCalcEnTete(items) {
+  const parDom = (arr) => arr.map((it, k) => ({ it, k }))
+    .sort((x, y) => ((x.it.domainNum || 99) - (y.it.domainNum || 99)) || (x.k - y.k))
+    .map(o => o.it);
+  return parDom(items.filter(itemSansCalc)).concat(parDom(items.filter(it => !itemSansCalc(it))));
+}
+// Changement de statut au milieu d'un domaine : la mention seule.
+function noteCalcSeule(note) {
+  return `<div class="test-separateur"><span class="test-separateur-note">${note}</span></div>`;
 }
 
 function separateurDomaine(it, premier, plusieurs, mention) {
@@ -27356,7 +27542,9 @@ function renderMain() {
   // Nom du domaine affiché dans la barre de titre (à droite du titre).
   const tbDom = document.getElementById('topbar-domain');
   if (tbDom) {
-    const mention = mentionSansCalc(found.domain.num);
+    // v577 : aussi pour un niveau sans calculatrice (Équivalences, Comparer).
+    const mention = mentionSansCalc(found.domain.num)
+      || ((state.exercises || []).some(e => e && e._sansCalc) ? ' (sans calculatrice)' : '');
     // La mention garde sa casse d'origine (le nom du domaine, lui, est en
     // majuscules via text-transform).
     tbDom.innerHTML = mention
@@ -27997,7 +28185,14 @@ function renderWelcome() {
           ${CELL(FRAC(9, 25))}${CELL(FRAC(36, 100))}${CELL('<b>0,36</b>')}${CELL('<b>36 %</b>')}
           ${CELL(CASE_FRAC)}${CELL(CASE_FRAC)}${CELL('?')}${CELL('64 %')}
           ${CELL(FRAC(13, 25))}${CELL(CASE_FRAC)}${CELL('?')}${CELL('?')}
-        </div>`
+        </div>`,
+      // v576 « Comparer » : dessiné (l'aperçu natif ne montrait que le membre de gauche).
+      3: () => {
+        const SIG = `<span style="display:inline-block;min-width:26px;padding:1px 4px;border:1px solid #9CA3AF;border-radius:4px;background:#fff;text-align:center;font-weight:700;">?</span>`;
+        const L = (g, d) => `<div style="display:flex;align-items:center;gap:8px;margin:3px 0 3px 8px;font-size:13px;"><span style="min-width:34px;text-align:right;">${g}</span>${SIG}<span>${d}</span></div>`;
+        return `<div class="home-card-intro">Complète avec &lt;, &gt; ou =.</div>`
+          + L('0,4', '4&nbsp;%') + L(FRAC(3, 8), FRAC(3, 5)) + L('75&nbsp;%', '0,705');
+      }
     },
     proportion: { 1: () => STATIC_PREVIEWS.proportion(), 2: 'natif' },
     'perim-aire': { 1: () => STATIC_PREVIEWS['perim-aire'](), 2: 'natif', 3: 'natif' },
@@ -32464,6 +32659,7 @@ function demarrerEvaluation() {
   const raccourci = toutSelectionne
     && domaines.length === DOMAINS.filter(d => evalSubsDisponibles(d).length).length;
   if (raccourci) items = reduireCompositionGlobale(items);
+  items = ordonnerSansCalcEnTete(items);   // v577
   matchState = {}; selectState = {}; countState = {}; fillState = {}; clicState = {}; axesState = {};
   state.showSolutions = false;
 
@@ -33871,10 +34067,11 @@ async function exporterTest(opts) {
 
     // Même séparation entre domaines qu'à l'écran, en tête du premier exercice
     // de chacun (sauf le tout premier, que le récapitulatif précède déjà).
-    if (it.domainTitle && it.domainTitle !== domExport) {
-      domExport = it.domainTitle;
+    const changeDom = it.domainTitle && it.domainTitle !== domExport;
+    if (changeDom || notesCalcExport[i]) {
+      if (changeDom) domExport = it.domainTitle;
       const mention = notesCalcExport[i] || '';
-      const plusieursDom = t.domaines.length > 1;
+      const plusieursDom = changeDom && t.domaines.length > 1;
       if (plusieursDom || mention) {
         const sep = document.createElement('div');
         sep.style.cssText = 'display:flex; align-items:baseline; gap:10px; margin:2px 0 8px;'
@@ -37558,6 +37755,17 @@ async function downloadPdf(opts) {
       } finally {
         state.niveau = savedNiveau;
       }
+    } else if (found.sub.id === 'frac-pct' && state.niveau === 3) {
+      // « Comparer » (v576) : deux exercices de ce niveau, comme les nombres
+      // entiers des décimaux. Le premier est celui de l'écran.
+      const savedNiveau = state.niveau;
+      try {
+        const ck = `frac-pct|_|3`;
+        const src = (state.exercisesCache[ck] && state.exercisesCache[ck][0]) || genFracPctComparer();
+        exercisesForPdf = [{ ...src }, genFracPctComparer()];
+      } finally {
+        state.niveau = savedNiveau;
+      }
     } else if (found.sub.hasNiveau2 && found.sub.id !== 'vocab' && typeof found.sub.gen === 'function') {
       // Le PDF reprend l'exercice AFFICHÉ À L'ÉCRAN pour chaque niveau : on lit le
       // cache (subId|variante|niveau) ; on garde 1 exercice par niveau, donc la
@@ -39150,7 +39358,9 @@ async function downloadPdf(opts) {
 
     // Nom de fichier
     const safeName = title.replace(/[^\w\sÀ-ÿ-]/g, '').replace(/\s+/g, '_').slice(0, 60);
-    const fileSuffix = (found.sub.hasNiveau2) ? `_N1-N2` : '';
+    // v576 : « Comparer » (frac-pct niveau 3) n'est pas « N1-N2 ».
+    const fileSuffix = (found.sub.id === 'frac-pct' && state.niveau === 3) ? '_Comparer'
+      : (found.sub.hasNiveau2) ? `_N1-N2` : '';
     sauver(`${safeName}${fileSuffix}.pdf`);
 
     // Nettoyage des conteneurs hors-écran
