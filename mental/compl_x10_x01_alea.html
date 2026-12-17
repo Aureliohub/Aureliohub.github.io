@@ -3,7 +3,7 @@
   Note pour Claude : animation « calcul mental chronométré » (fichier autonome, aucune dépendance).
   Coquille commune aux activités : en-tête, plateau 900x560 mis à l'échelle, bouton plein écran.
   Version aléatoire : les 4 calculs (complément à 100, : 10, × 100, × 0,1) sont tirés au hasard
-  à chaque chargement de la page, et RESULTAT / DETAIL sont calculés automatiquement.
+  à chaque chargement de la page et à chaque clic sur la réinitialisation, et RESULTAT / DETAIL sont calculés automatiquement.
   Les calculs de CALCULS s'affichent l'un après l'autre au centre de la feuille (sans post-it),
   DUREE ms chacun, puis la consigne finale (FINAL). Sur cet écran final, le bouton « Résultat »
   affiche le résultat (RESULTAT, détail dans DETAIL).
@@ -174,23 +174,26 @@ body.enmarche #btn-lecture .pause{display:block}
     let dec = String(a % p).padStart(chiffres, "0").replace(/0+$/, "");
     return signe + Math.floor(a / p) + (dec ? "," + dec : "");
   }
-  const a = sansZeroFinal(51, 89);             // a + … = 100
-  const b = sansZeroFinal(101, 999);           // b/10 (ex. 45,3) : 10
-  const c = sansZeroFinal(101, 999);           // c/1000 (ex. 0,786) × 100
-  const d = sansZeroFinal(101, 999);           // d/10 (ex. 12,4) × 0,1
-  const CALCULS = [
-    a + " + … = 100",
-    decimal(b, 1) + " : 10 = …",
-    decimal(c, 3) + " × 100 = …",
-    decimal(d, 1) + " × 0,1 = …"
-  ];
-  /* résultats en centièmes */
-  const R = [(100 - a) * 100, b, c * 10, d];
+  let CALCULS, RESULTAT, DETAIL;
+  function tirer(){                            // nouveau tirage (chargement et réinitialisation)
+    const a = sansZeroFinal(51, 89);           // a + … = 100
+    const b = sansZeroFinal(101, 999);         // b/10 (ex. 45,3) : 10
+    const c = sansZeroFinal(101, 999);         // c/1000 (ex. 0,786) × 100
+    const d = sansZeroFinal(101, 999);         // d/10 (ex. 12,4) × 0,1
+    CALCULS = [
+      a + " + … = 100",
+      decimal(b, 1) + " : 10 = …",
+      decimal(c, 3) + " × 100 = …",
+      decimal(d, 1) + " × 0,1 = …"
+    ];
+    const R = [(100 - a) * 100, b, c * 10, d];   // résultats en centièmes
+    RESULTAT = decimal(R.reduce(function(x, y){ return x + y; }, 0), 2);
+    DETAIL = R.map(function(r){ return decimal(r, 2); }).join(" + ");
+  }
+  tirer();
   const ACCUEIL = '<span class="fort">Calcul mental</span>' +
                   '<span class="petit">' + CALCULS.length + ' calculs · ' + (DUREE/1000) + ' secondes chacun</span>';
   const FINAL = 'Additionner les ' + CALCULS.length + ' résultats précédents.<span class="fort">Quelle est la somme ?</span>';
-  const RESULTAT = decimal(R.reduce(function(x, y){ return x + y; }, 0), 2);
-  const DETAIL = R.map(function(r){ return decimal(r, 2); }).join(" + ");
 
   /* etape : -1 = accueil, 0..n-1 = calculs, n = consigne finale */
   let etape = -1, enMarche = false, ecoule = 0, dernier = 0, revele = false;
@@ -245,7 +248,7 @@ body.enmarche #btn-lecture .pause{display:block}
   }
 
   document.getElementById("btn-lecture").addEventListener("click", basculer);
-  document.getElementById("btn-reset").addEventListener("click", function(){ aller(-1, false); });
+  document.getElementById("btn-reset").addEventListener("click", function(){ tirer(); aller(-1, false); });
 
   feuille.addEventListener("click", function(e){          // écran final : bouton Résultat
     if(etape !== CALCULS.length || !e.target.closest("#btn-resultat")) return;
