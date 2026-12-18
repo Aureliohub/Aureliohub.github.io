@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e2a5a">
+<title>Aller ou faire ?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1e2a5a; --navy2:#2f3f86; --bg:#f4f1ea; --card:#fff; --ink:#1b1b22; --mute:#6b6f80;
+    --m:#2563c9; --mbg:#e7efff; --f:#c8246b; --fbg:#fde8f1; --ok:#178a4a; --okbg:#e5f6ec; --ko:#c9372c; --kobg:#fdecea;
+    --yel:#ffcf3f; --r:22px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Fira Sans","Segoe UI",system-ui,sans-serif;font-weight:500}
+  .app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+  header{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:14px 16px 44px;border-radius:0 0 26px 26px}
+  .hrow{display:flex;justify-content:space-between;align-items:center}
+  h1{margin:0;font-size:26px;font-weight:800;letter-spacing:.2px}
+  h1 span{color:var(--yel)}
+  .pill{background:rgba(255,255,255,.15);border-radius:99px;padding:6px 12px;font-size:15px;font-weight:700}
+  .prog{display:flex;gap:6px;margin-top:12px}
+  .prog i{flex:1;height:7px;border-radius:9px;background:rgba(255,255,255,.22);transition:background .3s}
+  .prog i.ok{background:#5be08f} .prog i.ko{background:#ff8f86} .prog i.cur{background:var(--yel)}
+  main{padding:0 14px 16px;margin-top:-32px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .hbtns{display:flex;gap:8px;align-items:center}
+  .hbtn{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+
+  .draw{background:var(--card);border-radius:var(--r);box-shadow:0 10px 30px rgba(30,42,90,.14);padding:20px 18px 18px;text-align:center;position:relative;overflow:hidden}
+  .slots{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:190px;justify-content:center}
+  .who{font-size:44px;font-weight:800;color:var(--navy);line-height:1}
+  .emoji{font-size:64px;line-height:1.1;height:72px}
+  .word{font-size:30px;font-weight:700;display:flex;align-items:center;gap:10px}
+  .g{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;font-size:22px;font-weight:700;
+     font-family:"DejaVu Sans","Segoe UI Symbol",system-ui,sans-serif}
+  .g.m{background:var(--mbg);color:var(--m)} .g.f{background:var(--fbg);color:var(--f)}
+  .spin .who,.spin .emoji,.spin .word{filter:blur(1.2px);opacity:.75}
+  .pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{0%{transform:scale(.7);opacity:.3}100%{transform:scale(1);opacity:1}}
+  .draw.compact{padding:12px 14px}
+  .draw.compact .slots{min-height:0;flex-direction:row;justify-content:center;gap:14px}
+  .draw.compact .who{font-size:32px}
+  .draw.compact .emoji{font-size:44px;height:auto}
+  .draw.compact .word{font-size:24px}
+  .draw.compact .g{width:30px;height:30px;font-size:18px}
+  .placeholder{color:var(--mute);font-size:18px}
+  .placeholder b{display:block;font-size:54px;margin-bottom:6px}
+
+  .btn{font:inherit;font-weight:700;font-size:19px;border:0;border-radius:16px;padding:15px 18px;cursor:pointer;width:100%;
+       box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .08s}
+  .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .primary{background:var(--yel);color:var(--ink)}
+  .dark{background:var(--navy);color:#fff}
+  .ghost{background:#fff;color:var(--navy);box-shadow:0 0 0 2px #d9dcea inset}
+
+  .answer{background:var(--card);border-radius:var(--r);box-shadow:0 6px 20px rgba(30,42,90,.08);padding:16px}
+  .say{display:flex;gap:10px;align-items:center}
+  #answer{flex:1;min-width:0;font:inherit;font-size:19px;padding:14px 14px;border:2px solid #d9dcea;border-radius:14px;outline:none;background:#fafbff}
+  #answer:focus{border-color:var(--navy2);background:#fff}
+  #mic{flex:none;width:58px;height:58px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:26px;cursor:pointer;
+       box-shadow:0 4px 0 rgba(0,0,0,.2)}
+  #mic.on{background:var(--ko);animation:ring 1.1s infinite}
+  @keyframes ring{0%{box-shadow:0 0 0 0 rgba(201,55,44,.5)}100%{box-shadow:0 0 0 16px rgba(201,55,44,0)}}
+  .hint{font-size:13.5px;color:var(--mute);margin:8px 2px 12px}
+
+  .fb{border-radius:var(--r);padding:12px 14px;display:none}
+  .fb.ok{display:block;background:var(--okbg)} .fb.ko{display:block;background:var(--kobg)}
+  .fb .heard{font-size:14.5px;color:var(--mute);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fb .title{font-size:20px;font-weight:800;margin-bottom:8px}
+  .chips{display:flex;gap:6px;margin-bottom:8px}
+  .chip{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:10px;padding:7px 4px;font-size:13.5px;font-weight:700;background:#fff}
+  .chip.y{color:var(--ok)} .chip.n{color:#fff;background:var(--ko)}
+  .why{font-size:15px;margin:0 0 6px 2px} .why b{font-weight:800}
+  .fb .btn{margin-top:10px}
+  .fb.ok .title{color:var(--ok)} .fb.ko .title{color:var(--ko)}
+  .checks{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}
+  .checks li{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.7);border-radius:12px;padding:9px 11px;font-size:16px}
+  .checks li .ic{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:#fff;font-weight:800}
+  .checks li.y .ic{background:var(--ok)} .checks li.n .ic{background:var(--ko)}
+  .checks li small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+  .model{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:10px 12px;font-size:19px;font-weight:700}
+  .model span{flex:1}
+  .speak{border:0;background:var(--mbg);border-radius:10px;width:42px;height:38px;font-size:19px;cursor:pointer}
+  .again{font-size:14px;color:var(--ko);margin-top:6px}
+  .answer.retry .hint{display:none}
+  .row2{display:flex;gap:10px} .row2 #check{flex:2} .row2 #skip{flex:1}
+  .answer.retry .row2{margin-top:10px}
+  .fb.skip{display:block;background:#eef0f7} .fb.skip .title{color:var(--navy)}
+
+  .tools{display:flex;gap:10px}
+  .tools .btn{font-size:16px;padding:12px}
+  .sheet{position:fixed;inset:0;background:rgba(20,24,45,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+  .sheet.open{display:flex}
+  .help{background:var(--card);border-radius:24px 24px 0 0;padding:16px 18px 22px;width:100%;max-width:480px;max-height:88dvh;overflow:auto}
+  .help .close{float:right;border:0;background:#eef0f7;border-radius:99px;width:34px;height:34px;font-size:18px;cursor:pointer}
+  .help h3{margin:0 0 8px;font-size:17px;color:var(--navy)}
+  .help .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .help .box{border-radius:14px;padding:10px 12px;background:#f6f7fb}
+  .help .box b{display:block;font-size:18px;margin-bottom:2px}
+  .help .box div{font-size:14.5px;color:var(--mute)}
+  .art{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 10px;align-items:center;font-size:17px;margin-bottom:14px}
+  .art .h{font-weight:800} .art .m{color:var(--m);font-weight:700} .art .f{color:var(--f);font-weight:700}
+  table.conj{width:100%;border-collapse:collapse;font-size:16px}
+  table.conj td,table.conj th{padding:5px 6px;text-align:left;border-bottom:1px solid #eceef5}
+  table.conj th{color:var(--navy)}
+  .credit{font-size:12px;color:var(--mute);text-align:center;margin-top:4px}
+
+  .end{background:var(--card);border-radius:var(--r);box-shadow:0 10px 30px rgba(30,42,90,.14);padding:22px 18px;text-align:center}
+  .end .big{font-size:60px;font-weight:800;color:var(--navy);line-height:1}
+  .end .stars{font-size:34px;margin:6px 0 2px;letter-spacing:4px}
+  .end ul{list-style:none;padding:0;margin:16px 0;text-align:left;display:flex;flex-direction:column;gap:6px}
+  .end li{background:#f6f7fb;border-radius:12px;padding:9px 12px;font-size:16px}
+  .hide{display:none!important}
+  @media (max-width:360px){
+    h1{font-size:21px} .hbtn,.pill{padding:5px 9px;font-size:13px}
+    .draw.compact .slots{gap:8px} .draw.compact .who{font-size:24px} .draw.compact .emoji{font-size:32px} .draw.compact .word{font-size:18px}
+    .chip{font-size:11.5px;padding:6px 2px} .why{font-size:13.5px} .model{font-size:16px;padding:8px 10px}
+    #answer{font-size:17px;padding:11px} #mic{width:50px;height:50px;font-size:22px} .btn{font-size:17px;padding:12px}
+    .answer{padding:12px} .fb .title{font-size:18px}
+  }
+  @media (max-height:600px){ header{padding-top:10px;padding-bottom:40px} .prog{margin-top:8px} .again{display:none} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="hrow">
+      <h1>Aller <span>ou</span> faire ?</h1>
+      <div class="hbtns"><button class="hbtn" id="helpBtn">💡 Aide</button><div class="pill">⭐ <span id="score">0</span></div></div>
+    </div>
+    <div class="prog" id="prog"></div>
+  </header>
+
+  <main>
+    <section id="game">
+      <div class="draw" id="draw">
+        <div class="slots" id="slots">
+          <div class="placeholder"><b>🎲</b>Tire une personne et un loisir</div>
+        </div>
+        <button class="btn primary" id="drawBtn" style="margin-top:14px">Tirer au sort</button>
+      </div>
+
+      <div class="fb" id="fb" style="margin-top:10px"></div>
+      <div class="answer hide" id="answerBox" style="margin-top:10px">
+        <div class="say">
+          <input id="answer" type="text" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Dis ou écris ta phrase…">
+          <button id="mic" class="hide" aria-label="Parler">🎙️</button>
+        </div>
+        <p class="hint" id="micHint">Touche le micro du clavier pour dicter ta phrase.</p>
+        <div class="row2"><button class="btn dark" id="check">Vérifier</button><button class="btn ghost" id="skip">Passer</button></div>
+      </div>
+
+    </section>
+    <div class="sheet" id="sheet"><div class="help" id="help">
+        <button class="close" id="helpClose" aria-label="Fermer">✕</button>
+        <h3>1. Aller ou faire ?</h3>
+        <div class="two">
+          <div class="box"><b>aller</b><div>un lieu 📍<br>la piscine, le parc…</div></div>
+          <div class="box"><b>faire</b><div>une activité 🏃<br>le vélo, la danse…</div></div>
+        </div>
+        <h3>2. Le déterminant</h3>
+        <div class="art">
+          <span></span><span class="m">♂ masculin</span><span class="f">♀ féminin</span>
+          <span class="h">aller</span><span class="m">au</span><span class="f">à la</span>
+          <span class="h">faire</span><span class="m">du</span><span class="f">de la</span>
+        </div>
+        <h3>3. La conjugaison</h3>
+        <table class="conj">
+          <tr><th></th><th>aller</th><th>faire</th></tr>
+          <tr><td>je</td><td>vais</td><td>fais</td></tr>
+          <tr><td>tu</td><td>vas</td><td>fais</td></tr>
+          <tr><td>il / elle / on</td><td>va</td><td>fait</td></tr>
+          <tr><td>nous</td><td>allons</td><td>faisons</td></tr>
+          <tr><td>vous</td><td>allez</td><td>faites</td></tr>
+          <tr><td>ils / elles</td><td>vont</td><td>font</td></tr>
+        </table>
+    </div></div>
+
+    <section class="end hide" id="end">
+      <div style="font-size:15px;color:var(--mute);font-weight:700">Série terminée</div>
+      <div class="big"><span id="endScore">0</span><span style="font-size:30px;color:var(--mute)"> / <span id="endTotal">10</span></span></div>
+      <div class="stars" id="stars"></div>
+      <div style="color:var(--mute);font-size:15px">phrases justes du premier coup</div>
+      <ul id="recap"></ul>
+      <button class="btn primary" id="restart">Nouvelle série</button>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ---------- données ---------- */
+const N = 10; // tirages par série
+const LOISIRS = {
+  piscine:["f","aller","🏊"], "vélo":["m","faire","🚲"], "cinéma":["m","aller","🎬"], natation:["f","faire","🥽"],
+  ski:["m","faire","⛷️"], plage:["f","aller","🏖️"], "randonnée":["f","faire","🥾"], "musée":["m","aller","🏛️"],
+  cuisine:["f","faire","🍳"], parc:["m","aller","🌳"], "bibliothèque":["f","aller","📚"], yoga:["m","faire","🧘"],
+  musique:["f","faire","🎵"], concert:["m","aller","🎸"], patinoire:["f","aller","⛸️"], football:["m","faire","⚽"],
+  "marché":["m","aller","🧺"], peinture:["f","faire","🎨"], "fête":["f","aller","🎉"], jardinage:["m","faire","🌱"]
+};
+const PERS = [["je",1],["tu",2],["il",3],["elle",3],["on",3],["nous",4],["vous",5],["ils",6],["elles",6]];
+const CONJ = { aller:{1:"vais",2:"vas",3:"va",4:"allons",5:"allez",6:"vont"},
+               faire:{1:"fais",2:"fais",3:"fait",4:"faisons",5:"faites",6:"font"} };
+const ART = { aller:{m:"au",f:"à la"}, faire:{m:"du",f:"de la"} };
+/* autres tournures acceptées : [verbe, déterminant] */
+const EXTRA = { football:[["aller","au"]], yoga:[["aller","au"]], ski:[["aller","au"]], "fête":[["faire","la"]] };
+const NOUNVAR = { football:["football","foot"] };
+
+const $ = id => document.getElementById(id);
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .replace(/[’`]/g,"'").replace(/[^a-z' ]+/g," ").replace(/\s+/g," ").trim();
+const shuffle = a => { for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+/* ---------- état ---------- */
+let deck = [], idx = -1, cur = null, firstTry = true, score = 0, results = [], drawing = false;
+
+function newSeries() {
+  const words = shuffle(Object.keys(LOISIRS)).slice(0, N);
+  let pers = []; while (pers.length < N) pers = pers.concat(shuffle(PERS.slice()));
+  deck = words.map((w, i) => ({ word: w, subj: pers[i][0], p: pers[i][1] }));
+  idx = -1; score = 0; results = [];
+  $("score").textContent = 0;
+  $("prog").innerHTML = "<i></i>".repeat(N);
+  $("end").classList.add("hide"); $("game").classList.remove("hide");
+  $("slots").innerHTML = '<div class="placeholder"><b>🎲</b>Tire une personne et un loisir</div>';
+  $("drawBtn").textContent = "Tirer au sort"; $("drawBtn").disabled = false; $("drawBtn").classList.remove("hide");
+  $("answerBox").classList.add("hide"); $("fb").className = "fb";
+  $("draw").classList.remove("compact"); $("fb").innerHTML = "";
+}
+
+function cardHTML(subj, w) {
+  const [g, , e] = LOISIRS[w];
+  return `<div class="who">${cap(subj)}</div><div class="emoji">${e}</div>
+    <div class="word">${w} <span class="g ${g}">${g === "m" ? "♂" : "♀"}</span></div>`;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function draw() {
+  if (drawing) return;
+  if (idx + 1 >= N) return finish();
+  drawing = true; idx++; cur = deck[idx]; firstTry = true;
+  $("drawBtn").disabled = true; $("answerBox").classList.add("hide"); $("fb").className = "fb"; $("fb").innerHTML = "";
+  $("draw").classList.remove("compact");
+  [...$("prog").children].forEach((b, i) => b.classList.toggle("cur", i === idx));
+  const slots = $("slots"); slots.classList.add("spin");
+  const keys = Object.keys(LOISIRS);
+  for (let k = 0; k < 14; k++) {
+    slots.innerHTML = cardHTML(PERS[Math.floor(Math.random()*PERS.length)][0], keys[Math.floor(Math.random()*keys.length)]);
+    await sleep(45 + k * 9);
+  }
+  slots.classList.remove("spin");
+  slots.innerHTML = cardHTML(cur.subj, cur.word);
+  $("draw").classList.add("compact");
+  slots.classList.remove("pop"); void slots.offsetWidth; slots.classList.add("pop");
+  $("drawBtn").classList.add("hide");
+  $("answer").value = ""; $("answer").disabled = false; $("check").disabled = false; $("mic").disabled = false;
+  $("answerBox").classList.remove("hide"); $("answerBox").classList.remove("retry");
+  drawing = false;
+}
+
+/* ---------- analyse de la phrase ---------- */
+function analyse(raw, c) {
+  const a = ` ${norm(raw)} `;
+  const [g, verb] = LOISIRS[c.word];
+  const nouns = (NOUNVAR[c.word] || [c.word]).map(norm);
+  const noun = nouns.find(n => a.includes(` ${n} `));
+  // verbe employé (n'importe quelle personne)
+  const find = v => Object.values(CONJ[v]).some(f => a.includes(` ${f} `));
+  const allowed = [[verb, ART[verb][g]], ...(EXTRA[c.word] || [])];
+  let used = null;
+  for (const [v] of allowed) if (find(v)) { used = v; break; }
+  if (!used) used = find("aller") ? "aller" : find("faire") ? "faire" : null;
+  const verbOK = !!used && allowed.some(([v]) => v === used);
+  const conjOK = !!used && a.includes(` ${c.subj} ${CONJ[used][c.p]} `);
+  const arts = verbOK ? allowed.filter(([v]) => v === used).map(([, d]) => d) : [ART[verb][g]];
+  const detOK = !!noun && arts.some(d => a.includes(` ${norm(d)} ${noun} `));
+  return { ok: !!noun && verbOK && conjOK && detOK, noun: !!noun, verbOK, conjOK, detOK, used };
+}
+const modelSentence = c => { const [g, v] = LOISIRS[c.word]; return `${cap(c.subj)} ${CONJ[v][c.p]} ${ART[v][g]} ${c.word}.`; };
+
+function check(heard, alts) {
+  let raw = (heard ?? $("answer").value).trim();
+  if (!raw || !cur) return;
+  let r = analyse(raw, cur), shown = raw;
+  if (alts) {                       // micro : tolérance aux erreurs d'écoute
+    let best = null;
+    for (const a of alts) {
+      const fixed = voiceFix(a, cur), rr = analyse(fixed, cur);
+      if (!best || (rr.ok && !best.r.ok)) best = { a, fixed, r: rr };
+      if (rr.ok) break;
+    }
+    raw = best.a; r = best.r; shown = r.ok ? modelSentence(cur) : best.fixed;
+  }
+  const [g, verb] = LOISIRS[cur.word];
+  const fb = $("fb");
+  const esc = s => s.replace(/[<&]/g, ch => ch === "<" ? "&lt;" : "&amp;");
+  const verbUsed = r.used || verb;
+  const items = [
+    [r.verbOK, "Aller ou faire ?", verb === "aller" ? `${cur.word} : c'est un lieu → <b>aller</b>` : `${cur.word} : c'est une activité → <b>faire</b>`],
+    [r.detOK, "Le déterminant", `${cur.word} est ${g === "m" ? "masculin ♂" : "féminin ♀"} → <b>${ART[verb][g]} ${cur.word}</b>`],
+    [r.conjOK, "La conjugaison", `${cur.subj} → <b>${cur.subj} ${CONJ[r.verbOK ? verbUsed : verb][cur.p]}</b>`]
+  ];
+  const labels = ["Verbe", "Déterminant", "Conjugaison"];
+  const chips = `<div class="chips">${items.map(([y], i) =>
+    `<span class="chip ${y ? "y" : "n"}">${y ? "✓" : "✗"} ${labels[i]}</span>`).join("")}</div>`;
+  const whys = items.filter(([y]) => !y).map(([, , d]) => `<p class="why">${d}</p>`).join("");
+  $("answer").blur();
+  if (r.ok) {
+    if (firstTry) { score++; $("score").textContent = score; }
+    results[idx] = { first: firstTry, model: modelSentence(cur) };
+    $("prog").children[idx].className = firstTry ? "ok" : "ko";
+    fb.className = "fb ok";
+    fb.innerHTML = `<div class="heard">« ${esc(shown)} »</div><div class="title">✅ ${firstTry ? "Bravo !" : "C'est juste !"}</div>${chips}
+      <button class="btn primary" id="nextBtn">${idx + 1 >= N ? "Voir mon résultat" : "Tirage suivant →"}</button>`;
+    $("answerBox").classList.add("hide");
+    $("nextBtn").onclick = draw;
+  } else {
+    firstTry = false;
+    fb.className = "fb ko";
+    fb.innerHTML = `<div class="heard">« ${esc(shown)} »</div>${chips}${whys}
+      ${r.noun ? "" : `<p class="why">Je n'ai pas trouvé le mot « ${cur.word} ».</p>`}
+      <div class="model"><span>${modelSentence(cur)}</span><button class="speak" aria-label="Écouter">🔊</button></div>
+      <div class="again">Redis ou réécris la phrase juste.</div>`;
+    fb.querySelector(".speak").onclick = () => speak(modelSentence(cur));
+    $("answer").value = "";
+    $("answerBox").classList.add("retry");
+  }
+  window.scrollTo(0, 0);
+}
+
+function skip() {
+  if (!cur || drawing) return;
+  results[idx] = { first: false, skipped: true, model: modelSentence(cur) };
+  $("prog").children[idx].className = "ko";
+  const fb = $("fb"); fb.className = "fb skip";
+  fb.innerHTML = `<div class="title">La phrase juste :</div>
+    <div class="model"><span>${modelSentence(cur)}</span><button class="speak" aria-label="Écouter">🔊</button></div>
+    <button class="btn primary" id="nextBtn">${idx + 1 >= N ? "Voir mon résultat" : "Tirage suivant →"}</button>`;
+  fb.querySelector(".speak").onclick = () => speak(modelSentence(cur));
+  $("nextBtn").onclick = draw;
+  $("answer").blur(); $("answerBox").classList.add("hide");
+  speak(modelSentence(cur));
+}
+
+/* Le micro confond des mots qui se prononcent pareil (vont / vend, tu vas / il va).
+   On remplace ces homophones par la forme attendue, puis le pronom si le verbe convient. */
+const HOMO = [["va","vas","vat"],["vais","ve"],["vont","vend","vends","vent","von","vons"],["allez","aller","alle","allee","allees","alles"],
+  ["allons","alon","alons"],["fais","fait","faits","fe"],["font","fond","fonds","fon","fonts"],["faites"],
+  ["faisons","fesons","faison"],["au","aux","o","eau","haut"]];
+function voiceFix(text, c) {
+  const [g, verb] = LOISIRS[c.word];
+  const want = new Set([CONJ.aller[c.p], CONJ.faire[c.p], ART[verb][g]]);
+  let w = norm(text).split(" ").map(tok => {
+    const grp = HOMO.find(h => h.includes(tok));
+    if (!grp) return tok;
+    const target = grp.find(x => want.has(x));
+    return target || tok;
+  });
+  const nouns = (NOUNVAR[c.word] || [c.word]).map(norm);   // pluriel entendu : parcs → parc
+  w = w.map(tok => nouns.find(n => tok === n + "s" || tok === n + "x") || tok);
+  const SUBJS = ["je","j","tu","il","elle","on","nous","vous","ils","elles"];
+  const i = w.findIndex(x => SUBJS.includes(x));
+  if (i >= 0 && w[i] !== c.subj && [CONJ.aller[c.p], CONJ.faire[c.p]].includes(w[i + 1])) w[i] = c.subj;
+  return w.join(" ");
+}
+
+function finish() {
+  $("game").classList.add("hide"); $("end").classList.remove("hide");
+  $("endScore").textContent = score; $("endTotal").textContent = N;
+  const st = score >= 9 ? 3 : score >= 6 ? 2 : score >= 3 ? 1 : 0;
+  $("stars").textContent = "★".repeat(st) + "☆".repeat(3 - st);
+  $("stars").style.color = "#f2b400";
+  $("recap").innerHTML = results.map(r => `<li>${r.first ? "✅" : r.skipped ? "⏭️" : "🔁"} ${r.model}</li>`).join("");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* choix de la voix française la plus naturelle disponible sur l'appareil */
+let VOICE = null;
+function pickVoice() {
+  const vs = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang));
+  if (!vs.length) return;
+  const score = v => {
+    const n = v.name.toLowerCase(); let s = 0;
+    if (/natural|neural|online/.test(n)) s += 60;           // Edge / Windows : voix neuronales
+    if (/premium|enhanced|amélioré|ameliore|siri/.test(n)) s += 50; // iPhone / Mac : voix améliorées
+    if (/google/.test(n)) s += 40;                            // Chrome / Android
+    if (/denise|henri|vivienne|remy|eloise|amélie|amelie|audrey|thomas|aurélie/.test(n)) s += 10;
+    if (/fr-fr/i.test(v.lang)) s += 5;
+    if (/compact|espeak|robot/.test(n)) s -= 50;
+    if (!v.localService) s += 5;
+    return s;
+  };
+  VOICE = vs.sort((a, b) => score(b) - score(a))[0];
+}
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(t) {
+  if (!("speechSynthesis" in window)) return;
+  if (!VOICE) pickVoice();
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = VOICE ? VOICE.lang : "fr-FR"; if (VOICE) u.voice = VOICE;
+  u.rate = 0.92; u.pitch = 1;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- événements ---------- */
+$("drawBtn").onclick = draw;
+$("check").onclick = () => check();
+$("skip").onclick = skip;
+$("answer").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); check(); } });
+$("helpBtn").onclick = () => $("sheet").classList.add("open");
+$("helpClose").onclick = () => $("sheet").classList.remove("open");
+$("sheet").onclick = e => { if (e.target === $("sheet")) $("sheet").classList.remove("open"); };
+$("restart").onclick = newSeries;
+
+/* micro intégré si disponible */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SR) {
+  const mic = $("mic"); mic.classList.remove("hide");
+  $("micHint").textContent = "Touche 🎙️ et dis ta phrase, ou écris-la.";
+  let rec = null;
+  mic.onclick = () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = "fr-FR"; rec.interimResults = false; rec.maxAlternatives = 5;
+    rec.onresult = e => {
+      const alts = [...e.results[0]].map(x => x.transcript);
+      $("answer").value = alts[0]; check(alts[0], alts);
+    };
+    rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed")
+      $("micHint").textContent = "Micro refusé : utilise le micro du clavier ou écris ta phrase."; };
+    rec.onend = () => { mic.classList.remove("on"); rec = null; };
+    mic.classList.add("on"); rec.start();
+  };
+}
+
+newSeries();
+</script>
+</body>
+</html>
