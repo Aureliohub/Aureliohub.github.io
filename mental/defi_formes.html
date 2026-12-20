@@ -1,0 +1,276 @@
+<!doctype html>
+<!--
+  Note pour Claude : énigme « défi calcul des formes » (fichier autonome, aucune dépendance).
+  Coquille commune aux activités : en-tête, plateau 900x560 mis à l'échelle, bouton plein écran.
+  Cinq égalités où des formes (triangle, cercle, carré, pentagone, rectangle) remplacent des nombres,
+  puis la question finale « rectangle × rectangle = ? ». Les formes sont dessinées en SVG (FORMES).
+  Version aléatoire : les valeurs sont tirées au hasard à chaque chargement de la page et à chaque clic
+  sur la réinitialisation (fonction tirer), toujours entières et cohérentes, sur le modèle :
+    a × T = b × c   |   T × m = C × k   |   C + T = S − d   |   S × e = ½ de P   |   P : S = R + f   |   R × R = ?
+  (modèle d'origine : 6×5 = 3×10 ; 5×20 = 25×4 ; 25+5 = 100−70 ; 100×8 = ½ de 1600 ; 1600:100 = 11+5 ; 121).
+  Correction pas à pas : bouton « Étape suivante » ou flèche droite = affiche la valeur de la forme suivante
+  à droite de sa ligne. Les égalités sont en grille de 7 colonnes (fonction ligne) pour aligner verticalement nombres, signes et =, puis la réponse finale ; bouton « Étape précédente » ou flèche gauche = recule.
+  Bouton de réinitialisation = nouveau tirage, correction masquée.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nombres et opérations - défi calcul des formes</title>
+<style>
+:root{
+  --papier:#f5f5f1;--encre:#151a2e;--gris:#6d7382;--trait:#d9dbe1;--bleu-fonce:#1f4fa8;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--papier);color:var(--encre);
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:16px;
+  padding:14px 18px;height:100vh;overflow:hidden;
+}
+.page{max-width:1320px;margin:0 auto;height:100%;display:flex;flex-direction:column}
+.entete{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;min-height:34px}
+.eyebrow{margin:0;font-size:13.5px;font-weight:700;letter-spacing:.16em;color:var(--gris);text-transform:uppercase}
+.rule{height:1px;background:var(--trait);margin:10px 0;flex:none}
+.nav{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;gap:8px}
+button{
+  font:inherit;font-weight:700;font-size:14px;padding:9px 12px;border-radius:9px;cursor:pointer;
+  border:1px solid #b9bec9;background:#fff;color:var(--encre);
+}
+button:focus-visible{outline:2px solid var(--bleu-fonce);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+.plein{width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center}
+.plein svg{width:19px;height:19px}
+.plein .sortir{display:none}
+body.pleinecran .plein .entrer{display:none}
+body.pleinecran .plein .sortir{display:block}
+
+.scene{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start}
+.boite{position:relative}
+.plateau{position:absolute;left:0;top:0;width:900px;height:560px;transform-origin:top left}
+.feuille{
+  position:absolute;left:0;top:0;width:900px;height:560px;
+  background:#fdfdfb;border:1px solid var(--trait);border-radius:12px;overflow:hidden;
+}
+
+/* --- énigme --- */
+.enigme{
+  position:absolute;left:30px;right:30px;top:34px;
+  display:grid;grid-template-columns:100px 56px 100px 70px 120px 56px 100px 1fr;row-gap:16px;justify-items:center;align-items:center;
+  font-size:40px;font-weight:700;user-select:none;
+}
+.enigme .c{display:flex;align-items:center;white-space:nowrap}
+.enigme .c.large{grid-column:span 2;justify-self:end;padding-right:12px}
+.enigme .sol{justify-self:start;display:flex;align-items:center;gap:8px;font-size:28px;color:var(--bleu-fonce);padding-left:40px;justify-self:start;white-space:nowrap}
+.enigme .sol svg{width:34px;height:34px}
+.enigme .sol.cache{visibility:hidden}
+.enigme .sol.montre{animation:entre .4s cubic-bezier(.2,.8,.3,1)}
+.enigme .ligne-sep{grid-column:1 / -1;justify-self:stretch;height:1px;background:var(--trait);margin:6px 0}
+.enigme svg.forme{width:52px;height:52px;flex:none}
+.enigme svg.rect{width:72px}
+.enigme .demi{font-size:27px}
+.enigme .demi sup,.enigme .demi sub{font-size:22px}
+.enigme .rep{color:var(--bleu-fonce)}
+@keyframes entre{from{opacity:0;translate:30px 0}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:reduce){.enigme .sol.montre{animation:none}}
+
+.rang{
+  position:absolute;right:26px;bottom:30px;font-size:17px;font-weight:700;letter-spacing:.08em;color:var(--gris);
+  font-variant-numeric:tabular-nums;
+}
+.outils{position:absolute;left:26px;bottom:20px;display:flex;gap:10px;z-index:5}
+.outils button{width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center}
+.outils button svg{width:24px;height:24px}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="entete">
+    <p class="eyebrow">Nombres et opérations · défi calcul</p>
+    <div class="nav">
+      <button id="btn-plein" class="plein" title="Plein écran" aria-label="Plein écran">
+        <svg class="entrer" viewBox="0 0 24 24" fill="none" stroke="#151a2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 3H5.5A2.5 2.5 0 0 0 3 5.5V9"/><path d="M15 3h3.5A2.5 2.5 0 0 1 21 5.5V9"/>
+          <path d="M9 21H5.5A2.5 2.5 0 0 1 3 18.5V15"/><path d="M15 21h3.5a2.5 2.5 0 0 0 2.5-2.5V15"/>
+        </svg>
+        <svg class="sortir" viewBox="0 0 24 24" fill="none" stroke="#151a2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3.5 9H9V3.5"/><path d="M20.5 9H15V3.5"/><path d="M3.5 15H9v5.5"/><path d="M20.5 15H15v5.5"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="rule"></div>
+
+  <div class="scene" id="scene">
+    <div class="boite" id="boite">
+      <div class="plateau" id="stage">
+        <div class="feuille" id="feuille">
+          <div class="enigme" id="enigme" aria-live="polite"></div>
+          <div class="rang" id="rang"></div>
+          <div class="outils">
+            <button id="btn-reset" title="Nouveau défi" aria-label="Nouveau défi">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#151a2e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.6h-4.6"/>
+              </svg>
+            </button>
+            <button id="btn-prec" title="Étape précédente (flèche gauche)" aria-label="Étape précédente">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#151a2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 5l-7 7 7 7"/>
+              </svg>
+            </button>
+            <button id="btn-suiv" title="Étape suivante de la correction (flèche droite)" aria-label="Étape suivante">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#151a2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const scene   = document.getElementById("scene");
+  const boite   = document.getElementById("boite");
+  const stage   = document.getElementById("stage");
+  const enigme  = document.getElementById("enigme");
+  const rang    = document.getElementById("rang");
+  const btnPrec = document.getElementById("btn-prec");
+  const btnSuiv = document.getElementById("btn-suiv");
+  const LARGE = 900, HAUT = 560;
+
+  /* ---------- formes (SVG) ---------- */
+  const FORMES = {
+    T: '<svg class="forme" viewBox="0 0 52 52" aria-label="triangle"><path d="M26 5L48 46H4z" fill="#29b6e8" stroke="#0d6f96" stroke-width="2" stroke-linejoin="round"/></svg>',
+    C: '<svg class="forme" viewBox="0 0 52 52" aria-label="cercle"><circle cx="26" cy="26" r="21" fill="#e31b1b" stroke="#8f0d0d" stroke-width="2"/></svg>',
+    S: '<svg class="forme" viewBox="0 0 52 52" aria-label="carré"><rect x="6" y="6" width="40" height="40" fill="#7ee21f" stroke="#3f8a0a" stroke-width="2"/></svg>',
+    P: '<svg class="forme" viewBox="0 0 52 52" aria-label="pentagone"><path d="M26 4L48 20 40 47H12L4 20z" fill="#f6b91c" stroke="#a87805" stroke-width="2" stroke-linejoin="round"/></svg>',
+    R: '<svg class="forme rect" viewBox="0 0 72 52" aria-label="rectangle"><rect x="4" y="10" width="64" height="32" fill="#b8860f" stroke="#6e5006" stroke-width="2"/></svg>'
+  };
+
+  /* ---------- tirage ---------- */
+  function hasard(min, max){ return min + Math.floor(Math.random() * (max - min + 1)); }
+  function choix(liste){ return liste[Math.floor(Math.random() * liste.length)]; }
+  function nombre(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f"); }   // 1600 -> « 1 600 »
+
+  let V, D;   // V = valeurs des formes, D = nombres visibles dans les égalités
+  function tirer(){
+    for(;;){
+      const T = hasard(2, 9);
+      const a = hasard(2, 9);
+      // a × T = b × c, avec b ≠ a et c ≠ T
+      const P1 = a * T, divs = [];
+      for(let b = 2; b <= 12; b++) if(P1 % b === 0 && b !== a && P1 / b >= 2 && P1 / b !== T && P1 / b !== a) divs.push(b);
+      if(!divs.length) continue;
+      const b = choix(divs), c = P1 / b;
+      // T × m = C × k
+      const m = choix([10, 20, 30, 40, 50]);
+      const ks = [];
+      for(let k = 2; k <= 9; k++){ const C = T * m / k; if(Number.isInteger(C) && C !== T && C >= 10 && C <= 60) ks.push(k); }
+      if(!ks.length) continue;
+      const k = choix(ks), C = T * m / k;
+      // C + T = S − d
+      const d = 10 * hasard(2, 9), S = C + T + d;
+      // S × e = ½ de P
+      const e = hasard(3, 9), P = 2 * S * e;
+      // P : S = R + f
+      const f = hasard(2, 2 * e - 4), R = 2 * e - f;
+      if(R < 3) continue;
+      V = {T:T, C:C, S:S, P:P, R:R};
+      D = {a:a, b:b, c:c, m:m, k:k, d:d, e:e, f:f};
+      return;
+    }
+  }
+
+  /* ---------- affichage ---------- */
+  const NB = 6;           // étapes : 5 formes puis la réponse
+  let etape = 0;
+  const ORDRE = ["T", "C", "S", "P", "R"];
+
+  function sol(i){
+    const f = ORDRE[i];
+    return '<div class="sol cache" data-i="' + i + '">' + FORMES[f] + '<span>= ' + nombre(V[f]) + '</span></div>';
+  }
+  function ligne(g1, o1, g2, d1, o2, d2, i){   // 7 colonnes alignées : opérande, signe, opérande, =, opérande, signe, opérande
+    const cases = [g1, o1, g2, "=", d1, o2, d2];
+    if(o2 === null) cases.splice(5, 1);          // « la moitié de » occupe 2 colonnes
+    return cases.map(function(x, j){
+      return '<div class="c' + (o2 === null && j === 4 ? ' large' : '') + '">' + x + '</div>';
+    }).join("") + (i === undefined ? '<div></div>' : sol(i));
+  }
+  function construire(){
+    const F = FORMES;
+    enigme.innerHTML =
+      ligne(D.a, "×", F.T, D.b, "×", D.c, 0) +
+      ligne(F.T, "×", D.m, F.C, "×", D.k, 1) +
+      ligne(F.C, "+", F.T, F.S, "−", D.d, 2) +
+      ligne(F.S, "×", D.e, '<span class="demi">la moitié de</span>', null, F.P, 3) +
+      ligne(F.P, ":", F.S, F.R, "+", D.f, 4) +
+      '<div class="ligne-sep"></div>' +
+      ligne(F.R, "×", F.R, '<span id="reponse">?</span>', "", "");
+    majEtape();
+  }
+  function majEtape(){
+    enigme.querySelectorAll(".sol").forEach(function(s){
+      const i = +s.dataset.i, vis = i < etape;
+      if(vis && s.classList.contains("cache")){ s.classList.remove("cache"); s.classList.add("montre"); }
+      if(!vis){ s.classList.add("cache"); s.classList.remove("montre"); }
+    });
+    const rep = document.getElementById("reponse");
+    const fin = etape >= NB;
+    rep.textContent = fin ? nombre(V.R * V.R) : "?";
+    rep.classList.toggle("rep", fin);
+    rang.textContent = etape ? "Correction " + etape + " / " + NB : "";
+    btnPrec.disabled = etape === 0;
+    btnSuiv.disabled = etape === NB;
+  }
+  function aller(i){ etape = Math.max(0, Math.min(NB, i)); majEtape(); }
+
+  btnSuiv.addEventListener("click", function(){ aller(etape + 1); });
+  btnPrec.addEventListener("click", function(){ aller(etape - 1); });
+  document.getElementById("btn-reset").addEventListener("click", function(){ tirer(); etape = 0; construire(); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "ArrowRight"){ e.preventDefault(); aller(etape + 1); }
+    else if(e.key === "ArrowLeft"){ e.preventDefault(); aller(etape - 1); }
+  });
+
+  /* ---------- mise à l'échelle ---------- */
+  function enPleinEcran(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function ajuster(){
+    const dw = scene.clientWidth, dh = scene.clientHeight;
+    if(dw <= 0 || dh <= 0) return;
+    const echelle = Math.min(enPleinEcran() ? 2 : 1, dw / LARGE, dh / HAUT);
+    stage.style.transform = "scale(" + echelle + ")";
+    boite.style.width  = Math.round(LARGE * echelle) + "px";
+    boite.style.height = Math.round(HAUT * echelle) + "px";
+  }
+  window.addEventListener("resize", ajuster);
+
+  const btnPlein = document.getElementById("btn-plein");
+  btnPlein.addEventListener("click", function(){
+    const el = document.documentElement;
+    if(enPleinEcran()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+    btnPlein.blur();
+  });
+  function majPleinEcran(){
+    document.body.classList.toggle("pleinecran", enPleinEcran());
+    btnPlein.title = enPleinEcran() ? "Quitter le plein écran" : "Plein écran";
+    setTimeout(ajuster, 60);
+  }
+  document.addEventListener("fullscreenchange", majPleinEcran);
+  document.addEventListener("webkitfullscreenchange", majPleinEcran);
+
+  tirer();
+  construire();
+  ajuster();
+})();
+</script>
+</body>
+</html>
