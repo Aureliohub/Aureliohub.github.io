@@ -1,0 +1,656 @@
+<!doctype html>
+<!--
+  Note pour Claude : animation « classer les unités de longueur écrites à la main » (fichier autonome, aucune dépendance).
+  Coquille commune aux activités : en-tête, plateau 900x560 mis à l'échelle, bouton plein écran.
+  On écrit au doigt / au stylet / à la souris sur la feuille (canvas). Les traits sont gardés tels quels (liste de points).
+  « Classer » : les traits sont regroupés en mots (proximité), chaque mot est reconnu parmi UNITES
+  (reconnaisseur $P à nuage de points, modèles fabriqués à partir de LETTRES), puis chaque mot reçoit une unité
+  différente (affectation globale), et les mots écrits glissent dans les 7 cases, du km au mm.
+  L'écriture n'est pas modifiée : elle est seulement déplacée (et réduite si elle est trop grande pour sa case).
+  Une fois classés, on peut glisser un mot sur une autre case pour corriger (échange).
+  « Aa » affiche / masque le nom des unités reconnues. Entrée = classer / revenir ; Ctrl+Z = annuler le dernier trait.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grandeurs et mesures - unités de longueur</title>
+<style>
+:root{
+  --papier:#f5f5f1;--encre:#151a2e;--gris:#6d7382;--trait:#d9dbe1;--bleu-fonce:#1f4fa8;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--papier);color:var(--encre);
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:16px;
+  padding:14px 18px;height:100vh;overflow:hidden;
+}
+.page{max-width:1320px;margin:0 auto;height:100%;display:flex;flex-direction:column}
+.entete{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;min-height:34px}
+.eyebrow{margin:0;font-size:13.5px;font-weight:700;letter-spacing:.16em;color:var(--gris);text-transform:uppercase}
+.rule{height:1px;background:var(--trait);margin:10px 0;flex:none}
+.nav{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;gap:8px}
+button{
+  font:inherit;font-weight:700;font-size:14px;padding:9px 12px;border-radius:9px;cursor:pointer;
+  border:1px solid #b9bec9;background:#fff;color:var(--encre);
+}
+button:focus-visible{outline:2px solid var(--bleu-fonce);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+.plein{width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center}
+.plein svg{width:19px;height:19px}
+.plein .sortir{display:none}
+body.pleinecran .plein .entrer{display:none}
+body.pleinecran .plein .sortir{display:block}
+
+.scene{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start}
+.boite{position:relative}
+.plateau{position:absolute;left:0;top:0;width:900px;height:560px;transform-origin:top left}
+.feuille{
+  position:absolute;left:0;top:0;width:900px;height:560px;
+  background:#fdfdfb;border:1px solid var(--trait);border-radius:12px;overflow:hidden;
+}
+#ardoise{position:absolute;left:0;top:0;width:900px;height:560px;touch-action:none;cursor:crosshair}
+body.classe #ardoise{cursor:grab}
+body.classe.glisse #ardoise{cursor:grabbing}
+
+.message{
+  position:absolute;right:26px;bottom:30px;font-size:17px;font-weight:700;letter-spacing:.04em;color:var(--gris);
+  pointer-events:none;
+}
+
+.outils{position:absolute;left:26px;bottom:20px;display:flex;gap:10px;z-index:5}
+.outils button{height:44px;min-width:44px;padding:0;display:flex;align-items:center;justify-content:center}
+.outils button svg{width:24px;height:24px}
+.outils #btn-classer{padding:0 18px;font-size:17px;background:var(--bleu-fonce);border-color:var(--bleu-fonce);color:#fff}
+.outils #btn-etiquettes{font-size:17px;width:44px}
+.outils #btn-etiquettes[aria-pressed="true"]{background:#e6ecf8;border-color:var(--bleu-fonce);color:var(--bleu-fonce)}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="entete">
+    <p class="eyebrow">Grandeurs et mesures · Pythagore - Unités</p>
+    <div class="nav">
+      <button id="btn-plein" class="plein" title="Plein écran" aria-label="Plein écran">
+        <svg class="entrer" viewBox="0 0 24 24" fill="none" stroke="#151a2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 3H5.5A2.5 2.5 0 0 0 3 5.5V9"/><path d="M15 3h3.5A2.5 2.5 0 0 1 21 5.5V9"/>
+          <path d="M9 21H5.5A2.5 2.5 0 0 1 3 18.5V15"/><path d="M15 21h3.5a2.5 2.5 0 0 0 2.5-2.5V15"/>
+        </svg>
+        <svg class="sortir" viewBox="0 0 24 24" fill="none" stroke="#151a2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3.5 9H9V3.5"/><path d="M20.5 9H15V3.5"/><path d="M3.5 15H9v5.5"/><path d="M20.5 15H15v5.5"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="rule"></div>
+
+  <div class="scene" id="scene">
+    <div class="boite" id="boite">
+      <div class="plateau" id="stage">
+        <div class="feuille" id="feuille">
+          <canvas id="ardoise" aria-label="Zone d'écriture : écrire les unités de longueur"></canvas>
+          <div class="message" id="message" aria-live="polite"></div>
+          <div class="outils">
+            <button id="btn-classer" title="Classer du plus grand au plus petit (Entrée)">Classer</button>
+            <button id="btn-annuler" title="Annuler le dernier trait (Ctrl+Z)" aria-label="Annuler le dernier trait">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#151a2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
+              </svg>
+            </button>
+            <button id="btn-effacer" title="Tout effacer" aria-label="Tout effacer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#151a2e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10.5 11v5.5"/><path d="M13.5 11v5.5"/>
+              </svg>
+            </button>
+            <button id="btn-etiquettes" title="Afficher / masquer les unités reconnues" aria-pressed="false">Aa</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+/*RECO-DEBUT*/
+  /* ---------- reconnaissance de l'écriture ----------
+     Reconnaisseur « nuage de points » ($P, Vatavu et al.) : l'ordre et le nombre de traits ne comptent pas.
+     Les modèles des 7 mots sont fabriqués ici à partir de lettres tracées (plusieurs styles),
+     puis chaque mot écrit reçoit une unité différente (affectation globale qui minimise la distance totale). */
+  const UNITES = ["km", "hm", "dam", "m", "dm", "cm", "mm"];   // du plus grand au plus petit
+  const NPTS = 48;
+
+  function arc(cx, cy, rx, ry, a0, a1){
+    const pts = [], n = Math.max(6, Math.round(Math.abs(a1 - a0) / 15));
+    for(let i = 0; i <= n; i++){
+      const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180;
+      pts.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]);
+    }
+    return pts;
+  }
+  function suite(){ return [].concat.apply([], arguments); }
+  /* lettres : x-hauteur de 0 (haut) à 1 (ligne de base), hampes jusqu'à -1 ; [largeur, traits] */
+  const LETTRES = {
+    m: [[1.3, [[[0,0.05],[0,1]], suite(arc(0.33,0.4,0.33,0.4,180,360), [[0.66,1]]), suite(arc(0.98,0.4,0.32,0.4,180,360), [[1.3,1]])]],
+        [1.35, [suite([[0,0.2],[0.05,0.05],[0.05,1],[0.05,0.45]], arc(0.37,0.4,0.32,0.4,180,360), [[0.69,1],[0.69,0.45]], arc(1.0,0.4,0.31,0.4,180,360), [[1.31,0.95],[1.4,1]])]]],
+    c: [[0.75, [arc(0.4,0.5,0.4,0.5,-40,-320)]]],
+    h: [[0.72, [[[0,-1],[0,1]], suite(arc(0.36,0.4,0.36,0.4,180,360), [[0.72,1]])]],
+        [0.75, [suite([[0,-1],[0,1],[0,0.5]], arc(0.37,0.45,0.37,0.45,190,360), [[0.74,1]])]]],
+    d: [[0.78, [arc(0.38,0.5,0.38,0.5,0,360), [[0.78,-1],[0.78,1]]]],
+        [0.78, [suite(arc(0.38,0.5,0.38,0.5,-20,-340), [[0.76,0.4],[0.78,-1],[0.78,1]])]]],
+    a: [[0.78, [arc(0.38,0.5,0.38,0.5,0,360), [[0.78,0],[0.78,1]]]],
+        [0.74, [suite(arc(0.37,0.32,0.33,0.32,200,360), [[0.7,1]]), arc(0.38,0.74,0.32,0.26,-30,-330)]]],
+    k: [[0.7, [[[0,-1],[0,1]], [[0.62,0],[0.04,0.55],[0.68,1]]]],
+        [0.7, [[[0,-1],[0,1]], [[0.6,0],[0.05,0.55]], [[0.25,0.4],[0.7,1]]]],
+        [0.7, [suite([[0,-1],[0,1],[0.02,0.6],[0.55,0.05]]), [[0.18,0.45],[0.7,1]]]],
+        [0.7, [[[0,-1],[0,1]], [[0.05,0.6],[0.3,0.05],[0.58,0.12],[0.45,0.45],[0.08,0.55],[0.4,0.62],[0.7,1]]]]]
+  };
+  /* fabrique un mot : variante choisie pour chaque lettre, espacement, inclinaison, hauteur des hampes */
+  function fabriquerMot(mot, choix, espace, penche, hampe){
+    const traits = []; let x = 0;
+    for(let i = 0; i < mot.length; i++){
+      const v = LETTRES[mot[i]][choix[i] % LETTRES[mot[i]].length];
+      v[1].forEach(function(t){
+        traits.push(t.map(function(p){
+          const y = p[1] < 0 ? p[1] * hampe : p[1];
+          return {x: x + p[0] + penche * (1 - y), y: y};
+        }));
+      });
+      x += v[0] + espace;
+    }
+    return traits;
+  }
+  function longueur(pts){ let l = 0; for(let i = 1; i < pts.length; i++) l += Math.hypot(pts[i].x - pts[i-1].x, pts[i].y - pts[i-1].y); return l; }
+  /* traits -> nuage de NPTS points normalisé (rééchantillonnage, échelle uniforme, centre) */
+  function nuage(traits){
+    let total = 0;
+    traits.forEach(function(t){ total += longueur(t); });
+    const pas = total / (NPTS - 1), res = [];
+    if(total <= 0) return null;
+    let D = 0;
+    traits.forEach(function(t){
+      if(!t.length) return;
+      let prev = t[0];
+      if(!res.length) res.push({x: prev.x, y: prev.y});
+      for(let i = 1; i < t.length; i++){
+        let cur = t[i], d = Math.hypot(cur.x - prev.x, cur.y - prev.y);
+        while(D + d >= pas && d > 0){
+          const k = (pas - D) / d, q = {x: prev.x + k * (cur.x - prev.x), y: prev.y + k * (cur.y - prev.y)};
+          if(res.length < NPTS) res.push(q);
+          d = Math.hypot(cur.x - q.x, cur.y - q.y); prev = q; D = 0;
+        }
+        D += d; prev = cur;
+      }
+    });
+    const der = traits[traits.length - 1], fin = der[der.length - 1];
+    while(res.length < NPTS) res.push({x: fin.x, y: fin.y});
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    res.forEach(function(p){ x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); });
+    const e = Math.max(x1 - x0, y1 - y0) || 1;
+    let cx = 0, cy = 0;
+    res.forEach(function(p){ p.x = (p.x - x0) / e; p.y = (p.y - y0) / e; cx += p.x; cy += p.y; });
+    cx /= NPTS; cy /= NPTS;
+    res.forEach(function(p){ p.x -= cx; p.y -= cy; });
+    return res;
+  }
+  function distanceNuage(A, B, depart){
+    const pris = new Uint8Array(NPTS); let somme = 0, i = depart;
+    do{
+      let min = Infinity, idx = 0;
+      for(let j = 0; j < NPTS; j++) if(!pris[j]){
+        const dx = A[i].x - B[j].x, dy = A[i].y - B[j].y, d = dx * dx + dy * dy;
+        if(d < min){ min = d; idx = j; }
+      }
+      pris[idx] = 1;
+      somme += (1 - ((i - depart + NPTS) % NPTS) / NPTS) * Math.sqrt(min);
+      i = (i + 1) % NPTS;
+    } while(i !== depart);
+    return somme;
+  }
+  function comparer(A, B){
+    const pas = Math.floor(Math.pow(NPTS, 0.5)); let min = Infinity;
+    for(let i = 0; i < NPTS; i += pas) min = Math.min(min, distanceNuage(A, B, i), distanceNuage(B, A, i));
+    return min;
+  }
+  const MODELES = UNITES.map(function(mot){
+    const liste = [], nv = mot.split("").map(function(l){ return LETTRES[l].length; });
+    const combis = [[]];
+    nv.forEach(function(n){ const c = combis.splice(0); c.forEach(function(x){ for(let k = 0; k < n; k++) combis.push(x.concat(k)); }); });
+    combis.forEach(function(choix){
+      [0.12, 0.35, 0.6].forEach(function(esp){
+        [0, 0.25].forEach(function(pen){
+          (/[khd]/.test(mot) ? [0.7, 1] : [1]).forEach(function(h){
+            liste.push(nuage(fabriquerMot(mot, choix, esp, pen, h)));
+          });
+        });
+      });
+    });
+    return liste;
+  });
+  /* distances d'un mot écrit (liste de traits [{x,y}]) aux 7 unités */
+  function distancesUnites(traits){
+    const P = nuage(traits);
+    return MODELES.map(function(liste){
+      let min = Infinity;
+      liste.forEach(function(M){ min = Math.min(min, comparer(P, M)); });
+      return min;
+    });
+  }
+  /* affectation : chaque mot reçoit une unité différente, somme des distances minimale (≤ 7 mots) */
+  function affecter(D){
+    const n = D.length, U = UNITES.length, memo = new Map();
+    function f(i, masque){
+      if(i === n) return {c: 0, choix: []};
+      const cle = i * 256 + masque;
+      if(memo.has(cle)) return memo.get(cle);
+      let best = {c: Infinity, choix: []};
+      for(let u = 0; u < U; u++) if(!(masque & (1 << u))){
+        const r = f(i + 1, masque | (1 << u)), c = D[i][u] + r.c;
+        if(c < best.c) best = {c: c, choix: [u].concat(r.choix)};
+      }
+      memo.set(cle, best);
+      return best;
+    }
+    return f(0, 0).choix;
+  }
+/*RECO-FIN*/
+
+  const scene   = document.getElementById("scene");
+  const boite   = document.getElementById("boite");
+  const stage   = document.getElementById("stage");
+  const ardoise = document.getElementById("ardoise");
+  const ctx     = ardoise.getContext("2d");
+  const message = document.getElementById("message");
+  const btnClasser = document.getElementById("btn-classer");
+  const btnAnnuler = document.getElementById("btn-annuler");
+  const btnEffacer = document.getElementById("btn-effacer");
+  const btnEtiq    = document.getElementById("btn-etiquettes");
+  const LARGE = 900, HAUT = 560;
+  const ENCRE = "#151a2e", BLEU = "#1f4fa8", GRIS = "#6d7382", TRAIT = "#d9dbe1";
+  const EPAISSEUR = 5;
+
+  /* ---------- tableau de classement ---------- */
+  const COL_X = 40, COL_L = 820 / 7;          // 7 cases, de km (gauche) à mm (droite)
+  const TAB_HAUT = 130, TAB_ENTETE = 46, TAB_BAS = 350, LIGNE_BASE = 318;
+  const DUREE_ANIM = 850, DECALAGE = 80;     // ms
+
+  /* ---------- état ---------- */
+  let traits = [];          // {pts:[{x,y}], bb}
+  let mots = [];            // {ids:[indices de traits], bb, unite, cur:{x,y,s}, de, vers, t0}
+  let mode = "ecrire";      // "ecrire" | "classe" | "retour"
+  let etiquettes = false, recoEcrire = null;   // reconnaissance affichée en mode écriture
+  let tableau = 0, tableauDe = 0, tableauVers = 0, tableauT0 = 0;   // opacité animée du tableau
+  let actif = null, courant = null, glisse = null;
+
+  function bboxPts(pts){
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    pts.forEach(function(p){ x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); });
+    return {x0: x0, y0: y0, x1: x1, y1: y1, w: x1 - x0, h: y1 - y0};
+  }
+  function unionBb(a, b){
+    const x0 = Math.min(a.x0, b.x0), y0 = Math.min(a.y0, b.y0), x1 = Math.max(a.x1, b.x1), y1 = Math.max(a.y1, b.y1);
+    return {x0: x0, y0: y0, x1: x1, y1: y1, w: x1 - x0, h: y1 - y0};
+  }
+  function ecart(a, b){      // distance entre deux boîtes, l'écart vertical compte plus
+    const dx = Math.max(0, Math.max(a.x0, b.x0) - Math.min(a.x1, b.x1));
+    const dy = Math.max(0, Math.max(a.y0, b.y0) - Math.min(a.y1, b.y1));
+    return Math.hypot(dx, 2.2 * dy);
+  }
+
+  /* ---------- regroupement des traits en mots ---------- */
+  function grouper(){
+    const n = traits.length;
+    if(!n) return [];
+    const hs = traits.map(function(t){ return t.bb.h; }).filter(function(h){ return h > 6; }).sort(function(a, b){ return a - b; });
+    const h = Math.max(14, hs.length ? hs[Math.floor(hs.length / 2)] : 20);
+    const parent = traits.map(function(_, i){ return i; });
+    function racine(i){ while(parent[i] !== i){ parent[i] = parent[parent[i]]; i = parent[i]; } return i; }
+    for(let i = 0; i < n; i++) for(let j = i + 1; j < n; j++)
+      if(ecart(traits[i].bb, traits[j].bb) < 0.6 * h) parent[racine(i)] = racine(j);
+    const parRacine = new Map();
+    for(let i = 0; i < n; i++){
+      const r = racine(i);
+      if(!parRacine.has(r)) parRacine.set(r, []);
+      parRacine.get(r).push(i);
+    }
+    let groupes = Array.from(parRacine.values()).map(faireGroupe);
+    while(groupes.length > UNITES.length){                // trop de mots : on réunit les deux plus proches
+      let best = Infinity, bi = 0, bj = 1;
+      for(let i = 0; i < groupes.length; i++) for(let j = i + 1; j < groupes.length; j++){
+        const d = ecart(groupes[i].bb, groupes[j].bb);
+        if(d < best){ best = d; bi = i; bj = j; }
+      }
+      const g = faireGroupe(groupes[bi].ids.concat(groupes[bj].ids));
+      groupes.splice(bj, 1); groupes.splice(bi, 1, g);
+    }
+    while(groupes.length < UNITES.length){                // pas assez : on coupe au plus grand blanc
+      let best = null;
+      groupes.forEach(function(g, gi){
+        ["x", "y"].forEach(function(axe){
+          const c = coupure(g.ids, axe);
+          if(c && (!best || c.blanc > best.blanc)) best = {gi: gi, c: c};
+        });
+      });
+      if(!best || best.c.blanc < 0.3 * h) break;
+      groupes.splice(best.gi, 1, faireGroupe(best.c.a), faireGroupe(best.c.b));
+    }
+    return groupes;
+  }
+  function faireGroupe(ids){
+    let bb = traits[ids[0]].bb;
+    ids.forEach(function(i){ bb = unionBb(bb, traits[i].bb); });
+    return {ids: ids.slice().sort(function(a, b){ return a - b; }), bb: bb};
+  }
+  function coupure(ids, axe){       // plus grand blanc dans la projection des traits sur un axe
+    if(ids.length < 2) return null;
+    const a0 = axe + "0", a1 = axe + "1";
+    const tri = ids.slice().sort(function(p, q){ return traits[p].bb[a0] - traits[q].bb[a0]; });
+    let fin = traits[tri[0]].bb[a1], best = null;
+    for(let k = 1; k < tri.length; k++){
+      const b = traits[tri[k]].bb, blanc = b[a0] - fin;
+      if(blanc > 0 && (!best || blanc > best.blanc)) best = {blanc: blanc, k: k};
+      fin = Math.max(fin, b[a1]);
+    }
+    return best && {blanc: best.blanc, a: tri.slice(0, best.k), b: tri.slice(best.k)};
+  }
+  function reconnaitre(groupes){
+    const D = groupes.map(function(g){
+      return distancesUnites(g.ids.map(function(i){ return traits[i].pts; }));
+    });
+    const choix = affecter(D);
+    groupes.forEach(function(g, i){ g.unite = choix[i]; });
+    return groupes;
+  }
+
+  /* ---------- classer / revenir ---------- */
+  function ajustement(m){           // réduction nécessaire pour que le mot tienne dans sa case
+    return Math.min(1, (COL_L - 16) / Math.max(1, m.bb.w), (LIGNE_BASE - TAB_HAUT - TAB_ENTETE - 14) / Math.max(1, m.bb.h));
+  }
+  let echelleCommune = 1;           // même réduction pour tous les mots (proportions de l'écriture gardées)
+  function cible(m){                 // position du mot dans sa case : centré, posé sur la ligne de base
+    const s = Math.min(echelleCommune, ajustement(m));
+    return {x: COL_X + COL_L * (m.unite + 0.5) - m.bb.w * s / 2, y: LIGNE_BASE - m.bb.h * s, s: s};
+  }
+  function origine(m){ return {x: m.bb.x0, y: m.bb.y0, s: 1}; }
+  function animer(m, vers, retard){
+    m.de = {x: m.cur.x, y: m.cur.y, s: m.cur.s}; m.vers = vers; m.t0 = performance.now() + (retard || 0);
+  }
+  function animerTableau(v){ tableauDe = tableau; tableauVers = v; tableauT0 = performance.now(); }
+
+  function classer(){
+    if(mode !== "ecrire" || !traits.length) return;
+    message.textContent = "…";
+    setTimeout(function(){
+      mots = reconnaitre(grouper());
+      echelleCommune = Math.max(0.5, Math.min.apply(null, mots.map(ajustement)));
+      mots.forEach(function(m){ m.cur = origine(m); animer(m, cible(m), DECALAGE * m.unite); });
+      mode = "classe";
+      animerTableau(1);
+      message.textContent = mots.length < UNITES.length ? mots.length + " mots sur " + UNITES.length : "";
+      majBoutons();
+    }, 30);
+  }
+  function revenir(){
+    if(mode !== "classe") return;
+    mode = "retour";
+    mots.forEach(function(m){ animer(m, origine(m), DECALAGE * (UNITES.length - 1 - m.unite)); });
+    animerTableau(0);
+    message.textContent = "";
+    majBoutons();
+  }
+  function basculer(){ if(mode === "ecrire") classer(); else if(mode === "classe") revenir(); }
+  function majBoutons(){
+    btnClasser.textContent = mode === "ecrire" ? "Classer" : "Revenir";
+    btnClasser.title = mode === "ecrire" ? "Classer du plus grand au plus petit (Entrée)" : "Remettre les mots à leur place (Entrée)";
+    btnClasser.disabled = mode === "retour" || (mode === "ecrire" && !traits.length);
+    btnAnnuler.disabled = mode !== "ecrire" || !traits.length;
+    btnEffacer.disabled = !traits.length;
+  }
+
+  /* ---------- étiquettes (unités reconnues) ---------- */
+  let minuterieReco = 0;
+  function planifierReco(){
+    clearTimeout(minuterieReco);
+    recoEcrire = null;
+    if(!etiquettes || !traits.length) return;
+    minuterieReco = setTimeout(function(){ recoEcrire = reconnaitre(grouper()); dessiner(); }, 350);
+  }
+
+  /* ---------- dessin ---------- */
+  function adoucir(x){ return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function tracer(pts, f){
+    if(!pts.length) return;
+    ctx.beginPath();
+    const p0 = f(pts[0]);
+    if(pts.length === 1){ ctx.arc(p0.x, p0.y, EPAISSEUR / 2, 0, 2 * Math.PI); ctx.fill(); return; }
+    ctx.moveTo(p0.x, p0.y);
+    let prec = p0;
+    for(let i = 1; i < pts.length; i++){
+      const p = f(pts[i]);
+      if(i < pts.length - 1){ ctx.quadraticCurveTo(prec.x, prec.y, (prec.x + p.x) / 2, (prec.y + p.y) / 2); }
+      else{ ctx.quadraticCurveTo(prec.x, prec.y, p.x, p.y); }
+      prec = p;
+    }
+    ctx.stroke();
+  }
+  const identite = function(p){ return p; };
+  function dessinerTableau(a){
+    if(a <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = TRAIT; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(COL_X, TAB_HAUT, 820, TAB_BAS - TAB_HAUT, 10) : ctx.rect(COL_X, TAB_HAUT, 820, TAB_BAS - TAB_HAUT);
+    for(let i = 1; i < 7; i++){ ctx.moveTo(COL_X + COL_L * i, TAB_HAUT); ctx.lineTo(COL_X + COL_L * i, TAB_BAS); }
+    ctx.moveTo(COL_X, TAB_HAUT + TAB_ENTETE); ctx.lineTo(COL_X + 820, TAB_HAUT + TAB_ENTETE);
+    ctx.stroke();
+    if(etiquettes){
+      ctx.fillStyle = BLEU; ctx.font = "700 22px Helvetica Neue, Helvetica, Arial, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      UNITES.forEach(function(u, i){ ctx.fillText(u, COL_X + COL_L * (i + 0.5), TAB_HAUT + TAB_ENTETE / 2 + 1); });
+    }
+    /* flèche : du plus grand au plus petit */
+    const y = TAB_BAS + 42;
+    ctx.strokeStyle = GRIS; ctx.fillStyle = GRIS; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(COL_X + 20, y); ctx.lineTo(COL_X + 800, y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(COL_X + 806, y); ctx.lineTo(COL_X + 792, y - 7); ctx.lineTo(COL_X + 792, y + 7); ctx.closePath(); ctx.fill();
+    ctx.font = "600 18px Helvetica Neue, Helvetica, Arial, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.fillText("du plus grand au plus petit", COL_X + 410, y + 12);
+    ctx.restore();
+  }
+  function dessiner(){
+    ctx.clearRect(0, 0, LARGE, HAUT);
+    dessinerTableau(tableau);
+    if(!traits.length){
+      ctx.fillStyle = "#a4a9b5"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = "600 28px Helvetica Neue, Helvetica, Arial, sans-serif";
+      ctx.fillText("Écrire les 7 unités de longueur, n'importe où", LARGE / 2, 240);
+      ctx.font = "500 19px Helvetica Neue, Helvetica, Arial, sans-serif";
+      ctx.fillText("puis appuyer sur « Classer »", LARGE / 2, 284);
+    }
+    ctx.strokeStyle = ENCRE; ctx.fillStyle = ENCRE; ctx.lineWidth = EPAISSEUR;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    const deplace = new Map();
+    if(mode !== "ecrire") mots.forEach(function(m){ m.ids.forEach(function(i){ deplace.set(i, m); }); });
+    traits.forEach(function(t, i){
+      const m = deplace.get(i);
+      tracer(t.pts, m ? function(p){ return {x: m.cur.x + (p.x - m.bb.x0) * m.cur.s, y: m.cur.y + (p.y - m.bb.y0) * m.cur.s}; } : identite);
+    });
+    if(mode === "ecrire" && etiquettes && recoEcrire){
+      ctx.save();
+      ctx.setLineDash([5, 5]); ctx.strokeStyle = "#9db0d8"; ctx.lineWidth = 1.2;
+      ctx.fillStyle = BLEU; ctx.font = "700 17px Helvetica Neue, Helvetica, Arial, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      recoEcrire.forEach(function(g){
+        ctx.strokeRect(g.bb.x0 - 8, g.bb.y0 - 8, g.bb.w + 16, g.bb.h + 16);
+        ctx.fillText(UNITES[g.unite], (g.bb.x0 + g.bb.x1) / 2, g.bb.y1 + 12);
+      });
+      ctx.restore();
+    }
+  }
+
+  function tic(t){
+    let bouge = false;
+    if(tableau !== tableauVers){
+      const k = Math.min(1, (t - tableauT0) / 500);
+      tableau = tableauDe + (tableauVers - tableauDe) * k;
+      if(k >= 1) tableau = tableauVers;
+      bouge = true;
+    }
+    if(mode !== "ecrire"){
+      let fini = true;
+      mots.forEach(function(m){
+        if(!m.vers || m === (glisse && glisse.mot)) return;
+        const k = Math.max(0, Math.min(1, (t - m.t0) / DUREE_ANIM)), e = adoucir(k);
+        m.cur = {x: m.de.x + (m.vers.x - m.de.x) * e, y: m.de.y + (m.vers.y - m.de.y) * e, s: m.de.s + (m.vers.s - m.de.s) * e};
+        if(k >= 1) m.vers = null; else fini = false;
+        bouge = true;
+      });
+      if(mode === "retour" && fini){ mode = "ecrire"; mots = []; majBoutons(); planifierReco(); bouge = true; }
+    }
+    if(bouge || besoin){ besoin = false; dessiner(); }
+    requestAnimationFrame(tic);
+  }
+  let besoin = true;
+
+  /* ---------- écriture et glisser-déposer ---------- */
+  function position(e){
+    const r = ardoise.getBoundingClientRect();
+    return {x: (e.clientX - r.left) * LARGE / r.width, y: (e.clientY - r.top) * HAUT / r.height};
+  }
+  function motSous(p){
+    for(let i = mots.length - 1; i >= 0; i--){
+      const m = mots[i], w = m.bb.w * m.cur.s, h = m.bb.h * m.cur.s;
+      if(p.x >= m.cur.x - 12 && p.x <= m.cur.x + w + 12 && p.y >= m.cur.y - 12 && p.y <= m.cur.y + h + 12) return m;
+    }
+    return null;
+  }
+  ardoise.addEventListener("pointerdown", function(e){
+    if(actif !== null || (e.pointerType === "mouse" && e.button !== 0)) return;
+    const p = position(e);
+    if(mode === "ecrire"){
+      courant = {pts: [p], bb: null};
+      traits.push(courant);
+      recoEcrire = null;
+    } else if(mode === "classe"){
+      const m = motSous(p);
+      if(!m) return;
+      glisse = {mot: m, dx: p.x - m.cur.x, dy: p.y - m.cur.y};
+      m.vers = null;
+      document.body.classList.add("glisse");
+    } else return;
+    actif = e.pointerId;
+    ardoise.setPointerCapture(e.pointerId);
+    e.preventDefault();
+    besoin = true;
+  });
+  ardoise.addEventListener("pointermove", function(e){
+    if(e.pointerId !== actif) return;
+    const liste = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    (liste.length ? liste : [e]).forEach(function(ev){
+      const p = position(ev);
+      if(courant){
+        const d = courant.pts[courant.pts.length - 1];
+        if(Math.hypot(p.x - d.x, p.y - d.y) >= 1) courant.pts.push(p);
+      } else if(glisse){
+        glisse.mot.cur = {x: p.x - glisse.dx, y: p.y - glisse.dy, s: glisse.mot.cur.s};
+      }
+    });
+    besoin = true;
+  });
+  function finPointeur(e){
+    if(e.pointerId !== actif) return;
+    actif = null;
+    if(courant){
+      courant.bb = bboxPts(courant.pts);
+      courant = null;
+      majBoutons();
+      planifierReco();
+    } else if(glisse){
+      const m = glisse.mot, p = position(e);
+      glisse = null;
+      document.body.classList.remove("glisse");
+      const caseVisee = Math.max(0, Math.min(UNITES.length - 1, Math.floor((p.x - COL_X) / COL_L)));
+      if(caseVisee !== m.unite){
+        const autre = mots.find(function(x){ return x.unite === caseVisee; });
+        if(autre){ autre.unite = m.unite; animer(autre, cible(autre)); }
+        m.unite = caseVisee;
+      }
+      animer(m, cible(m));
+    }
+    besoin = true;
+  }
+  ardoise.addEventListener("pointerup", finPointeur);
+  ardoise.addEventListener("pointercancel", finPointeur);
+
+  function annuler(){
+    if(mode !== "ecrire" || !traits.length || courant) return;
+    traits.pop();
+    majBoutons(); planifierReco(); besoin = true;
+  }
+  function effacer(){
+    if(courant) return;
+    traits = []; mots = []; mode = "ecrire"; recoEcrire = null;
+    animerTableau(0);
+    message.textContent = "";
+    majBoutons(); besoin = true;
+  }
+
+  btnClasser.addEventListener("click", function(){ basculer(); btnClasser.blur(); });
+  btnAnnuler.addEventListener("click", function(){ annuler(); btnAnnuler.blur(); });
+  btnEffacer.addEventListener("click", function(){ effacer(); btnEffacer.blur(); });
+  btnEtiq.addEventListener("click", function(){
+    etiquettes = !etiquettes;
+    btnEtiq.setAttribute("aria-pressed", String(etiquettes));
+    planifierReco(); besoin = true; btnEtiq.blur();
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.target.closest && e.target.closest("button")) return;
+    if(e.key === "Enter"){ e.preventDefault(); basculer(); }
+    else if((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z")){ e.preventDefault(); annuler(); }
+  });
+
+  /* ---------- mise à l'échelle ---------- */
+  function enPleinEcran(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function ajuster(){
+    const dw = scene.clientWidth, dh = scene.clientHeight;
+    if(dw <= 0 || dh <= 0) return;
+    const echelle = Math.min(enPleinEcran() ? 2 : 1, dw / LARGE, dh / HAUT);
+    stage.style.transform = "scale(" + echelle + ")";
+    boite.style.width  = Math.round(LARGE * echelle) + "px";
+    boite.style.height = Math.round(HAUT * echelle) + "px";
+    const k = echelle * (window.devicePixelRatio || 1);       // canvas net à toutes les tailles
+    ardoise.width = Math.round(LARGE * k); ardoise.height = Math.round(HAUT * k);
+    ctx.setTransform(ardoise.width / LARGE, 0, 0, ardoise.height / HAUT, 0, 0);
+    besoin = true;
+  }
+  window.addEventListener("resize", ajuster);
+
+  const btnPlein = document.getElementById("btn-plein");
+  btnPlein.addEventListener("click", function(){
+    const el = document.documentElement;
+    if(enPleinEcran()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+    btnPlein.blur();
+  });
+  function majPleinEcran(){
+    document.body.classList.toggle("pleinecran", enPleinEcran());
+    btnPlein.title = enPleinEcran() ? "Quitter le plein écran" : "Plein écran";
+    setTimeout(ajuster, 60);
+  }
+  document.addEventListener("fullscreenchange", majPleinEcran);
+  document.addEventListener("webkitfullscreenchange", majPleinEcran);
+
+  majBoutons();
+  ajuster();
+  requestAnimationFrame(tic);
+})();
+</script>
+</body>
+</html>
