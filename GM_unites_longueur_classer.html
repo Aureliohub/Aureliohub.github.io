@@ -7,6 +7,8 @@
   (reconnaisseur $P à nuage de points, modèles fabriqués à partir de LETTRES), puis chaque mot reçoit une unité
   différente (affectation globale), et les mots écrits glissent dans les 7 cases, du km au mm.
   L'écriture n'est pas modifiée : elle est seulement déplacée (et réduite si elle est trop grande pour sa case).
+  Bouton « main » (mode déplacer, en écriture) : on prend un mot et on le pose où on veut, pour classer soi-même ;
+  les points des traits sont déplacés pour de bon (« Classer » part ensuite de ces nouvelles places).
   Une fois classés, on peut glisser un mot sur une autre case pour corriger (échange).
   Reconnaissance : modèles fabriqués + ECRITURE_AURELIO (son écriture relevée sur capture) + écritures mémorisées
   dans le navigateur (localStorage, bouton « Mémoriser » : une fois les mots classés et corrigés, chaque mot devient
@@ -54,8 +56,8 @@ body.pleinecran .plein .sortir{display:block}
   background:#fdfdfb;border:1px solid var(--trait);border-radius:12px;overflow:hidden;
 }
 #ardoise{position:absolute;left:0;top:0;width:900px;height:560px;touch-action:none;cursor:crosshair}
-body.classe #ardoise{cursor:grab}
-body.classe.glisse #ardoise{cursor:grabbing}
+body.classe #ardoise,body.deplacer #ardoise{cursor:grab}
+body.glisse #ardoise{cursor:grabbing}
 
 .message{
   position:absolute;right:26px;bottom:30px;font-size:17px;font-weight:700;letter-spacing:.04em;color:var(--gris);
@@ -67,7 +69,7 @@ body.classe.glisse #ardoise{cursor:grabbing}
 .outils button svg{width:24px;height:24px}
 .outils #btn-classer{padding:0 18px;font-size:17px;background:var(--bleu-fonce);border-color:var(--bleu-fonce);color:#fff}
 .outils #btn-etiquettes{font-size:17px;width:44px}
-.outils #btn-etiquettes[aria-pressed="true"]{background:#e6ecf8;border-color:var(--bleu-fonce);color:var(--bleu-fonce)}
+.outils #btn-deplacer[aria-pressed="true"],.outils #btn-etiquettes[aria-pressed="true"]{background:#e6ecf8;border-color:var(--bleu-fonce);color:var(--bleu-fonce)}
 </style>
 </head>
 <body>
@@ -98,6 +100,12 @@ body.classe.glisse #ardoise{cursor:grabbing}
           <div class="message" id="message" aria-live="polite"></div>
           <div class="outils">
             <button id="btn-classer" title="Classer du plus grand au plus petit (Entrée)">Classer</button>
+            <button id="btn-deplacer" title="Déplacer les mots à la main" aria-label="Déplacer les mots" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#151a2e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v18"/><path d="M3 12h18"/><path d="M9.5 5.5L12 3l2.5 2.5"/><path d="M9.5 18.5L12 21l2.5-2.5"/>
+                <path d="M5.5 9.5L3 12l2.5 2.5"/><path d="M18.5 9.5L21 12l-2.5 2.5"/>
+              </svg>
+            </button>
             <button id="btn-annuler" title="Annuler le dernier trait (Ctrl+Z)" aria-label="Annuler le dernier trait">
               <svg viewBox="0 0 24 24" fill="none" stroke="#151a2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
@@ -314,6 +322,8 @@ body.classe.glisse #ardoise{cursor:grabbing}
   const btnEffacer = document.getElementById("btn-effacer");
   const btnEtiq    = document.getElementById("btn-etiquettes");
   const btnMemo    = document.getElementById("btn-memoriser");
+  const btnDepl    = document.getElementById("btn-deplacer");
+  let deplacer = false, groupesLibres = null, porte = null;   // mode « déplacer à la main »
   const LARGE = 900, HAUT = 560;
   const ENCRE = "#151a2e", BLEU = "#1f4fa8", GRIS = "#6d7382", TRAIT = "#d9dbe1";
   const EPAISSEUR = 5;
@@ -347,23 +357,49 @@ body.classe.glisse #ardoise{cursor:grabbing}
   }
 
   /* ---------- regroupement des traits en mots ---------- */
-  function grouper(){
-    const n = traits.length;
-    if(!n) return [];
+  function hauteurType(){
     const hs = traits.map(function(t){ return t.bb.h; }).filter(function(h){ return h > 6; }).sort(function(a, b){ return a - b; });
-    const h = Math.max(14, hs.length ? hs[Math.floor(hs.length / 2)] : 20);
-    const parent = traits.map(function(_, i){ return i; });
-    function racine(i){ while(parent[i] !== i){ parent[i] = parent[parent[i]]; i = parent[i]; } return i; }
-    for(let i = 0; i < n; i++) for(let j = i + 1; j < n; j++)
-      if(ecart(traits[i].bb, traits[j].bb) < 0.6 * h) parent[racine(i)] = racine(j);
+    return Math.max(14, hs.length ? hs[Math.floor(hs.length / 2)] : 20);
+  }
+  /* mots : ceux déjà fixés (mode déplacer) restent tels quels, les autres traits sont regroupés */
+  function grouper(){
+    if(!traits.length) return [];
+    const h = hauteurType(), fixes = new Map(), libres = [];
+    traits.forEach(function(t, i){
+      if(t.mot == null){ libres.push(i); return; }
+      if(!fixes.has(t.mot)) fixes.set(t.mot, []);
+      fixes.get(t.mot).push(i);
+    });
+    const groupes = Array.from(fixes.values()).map(faireGroupe), restants = [];
+    libres.forEach(function(i){            // un trait ajouté tout près d'un mot fixé le complète
+      let best = null, bd = 0.6 * h;
+      groupes.forEach(function(g){ const d = ecart(traits[i].bb, g.bb); if(d < bd){ bd = d; best = g; } });
+      if(best){ best.ids.push(i); best.bb = unionBb(best.bb, traits[i].bb); } else restants.push(i);
+    });
+    return groupes.concat(grouperLibres(restants, Math.max(1, UNITES.length - groupes.length), h));
+  }
+  let numeroMot = 0;
+  function fixerMots(){
+    const g = grouper();
+    g.forEach(function(m){ const k = numeroMot++; m.ids.forEach(function(i){ traits[i].mot = k; }); });
+    return g;
+  }
+  function grouperLibres(ids, cible, h){
+    const n = ids.length;
+    if(!n) return [];
+    const parent = ids.slice();
+    const pos = new Map(ids.map(function(id, k){ return [id, k]; }));
+    function racine(i){ while(parent[pos.get(i)] !== i){ parent[pos.get(i)] = parent[pos.get(parent[pos.get(i)])]; i = parent[pos.get(i)]; } return i; }
+    for(let a = 0; a < n; a++) for(let c = a + 1; c < n; c++)
+      if(ecart(traits[ids[a]].bb, traits[ids[c]].bb) < 0.6 * h) parent[pos.get(racine(ids[a]))] = racine(ids[c]);
     const parRacine = new Map();
-    for(let i = 0; i < n; i++){
+    ids.forEach(function(i){
       const r = racine(i);
       if(!parRacine.has(r)) parRacine.set(r, []);
       parRacine.get(r).push(i);
-    }
+    });
     let groupes = Array.from(parRacine.values()).map(faireGroupe);
-    while(groupes.length > UNITES.length){                // trop de mots : on réunit les deux plus proches
+    while(groupes.length > cible){                        // trop de mots : on réunit les deux plus proches
       let best = Infinity, bi = 0, bj = 1;
       for(let i = 0; i < groupes.length; i++) for(let j = i + 1; j < groupes.length; j++){
         const d = ecart(groupes[i].bb, groupes[j].bb);
@@ -372,7 +408,7 @@ body.classe.glisse #ardoise{cursor:grabbing}
       const g = faireGroupe(groupes[bi].ids.concat(groupes[bj].ids));
       groupes.splice(bj, 1); groupes.splice(bi, 1, g);
     }
-    while(groupes.length < UNITES.length){                // pas assez : on coupe au plus grand blanc
+    while(groupes.length < cible){                        // pas assez : on coupe au plus grand blanc
       let best = null;
       groupes.forEach(function(g, gi){
         ["x", "y"].forEach(function(axe){
@@ -455,6 +491,10 @@ body.classe.glisse #ardoise{cursor:grabbing}
     btnAnnuler.disabled = mode !== "ecrire" || !traits.length;
     btnEffacer.disabled = !traits.length;
     btnMemo.disabled = mode !== "classe";
+    if(mode !== "ecrire" && deplacer) basculerDeplacer(false);
+    btnDepl.disabled = mode !== "ecrire" || !traits.length;
+    document.body.classList.toggle("classe", mode === "classe");
+    document.body.classList.toggle("deplacer", deplacer);
   }
 
   /* ---------- étiquettes (unités reconnues) ---------- */
@@ -527,6 +567,12 @@ body.classe.glisse #ardoise{cursor:grabbing}
       const m = deplace.get(i);
       tracer(t.pts, m ? function(p){ return {x: m.cur.x + (p.x - m.bb.x0) * m.cur.s, y: m.cur.y + (p.y - m.bb.y0) * m.cur.s}; } : identite);
     });
+    if(mode === "ecrire" && deplacer && groupesLibres && !(etiquettes && recoEcrire)){
+      ctx.save();
+      ctx.setLineDash([5, 5]); ctx.strokeStyle = "#9db0d8"; ctx.lineWidth = 1.2;
+      groupesLibres.forEach(function(g){ ctx.strokeRect(g.bb.x0 - 8, g.bb.y0 - 8, g.bb.x1 - g.bb.x0 + 16, g.bb.y1 - g.bb.y0 + 16); });
+      ctx.restore();
+    }
     if(mode === "ecrire" && etiquettes && recoEcrire){
       ctx.save();
       ctx.setLineDash([5, 5]); ctx.strokeStyle = "#9db0d8"; ctx.lineWidth = 1.2;
@@ -579,7 +625,15 @@ body.classe.glisse #ardoise{cursor:grabbing}
   ardoise.addEventListener("pointerdown", function(e){
     if(actif !== null || (e.pointerType === "mouse" && e.button !== 0)) return;
     const p = position(e);
-    if(mode === "ecrire"){
+    if(mode === "ecrire" && deplacer){
+      groupesLibres = fixerMots();
+      const g = groupesLibres.filter(function(g){
+        return p.x >= g.bb.x0 - 14 && p.x <= g.bb.x1 + 14 && p.y >= g.bb.y0 - 14 && p.y <= g.bb.y1 + 14;
+      }).pop();
+      if(!g) return;
+      porte = {g: g, x: p.x, y: p.y};
+      document.body.classList.add("glisse");
+    } else if(mode === "ecrire"){
       courant = {pts: [p], bb: null};
       traits.push(courant);
       recoEcrire = null;
@@ -603,6 +657,15 @@ body.classe.glisse #ardoise{cursor:grabbing}
       if(courant){
         const d = courant.pts[courant.pts.length - 1];
         if(Math.hypot(p.x - d.x, p.y - d.y) >= 1) courant.pts.push(p);
+      } else if(porte){
+        const dx = p.x - porte.x, dy = p.y - porte.y;
+        porte.g.ids.forEach(function(i){
+          const t = traits[i];
+          t.pts.forEach(function(q){ q.x += dx; q.y += dy; });
+          t.bb = bboxPts(t.pts);
+        });
+        porte.g.bb = {x0: porte.g.bb.x0 + dx, y0: porte.g.bb.y0 + dy, x1: porte.g.bb.x1 + dx, y1: porte.g.bb.y1 + dy, w: porte.g.bb.w, h: porte.g.bb.h};
+        porte.x = p.x; porte.y = p.y;
       } else if(glisse){
         glisse.mot.cur = {x: p.x - glisse.dx, y: p.y - glisse.dy, s: glisse.mot.cur.s};
       }
@@ -616,6 +679,11 @@ body.classe.glisse #ardoise{cursor:grabbing}
       courant.bb = bboxPts(courant.pts);
       courant = null;
       majBoutons();
+      planifierReco();
+    } else if(porte){
+      porte = null;
+      document.body.classList.remove("glisse");
+      groupesLibres = grouper();
       planifierReco();
     } else if(glisse){
       const m = glisse.mot, p = position(e);
@@ -637,16 +705,26 @@ body.classe.glisse #ardoise{cursor:grabbing}
   function annuler(){
     if(mode !== "ecrire" || !traits.length || courant) return;
     traits.pop();
+    if(deplacer) traits.length ? (groupesLibres = grouper()) : basculerDeplacer(false);
     majBoutons(); planifierReco(); besoin = true;
   }
   function effacer(){
     if(courant) return;
     traits = []; mots = []; mode = "ecrire"; recoEcrire = null;
+    if(deplacer) basculerDeplacer(false);
     animerTableau(0);
     message.textContent = "";
     majBoutons(); besoin = true;
   }
 
+  function basculerDeplacer(oui){
+    deplacer = oui;
+    btnDepl.setAttribute("aria-pressed", String(oui));
+    document.body.classList.toggle("deplacer", oui);
+    groupesLibres = oui ? fixerMots() : null;
+    besoin = true;
+  }
+  btnDepl.addEventListener("click", function(){ if(mode === "ecrire" && traits.length) basculerDeplacer(!deplacer); btnDepl.blur(); });
   btnMemo.addEventListener("click", function(){
     if(mode !== "classe") return;
     mots.forEach(function(m){
