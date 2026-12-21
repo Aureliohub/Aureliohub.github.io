@@ -106,6 +106,10 @@
   table.conj{width:100%;border-collapse:collapse;font-size:16px}
   table.conj td,table.conj th{padding:5px 6px;text-align:left;border-bottom:1px solid #eceef5}
   table.conj th{color:var(--navy)}
+  .voicebox{display:flex;gap:8px;align-items:center}
+  #voiceSel{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 10px;border:2px solid #d9dcea;border-radius:12px;background:#fafbff}
+  #voiceTest{width:46px;height:42px}
+  .vnote{font-size:13px;color:var(--mute);margin:6px 2px 0}
   .credit{font-size:12px;color:var(--mute);text-align:center;margin-top:4px}
 
   .end{background:var(--card);border-radius:var(--r);box-shadow:0 10px 30px rgba(30,42,90,.14);padding:22px 18px;text-align:center}
@@ -177,6 +181,12 @@
           <tr><td>vous</td><td>allez</td><td>faites</td></tr>
           <tr><td>ils / elles</td><td>vont</td><td>font</td></tr>
         </table>
+        <h3 style="margin-top:16px">4. La voix 🔊</h3>
+        <div class="voicebox">
+          <select id="voiceSel" aria-label="Choisir la voix"></select>
+          <button class="speak" id="voiceTest" aria-label="Tester la voix">▶︎</button>
+        </div>
+        <p class="vnote" id="voiceNote"></p>
     </div></div>
 
     <section class="end hide" id="end">
@@ -377,33 +387,59 @@ function finish() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-/* choix de la voix française la plus naturelle disponible sur l'appareil */
-let VOICE = null;
-function pickVoice() {
-  const vs = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang));
-  if (!vs.length) return;
-  const score = v => {
-    const n = v.name.toLowerCase(); let s = 0;
-    if (/natural|neural|online/.test(n)) s += 60;           // Edge / Windows : voix neuronales
-    if (/premium|enhanced|amélioré|ameliore|siri/.test(n)) s += 50; // iPhone / Mac : voix améliorées
-    if (/google/.test(n)) s += 40;                            // Chrome / Android
-    if (/denise|henri|vivienne|remy|eloise|amélie|amelie|audrey|thomas|aurélie/.test(n)) s += 10;
-    if (/fr-fr/i.test(v.lang)) s += 5;
-    if (/compact|espeak|robot/.test(n)) s -= 50;
-    if (!v.localService) s += 5;
-    return s;
-  };
-  VOICE = vs.sort((a, b) => score(b) - score(a))[0];
+/* ---------- voix ---------- */
+/* Voix choisie automatiquement : de préférence féminine et de bonne qualité.
+   L'élève peut en choisir une autre dans l'aide ; le choix est gardé sur l'appareil. */
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const FEM = /am[ée]lie|audrey|aur[ée]lie|marie|denise|[ée]lo[iï]se|vivienne|sylvie|julie|hortense|c[ée]line|l[ée]a\b|chantal|virginie|ariane|google fran/i;
+const MAS = /thomas|henri|r[ée]my|daniel|nicolas|jacques|paul|guillaume|yannick|claude|jean|antoine|fabrice|mathieu/i;
+let VOICES = [], VOICE = null;
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+function voiceScore(v) {
+  const n = v.name; let s = 0;
+  if (FEM.test(n)) s += 30; if (MAS.test(n)) s -= 30;
+  if (/natural|neural|online/i.test(n)) s += 60;                 // Edge / Windows
+  if (/premium|enhanced|am[ée]lior/i.test(n)) s += 50;            // Mac / iPhone
+  if (/google/i.test(n)) s += 40;                                  // Chrome / Android
+  if (/^fr[-_]fr/i.test(v.lang)) s += 8; else if (/^fr[-_](ch|be)/i.test(v.lang)) s += 4;
+  if (/compact|espeak|eloquence|siri/i.test(n)) s -= 40;
+  if (/grandma|grandpa|grand-m|grand-p|rocko|shelley|flo|reed|sandy/i.test(n)) s -= 80; // voix « Eloquence » d'Apple
+  return s;
 }
-if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-function speak(t) {
+function loadVoices() {
   if (!("speechSynthesis" in window)) return;
-  if (!VOICE) pickVoice();
-  speechSynthesis.cancel();
+  VOICES = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang))
+    .filter(v => !IOS || v.localService !== false)
+    .sort((a, b) => voiceScore(b) - voiceScore(a));
+  const saved = store.get("loisirs_voix");
+  VOICE = VOICES.find(v => v.voiceURI === saved) || VOICES[0] || null;
+  const sel = $("voiceSel");
+  sel.innerHTML = VOICES.length
+    ? VOICES.map(v => `<option value="${v.voiceURI.replace(/"/g, "&quot;")}">${v.name.replace(/</g, "&lt;")}${FEM.test(v.name) ? " ♀" : MAS.test(v.name) ? " ♂" : ""}</option>`).join("")
+    : "<option>Voix française par défaut</option>";
+  if (VOICE) sel.value = VOICE.voiceURI;
+  $("voiceNote").textContent = IOS
+    ? "Pas de son ? Vérifie que l'iPhone n'est pas en mode silencieux et que le volume est monté."
+    : "Pour une voix plus naturelle, installe une voix française « améliorée » ou « premium » dans les réglages de l'ordinateur.";
+}
+function speak(t, retry) {
+  if (!("speechSynthesis" in window)) return;
+  const ss = speechSynthesis;
+  if (ss.speaking || ss.pending) ss.cancel();
   const u = new SpeechSynthesisUtterance(t);
-  u.lang = VOICE ? VOICE.lang : "fr-FR"; if (VOICE) u.voice = VOICE;
-  u.rate = 0.92; u.pitch = 1;
-  speechSynthesis.speak(u);
+  u.lang = "fr-FR";
+  if (VOICE && !retry) { try { u.voice = VOICE; u.lang = VOICE.lang; } catch (e) {} }
+  u.rate = 0.9; u.pitch = 1; u.volume = 1;
+  u.onerror = e => { if (!retry && e.error !== "interrupted" && e.error !== "canceled") speak(t, true); };
+  ss.speak(u);
+  if (ss.paused) ss.resume();
+}
+if ("speechSynthesis" in window) {
+  loadVoices();
+  speechSynthesis.addEventListener ? speechSynthesis.addEventListener("voiceschanged", loadVoices) : (speechSynthesis.onvoiceschanged = loadVoices);
+  $("voiceSel").onchange = e => { VOICE = VOICES.find(v => v.voiceURI === e.target.value) || VOICE; if (VOICE) store.set("loisirs_voix", VOICE.voiceURI); };
+  $("voiceTest").onclick = () => speak("Elle va à la piscine. Nous faisons du vélo.");
 }
 
 /* ---------- événements ---------- */
