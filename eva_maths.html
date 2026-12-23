@@ -8,8 +8,16 @@ générant des exercices de mathématiques pour adultes (programme PAI, Suisse).
 Product owner : Aurelio (Onex/Genève). Répondre en FRANÇAIS.
 
 ───────────────────────────────────────────────────────────────────────────────
-0. OÙ ON EN EST (v583, 23.12.2026) — à lire en premier
+0. OÙ ON EN EST (v584, 23.12.2026) — à lire en premier
 ───────────────────────────────────────────────────────────────────────────────
+v584 — INSTRUMENTS : LIGNE DES ANGLES (demandes d'Aurelio, 23.12 : « même
+police que l'énoncé », « aligner sous la consigne », « supprime le segment de
+contrôle »). La ligne quitte le dessin (un SVG photographié perd Nunito) et
+devient du HTML : ex._instrAngles { noms, valeurs }, contenuAngles,
+ligneAnglesHtml ; elle commence sous le premier mot de la consigne. Trait
+témoin de 5 cm (v582-v583) SUPPRIMÉ — ne pas le remettre.
+ · Reporté dans revision.html (584-R).
+
 v583 — INSTRUMENTS : TROIS RETOUCHES (demandes d'Aurelio, 23.12).
  · Parallélogramme : « à l'aide du compas » dans la consigne.
  · Ligne « Mesure les angles » juste SOUS l'énoncé, au-dessus du tracé (et non
@@ -5766,9 +5774,12 @@ ainsi (une remarque prise pour une consigne, une sélection ambiguë).
     width: 224px;
     max-width: 82%;
   }
-  /* Instruments, polygone et triangle (v579) : à l'écran le cadre vide se replie
-     sur la ligne « Mesure les angles » ; pleine largeur pour qu'elle reste lisible. */
-  .multi-grid .prop-fig-pic:has(svg[data-angles]) { width: 660px; max-width: 100%; }
+  /* Instruments, polygone et triangle (v584) : à l'écran, la ligne « Mesure les
+     angles » remplace le cadre de tracé, vide. Le PDF retire la ligne d'écran,
+     et le cadre réapparaît. */
+  .instr-angles-ecran { font-size: 14px; font-weight: 600; color: #6B7280; }
+  .instr-angles-ecran + svg { display: none !important; }
+  .multi-grid .prop-fig-pic:has(.instr-angles-ecran) { width: 660px; max-width: 100%; }
   /* prop-figures : exercice compact en hauteur. */
   .multi-grid-propfig { gap: 2px 28px; margin-top: 2px; }
   .exo-propfig .exercise-header { margin-bottom: 2px; }
@@ -22277,7 +22288,7 @@ const ICONE_ENSEIGNANT = '<svg viewBox="0 0 24 24" width="21" height="21" fill="
 const ICONE_PDF = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJkAAACUCAMAAAC3HHtWAAAAk1BMVEXi5ef////xVkKwt73K0dji6OrxW0jyUDnG2eHlzczmgnrV2t/x8/T19vbxUTzwTDX4u7Xnvr28wsf+8/L84N3yYlD1jID1hXf1kYb4q6L4t7D96ujwQib1mY7++Pf70c3zcWHxSC/zeGn3pJv6ysX72dXy2Nbj1dXtgnfyaFf3sKj6w73UubvV4ebco6HkioPitLFLhhsqAAAElUlEQVR4nO3ca5eaOhQG4ICOtHUa7AAqIgiIbdVezv//dUcS7tlAXIYkq4v308xCzeNOCAEVZAzmKxKWj8Xi4324tVbQyGahsqdow7J3wbLFgp82LHsTLuOv2rBMIKyQ8dMGZQLHfyXjpsmX8dIUyDhpKmR8NCUyLpoa2eLjq64yjqqpko1XTZlstGrqZGM0hbIRmkrZME2pbJCmVjZEUywboKmW9dOUy3qnXPWyvqppIOupmg4yuGpayMCq6SGDqiZPthySAVWTJ1sPytiqyZMNdydbNYmykaJ1aRJlY0Xr0GTKnqNJlY3sn22aXBlaL4fr1qBJlpEsB/KmVDZEUywboKmW9dOUy3pp6mV9NA1kPTQdZDBNCxlI00MG0TSRATRdZCxNGxlD00fWpWkkQ/rKkL4ypK8M6StD+sqQvjKkrwzpK0P6ypC+MqSvDOkrQ/rKkL6ytbYyVF+tnWWiZW8T5jlZ4Lby/fN0+YFAGyxzw9hbyUoc/oBooOxi2tiUFmybEA2SRaklz5XH/slZs5PEgtGsPrNFg2R3W7YMf+OTbWbZLJtls2yWzbJWrORYJklaaxFs2WUsiznm1htpoIPySzK8PQVl3Oyc1gQrDX3/nMc/h/t0lbTb3vqthDGwkHlFhneO0YyTXYtHWdvWFsc9xA3b6m504nhs1V6R2QemhT192OrS3WJs4rLx7hvKcz8KlVkbpoWI9ovnMlsMN4ULSnJIJpA5gUNStL+qZRFN+RLBDvfJgpXY3qSy2zXOs/MpIbRLWeT/3OYJb0UFL7R9KnMOdXzRewCV+TYmsa8BKdqxku3oFsvGu4C+SFLL3MakwU4rgmTlv/u8ak5emEJWVcKOadmuuJYBmKlkmHpiQGZaMenrg61EZppknso9jMw8khnG9fSTWWletCjF9TizHnmMwsdInFqG6S4A9mY5keR7LpUFYRX4JFugLPHzf6OK0ZatTuWDmfnM2UO012XnI931zTMZ5KfGrNFsEGdkF0igmdaJgQ59XZaFZE1xO9GZlrx/QGYS2Q2UGdtJZO3c6+NmZ5yRg/wZ6k3j4rEvLlrm0h2NlRW7R17R4uh0qnIA1kCCZVF2pW2wMjvMH+BcG7MGmTbywBfmBMqcU2gWbQDzGSnZhfwpa6Y9nWn2qVm9d0ZGZxQyzOTJzkfaJc0+6cjwMSQ7bmRLrZkPbClkCSZoHG+iumQayIzs9lgV3g73YqYzsuJp6mWdXK7N1baMccYpy7xi2EmQ2ed8C3Q4Zs/qorA6CcFpLhu9WP7a1YNNFB3AdULqRjXKcU/bY+P5OHQiN51UhnG6gz/AsLxdndSz2s+249119IOPF68F9axHyZY6TzxNmGzCzLJZNstm2TSyTPpnwh7nZ8KBbBiOGVfPdw9u7DXeSWHHX785ZVGYJNV52ORJ8J/lmlP2WOv54b6VL5Pl73/LT0/Iunn/NF3yLzXyjjNAxvzkQWy0lQEwPWTAKOOXrScM5PoXvrM3y2bZLJtls+zfk3He90Do3TnFykTe0ZQr9Q8XRmTSi9a4zcyITOQNap+Djckk92fzbin/A8PQxx30Ei25AAAAAElFTkSuQmCC';
 
 // Numéro de version, affiché en pied de menu.
-const APP_VERSION = '583';
+const APP_VERSION = '584';
 
 const DOMAINS = [
   {
@@ -23204,6 +23215,28 @@ INSTR.pxCm = 794 / 210 * 10;
 // page qui revient à la figure : le dessin est centré DANS le cadre, si bien que
 // son placement sur la page ne dépend plus d'aucun calcul de mise en page – et
 // que l'énoncé et le corrigé se superposent exactement.
+// Ligne « Mesure les angles : Â = …… » (v584). En HTML et non dans le dessin :
+// le texte d'un SVG photographié perd la police de la page. Même police, même
+// taille et même gris que la consigne.
+function contenuAngles(a) {
+  // Chapeau SANS viewBox : tightenPropFigures le recadrerait à l'écran.
+  const nom = n => `<span style="display:inline-block; line-height:1; text-align:center;"><svg width="10" height="5" style="display:block; width:10px; height:5px; margin:0 auto 1px;"><polyline points="1,4.2 5,0.9 9,4.2" fill="none" stroke="#6B7280" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>${n}</span>`;
+  return 'Mesure les angles :' + a.noms.map((n, i) => {
+    const v = a.valeurs && a.valeurs[i];
+    return `<span style="display:inline-block; white-space:nowrap; margin-left:20px;">${nom(n)} ${v
+      ? `<span style="color:#16A34A; font-weight:700;">${v.exact ? '=' : '≈'} ${v.deg}°</span>` : '= …………'}</span>`;
+  }).join('');
+}
+const tailleConsigneInstr = ex => (ex._instrConsigne || '').length > 78 ? 13 : 14;
+// Au PDF, la ligne commence exactement sous la consigne : le « Exercice N. – »
+// qui la précède est répété, invisible (renuméroté comme le vrai en série).
+function ligneAnglesHtml(ex, n, avecValeurs) {
+  const a = ex._instrAngles, t = tailleConsigneInstr(ex);
+  return `<div class="instr-angles-pdf" style="height:40px; line-height:30px; margin:0; padding:0; white-space:nowrap; font-size:${t}px; font-weight:600; color:#6B7280;">`
+    + `<span style="visibility:hidden; font-size:13px; font-weight:800; letter-spacing:0.04em; text-transform:uppercase;">Exercice ${n}. </span><span style="visibility:hidden;">– </span>`
+    + `${contenuAngles({ noms: a.noms, valeurs: avecValeurs ? a.valeurs : null })}</div>`;
+}
+
 function genInstrumentsExo(kind, consigne, hCadre) {
   const HC = hCadre || 420;
   const R = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
@@ -23215,7 +23248,9 @@ function genInstrumentsExo(kind, consigne, hCadre) {
   // Les cadres sont exprimés en PIXELS D'IMPRESSION (1 unité = 1 px sur la
   // page) : la figure est rendue à la taille de son cadre, à l'énoncé comme au
   // corrigé, sans facteur d'échelle à suivre.
-  const wrap = (w, h, body, dx, dy, fixe) => `<div class="perim-figure"><svg viewBox="0 0 ${w} ${h}" data-recadre="1"${/Mesure les angles/.test(fixe || '') ? ' data-angles="1"' : ''} data-echelle1="1" style="width:100%;max-width:100%;height:auto;display:block;"><g transform="translate(${f(dx || 0)} ${f(dy || 0)})">${body}</g>${fixe || ''}</svg></div>`;
+  // `angles` : à l'écran, la ligne à compléter remplace le cadre vide ; le PDF
+  // retire ce bloc et écrit la sienne sous l'énoncé.
+  const wrap = (w, h, body, dx, dy, angles) => `<div class="perim-figure">${angles ? `<div class="instr-angles-ecran">${contenuAngles(angles)}</div>` : ''}<svg viewBox="0 0 ${w} ${h}" data-recadre="1" data-echelle1="1" style="width:100%;max-width:100%;height:auto;display:block;"><g transform="translate(${f(dx || 0)} ${f(dy || 0)})">${body}</g></svg></div>`;
   const seg = (x1, y1, x2, y2, col, w) => `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${col || TRAIT}" stroke-width="${w || 1.8}" stroke-linecap="round"/>`;
   const croix = (x, y, col) => {
     const s = 6;
@@ -23512,42 +23547,14 @@ function genInstrumentsExo(kind, consigne, hCadre) {
     const pts = [[cx - r, cy - r], [cx + r, cy + r]];
     const [dx, dy] = centrage(W, H, pts);
     return {
-      fig: wrap(W, H, base, dx, dy), sol: wrap(W, H, sol, dx, dy, temoin()), answer: '',
+      fig: wrap(W, H, base, dx, dy), sol: wrap(W, H, sol, dx, dy), answer: '',
       consigne: `Trace un cercle de diamètre ${d} cm.`
     };
   }
 
-  // Trait témoin de 5 cm au corrigé des figures à l'échelle 1 (v582) : il dit
-  // si l'imprimante ou le navigateur a réduit la page.
-  const temoin = () => {
-    // Vertical, le long du bord droit : en bas à gauche, il touchait les grands triangles.
-    const x = 654, y1 = HC - 8, y0 = y1 - 5 * INSTR.pxCm, g = '#6B7280';
-    return seg(x, y0, x, y1, g, 1.2) + seg(x - 4, y0, x + 4, y0, g, 1.2) + seg(x - 4, y1, x + 4, y1, g, 1.2)
-      + `<text transform="translate(${x - 9} ${f(y1)}) rotate(-90)" font-size="11" font-weight="600" fill="${g}">Contrôle : 5 cm une fois imprimé</text>`;
-  };
-  // Ligne « Mesure les angles : Â = …… » en HAUT du cadre, juste sous l'énoncé
-  // (v583 ; au bas du cadre de la v579 à la v582). Elle vit DANS
-  // le dessin : toutes les sorties la reprennent sans traitement, et le corrigé
-  // la remplit exactement au même endroit. `valeurs` nul → pointillés.
-  const LIGNE_ANGLES = 40;                 // hauteur réservée au-dessus du tracé
-  const ligneAngles = (noms, valeurs) => {
-    const y = 20;
-    const t = (x, c, col, w, sz) => `<text x="${f(x)}" y="${f(y)}" font-size="${sz || 15}" font-weight="${w}" text-anchor="start" fill="${col}">${c}</text>`;
-    let out = t(0, 'Mesure les angles :', TRAIT, 600);
-    noms.forEach((n, i) => {
-      const x = 170 + i * 118;
-      out += `<polyline points="${x + 1},${y - 14} ${x + 6},${y - 18} ${x + 11},${y - 14}" fill="none" stroke="${TRAIT}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`
-        + `<text x="${x + 6}" y="${y}" font-size="15" font-weight="700" text-anchor="middle" fill="${TRAIT}">${n}</text>`;
-      if (valeurs) {
-        const v = valeurs[i];
-        out += t(x + 18, `${v.exact ? '=' : '≈'} ${v.deg}°`, SOL, 700);
-      } else {
-        out += t(x + 18, '=', TRAIT, 600)
-          + `<line x1="${x + 34}" y1="${y}" x2="${x + 88}" y2="${y}" stroke="#6B7280" stroke-width="1.2" stroke-dasharray="1.5 3"/>`;
-      }
-    });
-    return out;
-  };
+  // Hauteur réservée sous l'énoncé pour la ligne « Mesure les angles », écrite
+  // en HTML par ligneAnglesHtml (v584) : le tracé dispose du reste du cadre.
+  const LIGNE_ANGLES = 40;
   // Trois angles arrondis au degré dont la somme fait TOUJOURS 180° ; deux
   // angles égaux le restent après l'arrondi (l'écart va au troisième).
   const anglesTriangle = (vals) => {
@@ -23623,8 +23630,8 @@ function genInstrumentsExo(kind, consigne, hCadre) {
     const dA = Math.round(angA), exact = Math.abs(angA - dA) < 1e-6;
     const angles = [dA, 180 - dA, dA, 180 - dA].map(deg => ({ deg, exact }));
     const [dx, dy] = centrage(W, H, pts);
-    return { fig: wrap(W, HC, '', dx, dy + LIGNE_ANGLES, ligneAngles(noms)),
-             sol: wrap(W, HC, sol, dx, dy + LIGNE_ANGLES, ligneAngles(noms, angles) + temoin()), answer: '', consigne };
+    return { fig: wrap(W, H, '', dx, dy, { noms }),
+             sol: wrap(W, H, sol, dx, dy), angles: { noms, valeurs: angles }, answer: '', consigne };
   }
 
   // --- Carré, rectangle ou triangle rectangle construits sur un côté donné.
@@ -23679,13 +23686,13 @@ function genInstrumentsExo(kind, consigne, hCadre) {
     const pts = [...boite(ax - 14, ay, 12, 14), ...boite(bx + 14, by, 12, 14), ...ptsSol];
     const [dx, dy] = centrage(W, H, pts);
     if (type !== 'triangle') {
-      return { fig: wrap(W, H, base, dx, dy), sol: wrap(W, H, sol, dx, dy, temoin()), answer: '', consigne };
+      return { fig: wrap(W, H, base, dx, dy), sol: wrap(W, H, sol, dx, dy), answer: '', consigne };
     }
     const noms = ['A', 'B', 'C'];
     const aA = Math.atan2(b, a) / D;
     const angles = anglesTriangle([aA, 90, 90 - aA]);
-    return { fig: wrap(W, HC, base, dx, dy + LIGNE_ANGLES, ligneAngles(noms)),
-             sol: wrap(W, HC, sol, dx, dy + LIGNE_ANGLES, ligneAngles(noms, angles) + temoin()), answer: '', consigne };
+    return { fig: wrap(W, H, base, dx, dy, { noms }),
+             sol: wrap(W, H, sol, dx, dy), angles: { noms, valeurs: angles }, answer: '', consigne };
   }
 
   // --- Triangle au compas : le côté AB est donné, les deux autres longueurs
@@ -23746,8 +23753,8 @@ function genInstrumentsExo(kind, consigne, hCadre) {
     // Al-Kashi sur les longueurs de la consigne.
     const alk = (u, v, opp) => Math.acos((u * u + v * v - opp * opp) / (2 * u * v)) / D;
     const angles = anglesTriangle([alk(base_cm, ac, bc), alk(base_cm, bc, ac), alk(ac, bc, base_cm)]);
-    return { fig: wrap(W, HC, base, dx, dy + LIGNE_ANGLES, ligneAngles(noms)),
-             sol: wrap(W, HC, sol, dx, dy + LIGNE_ANGLES, ligneAngles(noms, angles) + temoin()), answer: '', consigne };
+    return { fig: wrap(W, H, base, dx, dy, { noms }),
+             sol: wrap(W, H, sol, dx, dy), angles: { noms, valeurs: angles }, answer: '', consigne };
   }
 
   const plans = {
@@ -23764,10 +23771,11 @@ function genInstrumentsExo(kind, consigne, hCadre) {
   const plan = plans[kind];
   if (!Array.isArray(plan)) return null;
 
-  let consigneTiree = '';
+  let consigneTiree = '', anglesTires = null;
   const questions = plan.map((fab, i) => {
     const q = fab();
     if (q.consigne && !consigneTiree) consigneTiree = q.consigne;
+    if (q.angles) anglesTires = q.angles;
     return {
       label: plan.length > 1 ? `${String.fromCharCode(97 + i)})` : '',
       text: '',
@@ -23781,7 +23789,8 @@ function genInstrumentsExo(kind, consigne, hCadre) {
     };
   });
   return { multi: true, intro: '', questions, _instrKind: kind,
-           _instrConsigne: consigneTiree || consigne || '' };
+           _instrConsigne: consigneTiree || consigne || '',
+           ...(anglesTires ? { _instrAngles: anglesTires } : {}) };
 }
 
 // ========================================
@@ -38354,6 +38363,9 @@ async function downloadPdf(opts) {
         exoDiv.style.cssText = ex._instrSerie
           ? 'margin:0 0 8px 0; padding:0; box-sizing:border-box;'
           : `height:${solo ? INSTR.utile : INSTR.trancheDouble}px; margin:0; padding:0; box-sizing:border-box; overflow:hidden;`;
+        // Ligne d'écran retirée AVANT toute mesure : tant qu'elle est là, le cadre
+        // de tracé est masqué et sa place serait perdue au PDF.
+        exoDiv.querySelectorAll('.instr-angles-ecran').forEach(n => n.remove());
         const numDiv0 = exoDiv.querySelector('.exercise-num');
         if (numDiv0) numDiv0.style.cssText += `;height:${INSTR.titre}px; line-height:${INSTR.titre}px; margin:0; padding:0;`;
         exoDiv.querySelectorAll('.prop-fig-item').forEach(item => {
@@ -38581,7 +38593,12 @@ async function downloadPdf(opts) {
       } else if (found.sub.id === 'instruments') {
         const numDiv = dom.querySelector('.exercise-num');
         if (numDiv && ex._instrConsigne) {
-          numDiv.innerHTML = `Exercice ${idx + 1}. <span style="color:#6B7280; font-weight:600; font-size:${ex._instrConsigne.length > 78 ? 13 : 14}px; text-transform:none; letter-spacing:0;">– ${ex._instrConsigne}</span>`;
+          numDiv.innerHTML = `Exercice ${idx + 1}. <span style="color:#6B7280; font-weight:600; font-size:${tailleConsigneInstr(ex)}px; text-transform:none; letter-spacing:0;">– ${ex._instrConsigne}</span>`;
+          if (ex._instrAngles) {
+            const tete = numDiv.closest('.exercise-header') || numDiv;
+            tete.style.marginBottom = '0';
+            tete.insertAdjacentHTML('afterend', ligneAnglesHtml(ex, idx + 1, false));
+          }
         }
       } else if (found.sub.id === 'perim-aire') {
         // Libellés spécifiques : « Calcule le périmètre et l'aire de ces
@@ -38838,6 +38855,7 @@ async function downloadPdf(opts) {
           ? 'margin:0 0 8px 0; padding:0; box-sizing:border-box;'
           : `height:${solo ? INSTR.utile : INSTR.trancheDouble}px; margin:0; padding:0; box-sizing:border-box; overflow:hidden;`;
         inner = `<div style="height:${INSTR.titre}px; line-height:${INSTR.titre}px; margin:0; padding:0; font-size:15px; font-weight:800;">Exercice ${exIdx + 1}.</div>`;
+        if (ex._instrAngles) inner += ligneAnglesHtml(ex, exIdx + 1, true);
         inner += `<div style="margin:${INSTR.sousTitre}px 0 0 0; padding:0;">`;
         ex.questions.forEach(q => {
           const tete = (q.label || q.answer)
