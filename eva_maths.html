@@ -8,8 +8,19 @@ générant des exercices de mathématiques pour adultes (programme PAI, Suisse).
 Product owner : Aurelio (Onex/Genève). Répondre en FRANÇAIS.
 
 ───────────────────────────────────────────────────────────────────────────────
-0. OÙ ON EN EST (v578, 17.12.2026) — à lire en premier
+0. OÙ ON EN EST (v579, 23.12.2026) — à lire en premier
 ───────────────────────────────────────────────────────────────────────────────
+v579 — INSTRUMENTS, POLYGONE ET TRIANGLE : MESURE DES ANGLES (demande
+d'Aurelio, 23.12 : « ajouter dans les exercices de ce type la mesure des angles
+de la figure tracée »). Sous la place du tracé, une ligne « Mesure les
+angles : Â = …… B̂ = …… Ĉ = …… » (et D̂ pour carré et rectangle).
+ · Dessinée DANS la figure (ligneAngles, 40 px pris au bas du cadre) : série,
+   aperçu et PDF du sous-domaine la reprennent, hauteurs de page inchangées.
+   La consigne du titre n'est pas allongée : elle passerait à la ligne.
+ · Corrigé : valeurs en vert, au degré, somme toujours 180° (anglesTriangle),
+   « = » si la valeur est exacte, « ≈ » sinon.
+ · Reporté dans revision.html (579-R).
+
 v578 — COMPARER : DÉCIMAUX MOINS SIMPLES (demande d'Aurelio, 17.12 : « 0,28 /
 0,2 trop simple ; plutôt 0,18 < 0,2 et 1,3 > 1,25 ; pas de comparaison entre
 1,… et 0,… »). Deux décimaux ont toujours un nombre de décimales différent,
@@ -5719,6 +5730,9 @@ ainsi (une remarque prise pour une consigne, une sélection ambiguë).
     width: 224px;
     max-width: 82%;
   }
+  /* Instruments, polygone et triangle (v579) : à l'écran le cadre vide se replie
+     sur la ligne « Mesure les angles » ; pleine largeur pour qu'elle reste lisible. */
+  .multi-grid .prop-fig-pic:has(svg[data-angles]) { width: 660px; max-width: 100%; }
   /* prop-figures : exercice compact en hauteur. */
   .multi-grid-propfig { gap: 2px 28px; margin-top: 2px; }
   .exo-propfig .exercise-header { margin-bottom: 2px; }
@@ -22227,7 +22241,7 @@ const ICONE_ENSEIGNANT = '<svg viewBox="0 0 24 24" width="21" height="21" fill="
 const ICONE_PDF = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJkAAACUCAMAAAC3HHtWAAAAk1BMVEXi5ef////xVkKwt73K0dji6OrxW0jyUDnG2eHlzczmgnrV2t/x8/T19vbxUTzwTDX4u7Xnvr28wsf+8/L84N3yYlD1jID1hXf1kYb4q6L4t7D96ujwQib1mY7++Pf70c3zcWHxSC/zeGn3pJv6ysX72dXy2Nbj1dXtgnfyaFf3sKj6w73UubvV4ebco6HkioPitLFLhhsqAAAElUlEQVR4nO3ca5eaOhQG4ICOtHUa7AAqIgiIbdVezv//dUcS7tlAXIYkq4v308xCzeNOCAEVZAzmKxKWj8Xi4324tVbQyGahsqdow7J3wbLFgp82LHsTLuOv2rBMIKyQ8dMGZQLHfyXjpsmX8dIUyDhpKmR8NCUyLpoa2eLjq64yjqqpko1XTZlstGrqZGM0hbIRmkrZME2pbJCmVjZEUywboKmW9dOUy3qnXPWyvqppIOupmg4yuGpayMCq6SGDqiZPthySAVWTJ1sPytiqyZMNdydbNYmykaJ1aRJlY0Xr0GTKnqNJlY3sn22aXBlaL4fr1qBJlpEsB/KmVDZEUywboKmW9dOUy3pp6mV9NA1kPTQdZDBNCxlI00MG0TSRATRdZCxNGxlD00fWpWkkQ/rKkL4ypK8M6StD+sqQvjKkrwzpK0P6ypC+MqSvDOkrQ/rKkL6ytbYyVF+tnWWiZW8T5jlZ4Lby/fN0+YFAGyxzw9hbyUoc/oBooOxi2tiUFmybEA2SRaklz5XH/slZs5PEgtGsPrNFg2R3W7YMf+OTbWbZLJtls2yWzbJWrORYJklaaxFs2WUsiznm1htpoIPySzK8PQVl3Oyc1gQrDX3/nMc/h/t0lbTb3vqthDGwkHlFhneO0YyTXYtHWdvWFsc9xA3b6m504nhs1V6R2QemhT192OrS3WJs4rLx7hvKcz8KlVkbpoWI9ovnMlsMN4ULSnJIJpA5gUNStL+qZRFN+RLBDvfJgpXY3qSy2zXOs/MpIbRLWeT/3OYJb0UFL7R9KnMOdXzRewCV+TYmsa8BKdqxku3oFsvGu4C+SFLL3MakwU4rgmTlv/u8ak5emEJWVcKOadmuuJYBmKlkmHpiQGZaMenrg61EZppknso9jMw8khnG9fSTWWletCjF9TizHnmMwsdInFqG6S4A9mY5keR7LpUFYRX4JFugLPHzf6OK0ZatTuWDmfnM2UO012XnI931zTMZ5KfGrNFsEGdkF0igmdaJgQ59XZaFZE1xO9GZlrx/QGYS2Q2UGdtJZO3c6+NmZ5yRg/wZ6k3j4rEvLlrm0h2NlRW7R17R4uh0qnIA1kCCZVF2pW2wMjvMH+BcG7MGmTbywBfmBMqcU2gWbQDzGSnZhfwpa6Y9nWn2qVm9d0ZGZxQyzOTJzkfaJc0+6cjwMSQ7bmRLrZkPbClkCSZoHG+iumQayIzs9lgV3g73YqYzsuJp6mWdXK7N1baMccYpy7xi2EmQ2ed8C3Q4Zs/qorA6CcFpLhu9WP7a1YNNFB3AdULqRjXKcU/bY+P5OHQiN51UhnG6gz/AsLxdndSz2s+249119IOPF68F9axHyZY6TzxNmGzCzLJZNstm2TSyTPpnwh7nZ8KBbBiOGVfPdw9u7DXeSWHHX785ZVGYJNV52ORJ8J/lmlP2WOv54b6VL5Pl73/LT0/Iunn/NF3yLzXyjjNAxvzkQWy0lQEwPWTAKOOXrScM5PoXvrM3y2bZLJtls+zfk3He90Do3TnFykTe0ZQr9Q8XRmTSi9a4zcyITOQNap+Djckk92fzbin/A8PQxx30Ei25AAAAAElFTkSuQmCC';
 
 // Numéro de version, affiché en pied de menu.
-const APP_VERSION = '578';
+const APP_VERSION = '579';
 
 const DOMAINS = [
   {
@@ -23165,7 +23179,7 @@ function genInstrumentsExo(kind, consigne, hCadre) {
   // Les cadres sont exprimés en PIXELS D'IMPRESSION (1 unité = 1 px sur la
   // page) : la figure est rendue à la taille de son cadre, à l'énoncé comme au
   // corrigé, sans facteur d'échelle à suivre.
-  const wrap = (w, h, body, dx, dy) => `<div class="perim-figure"><svg viewBox="0 0 ${w} ${h}" data-recadre="1" style="width:100%;max-width:100%;height:auto;display:block;"><g transform="translate(${f(dx || 0)} ${f(dy || 0)})">${body}</g></svg></div>`;
+  const wrap = (w, h, body, dx, dy, fixe) => `<div class="perim-figure"><svg viewBox="0 0 ${w} ${h}" data-recadre="1"${fixe ? ' data-angles="1"' : ''} style="width:100%;max-width:100%;height:auto;display:block;"><g transform="translate(${f(dx || 0)} ${f(dy || 0)})">${body}</g>${fixe || ''}</svg></div>`;
   const seg = (x1, y1, x2, y2, col, w) => `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${col || TRAIT}" stroke-width="${w || 1.8}" stroke-linecap="round"/>`;
   const croix = (x, y, col) => {
     const s = 6;
@@ -23467,11 +23481,53 @@ function genInstrumentsExo(kind, consigne, hCadre) {
     };
   }
 
+  // Ligne « Mesure les angles : Â = …… » au bas du cadre (v579). Elle vit DANS
+  // le dessin : toutes les sorties la reprennent sans traitement, et le corrigé
+  // la remplit exactement au même endroit. `valeurs` nul → pointillés.
+  const LIGNE_ANGLES = 40;                 // hauteur réservée sous le tracé
+  const ligneAngles = (H, noms, valeurs) => {
+    const y = H - 12;
+    const t = (x, c, col, w, sz) => `<text x="${f(x)}" y="${f(y)}" font-size="${sz || 15}" font-weight="${w}" text-anchor="start" fill="${col}">${c}</text>`;
+    let out = t(0, 'Mesure les angles :', TRAIT, 600);
+    noms.forEach((n, i) => {
+      const x = 170 + i * 118;
+      out += `<polyline points="${x + 1},${y - 14} ${x + 6},${y - 18} ${x + 11},${y - 14}" fill="none" stroke="${TRAIT}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`
+        + `<text x="${x + 6}" y="${y}" font-size="15" font-weight="700" text-anchor="middle" fill="${TRAIT}">${n}</text>`;
+      if (valeurs) {
+        const v = valeurs[i];
+        out += t(x + 18, `${v.exact ? '=' : '≈'} ${v.deg}°`, SOL, 700);
+      } else {
+        out += t(x + 18, '=', TRAIT, 600)
+          + `<line x1="${x + 34}" y1="${y}" x2="${x + 88}" y2="${y}" stroke="#6B7280" stroke-width="1.2" stroke-dasharray="1.5 3"/>`;
+      }
+    });
+    return out;
+  };
+  // Trois angles arrondis au degré dont la somme fait TOUJOURS 180° ; deux
+  // angles égaux le restent après l'arrondi (l'écart va au troisième).
+  const anglesTriangle = (vals) => {
+    const exact = vals.map(v => Math.abs(v - Math.round(v)) < 1e-6);
+    const deg = vals.map(v => Math.round(v));
+    const reste = 180 - deg[0] - deg[1] - deg[2];
+    if (reste) {
+      const paire = [[0, 1, 2], [0, 2, 1], [1, 2, 0]].find(p => Math.abs(vals[p[0]] - vals[p[1]]) < 1e-6);
+      let k;
+      if (paire) k = paire[2];
+      else {
+        // Celui que l'arrondi a le plus éloigné, dans le sens de l'écart.
+        k = [0, 1, 2].filter(i => !exact[i])
+          .sort((i, j) => reste * ((vals[j] - deg[j]) - (vals[i] - deg[i])))[0];
+      }
+      deg[k] += reste;
+    }
+    return deg.map((d, i) => ({ deg: d, exact: exact[i] }));
+  };
+
   // --- Carré, rectangle ou triangle rectangle construits sur un côté donné.
   // Le segment de départ est tracé à l'échelle 1 : l'élève reporte les mesures
   // au double décimètre et pose l'équerre sur ce segment.
   function polygoneEquerre() {
-    const W = 660, H = HC;
+    const W = 660, H = HC - LIGNE_ANGLES;    // le bas du cadre : les angles
     const K = INSTR.pxCm;
     const type = choice(['carre', 'rectangle', 'triangle']);
     const th = R(-5, 5);                     // base presque horizontale
@@ -23514,13 +23570,18 @@ function genInstrumentsExo(kind, consigne, hCadre) {
     }
     const pts = [...boite(ax - 14, ay, 12, 14), ...boite(bx + 14, by, 12, 14), ...ptsSol];
     const [dx, dy] = centrage(W, H, pts);
-    return { fig: wrap(W, H, base, dx, dy), sol: wrap(W, H, sol, dx, dy), answer: '', consigne };
+    const noms = type === 'triangle' ? ['A', 'B', 'C'] : ['A', 'B', 'C', 'D'];
+    const aA = Math.atan2(b, a) / D;
+    const angles = type === 'triangle' ? anglesTriangle([aA, 90, 90 - aA])
+                                       : noms.map(() => ({ deg: 90, exact: true }));
+    return { fig: wrap(W, HC, base, dx, dy, ligneAngles(HC, noms)),
+             sol: wrap(W, HC, sol, dx, dy, ligneAngles(HC, noms, angles)), answer: '', consigne };
   }
 
   // --- Triangle au compas : le côté AB est donné, les deux autres longueurs
   // sont dans la consigne. Le corrigé montre les deux arcs qui se croisent en C.
   function triangleCompas() {
-    const W = 660, H = HC;
+    const W = 660, H = HC - LIGNE_ANGLES;    // le bas du cadre : les angles
     const K = INSTR.pxCm;
     const type = choice(['quelconque', 'isocele', 'equilateral']);
     let base_cm, ac, bc;
@@ -23571,7 +23632,12 @@ function genInstrumentsExo(kind, consigne, hCadre) {
       : type === 'isocele'
       ? `Trace le triangle isocèle ABC tel que AB = ${nb(base_cm)} cm et AC = BC = ${nb(ac)} cm, au compas.`
       : `Trace le triangle ABC tel que AB = ${nb(base_cm)} cm, AC = ${nb(ac)} cm et BC = ${nb(bc)} cm, au compas.`;
-    return { fig: wrap(W, H, base, dx, dy), sol: wrap(W, H, sol, dx, dy), answer: '', consigne };
+    const noms = ['A', 'B', 'C'];
+    // Al-Kashi sur les longueurs de la consigne.
+    const alk = (u, v, opp) => Math.acos((u * u + v * v - opp * opp) / (2 * u * v)) / D;
+    const angles = anglesTriangle([alk(base_cm, ac, bc), alk(base_cm, bc, ac), alk(ac, bc, base_cm)]);
+    return { fig: wrap(W, HC, base, dx, dy, ligneAngles(HC, noms)),
+             sol: wrap(W, HC, sol, dx, dy, ligneAngles(HC, noms, angles)), answer: '', consigne };
   }
 
   const plans = {
