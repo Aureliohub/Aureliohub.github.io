@@ -8,8 +8,22 @@ générant des exercices de mathématiques pour adultes (programme PAI, Suisse).
 Product owner : Aurelio (Onex/Genève). Répondre en FRANÇAIS.
 
 ───────────────────────────────────────────────────────────────────────────────
-0. OÙ ON EN EST (v579, 23.12.2026) — à lire en premier
+0. OÙ ON EN EST (v581, 23.12.2026) — à lire en premier
 ───────────────────────────────────────────────────────────────────────────────
+v581 — INSTRUMENTS, « POLYGONE » : LOSANGE ET PARALLÉLOGRAMME (accord
+d'Aurelio, 23.12). quadrilatereOblique, tiré par polygoneEquerre (5 figures à
+chances égales) : losange par ses deux diagonales, parallélogramme par AB, AD
+et la diagonale BD. Aucun angle dans la consigne : la ligne « Mesure les
+angles » (A à D) les demande. L'exercice de construction du PDF de domaine
+« Espace » (genConstructionDomaine) est inchangé.
+ · Reporté dans revision.html (581-R).
+
+v580 — INSTRUMENTS : PAS D'ANGLES À MESURER POUR UN CARRÉ OU UN RECTANGLE
+(demande d'Aurelio, 23.12 : « n'a pas de sens, supprimer »). La ligne « Mesure
+les angles » ne reste que sous les triangles (rectangle, ou tracé au compas) ;
+carré et rectangle retrouvent le cadre entier d'avant la v579.
+ · Reporté dans revision.html (580-R).
+
 v579 — INSTRUMENTS, POLYGONE ET TRIANGLE : MESURE DES ANGLES (demande
 d'Aurelio, 23.12 : « ajouter dans les exercices de ce type la mesure des angles
 de la figure tracée »). Sous la place du tracé, une ligne « Mesure les
@@ -22241,7 +22255,7 @@ const ICONE_ENSEIGNANT = '<svg viewBox="0 0 24 24" width="21" height="21" fill="
 const ICONE_PDF = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJkAAACUCAMAAAC3HHtWAAAAk1BMVEXi5ef////xVkKwt73K0dji6OrxW0jyUDnG2eHlzczmgnrV2t/x8/T19vbxUTzwTDX4u7Xnvr28wsf+8/L84N3yYlD1jID1hXf1kYb4q6L4t7D96ujwQib1mY7++Pf70c3zcWHxSC/zeGn3pJv6ysX72dXy2Nbj1dXtgnfyaFf3sKj6w73UubvV4ebco6HkioPitLFLhhsqAAAElUlEQVR4nO3ca5eaOhQG4ICOtHUa7AAqIgiIbdVezv//dUcS7tlAXIYkq4v308xCzeNOCAEVZAzmKxKWj8Xi4324tVbQyGahsqdow7J3wbLFgp82LHsTLuOv2rBMIKyQ8dMGZQLHfyXjpsmX8dIUyDhpKmR8NCUyLpoa2eLjq64yjqqpko1XTZlstGrqZGM0hbIRmkrZME2pbJCmVjZEUywboKmW9dOUy3qnXPWyvqppIOupmg4yuGpayMCq6SGDqiZPthySAVWTJ1sPytiqyZMNdydbNYmykaJ1aRJlY0Xr0GTKnqNJlY3sn22aXBlaL4fr1qBJlpEsB/KmVDZEUywboKmW9dOUy3pp6mV9NA1kPTQdZDBNCxlI00MG0TSRATRdZCxNGxlD00fWpWkkQ/rKkL4ypK8M6StD+sqQvjKkrwzpK0P6ypC+MqSvDOkrQ/rKkL6ytbYyVF+tnWWiZW8T5jlZ4Lby/fN0+YFAGyxzw9hbyUoc/oBooOxi2tiUFmybEA2SRaklz5XH/slZs5PEgtGsPrNFg2R3W7YMf+OTbWbZLJtls2yWzbJWrORYJklaaxFs2WUsiznm1htpoIPySzK8PQVl3Oyc1gQrDX3/nMc/h/t0lbTb3vqthDGwkHlFhneO0YyTXYtHWdvWFsc9xA3b6m504nhs1V6R2QemhT192OrS3WJs4rLx7hvKcz8KlVkbpoWI9ovnMlsMN4ULSnJIJpA5gUNStL+qZRFN+RLBDvfJgpXY3qSy2zXOs/MpIbRLWeT/3OYJb0UFL7R9KnMOdXzRewCV+TYmsa8BKdqxku3oFsvGu4C+SFLL3MakwU4rgmTlv/u8ak5emEJWVcKOadmuuJYBmKlkmHpiQGZaMenrg61EZppknso9jMw8khnG9fSTWWletCjF9TizHnmMwsdInFqG6S4A9mY5keR7LpUFYRX4JFugLPHzf6OK0ZatTuWDmfnM2UO012XnI931zTMZ5KfGrNFsEGdkF0igmdaJgQ59XZaFZE1xO9GZlrx/QGYS2Q2UGdtJZO3c6+NmZ5yRg/wZ6k3j4rEvLlrm0h2NlRW7R17R4uh0qnIA1kCCZVF2pW2wMjvMH+BcG7MGmTbywBfmBMqcU2gWbQDzGSnZhfwpa6Y9nWn2qVm9d0ZGZxQyzOTJzkfaJc0+6cjwMSQ7bmRLrZkPbClkCSZoHG+iumQayIzs9lgV3g73YqYzsuJp6mWdXK7N1baMccYpy7xi2EmQ2ed8C3Q4Zs/qorA6CcFpLhu9WP7a1YNNFB3AdULqRjXKcU/bY+P5OHQiN51UhnG6gz/AsLxdndSz2s+249119IOPF68F9axHyZY6TzxNmGzCzLJZNstm2TSyTPpnwh7nZ8KBbBiOGVfPdw9u7DXeSWHHX785ZVGYJNV52ORJ8J/lmlP2WOv54b6VL5Pl73/LT0/Iunn/NF3yLzXyjjNAxvzkQWy0lQEwPWTAKOOXrScM5PoXvrM3y2bZLJtls+zfk3He90Do3TnFykTe0ZQr9Q8XRmTSi9a4zcyITOQNap+Djckk92fzbin/A8PQxx30Ei25AAAAAElFTkSuQmCC';
 
 // Numéro de version, affiché en pied de menu.
-const APP_VERSION = '579';
+const APP_VERSION = '581';
 
 const DOMAINS = [
   {
@@ -23523,13 +23537,72 @@ function genInstrumentsExo(kind, consigne, hCadre) {
     return deg.map((d, i) => ({ deg: d, exact: exact[i] }));
   };
 
+  // --- Losange (par ses diagonales) ou parallélogramme (deux côtés et une
+  // diagonale) — v581. AUCUN angle n'est donné : c'est lui qu'on mesure ensuite.
+  function quadrilatereOblique(type) {
+    const W = 660, H = HC - LIGNE_ANGLES;
+    const K = INSTR.pxCm;
+    const th = R(-4, 4);
+    let pts4, angA, consigne;                // sommets A, B, C, D (px)
+    if (type === 'losange') {
+      let d1, d2;                            // AC et BD, en cm
+      do { d1 = R(6, 10); d2 = R(4, 7); } while (d1 - d2 < 2);
+      if (Math.random() < 0.3 && d1 <= 8) [d1, d2] = [d2, d1];
+      pts4 = [P(W / 2, H / 2, d1 / 2 * K, th + 180), P(W / 2, H / 2, d2 / 2 * K, th - 90),
+              P(W / 2, H / 2, d1 / 2 * K, th), P(W / 2, H / 2, d2 / 2 * K, th + 90)];
+      angA = 2 * Math.atan2(d2, d1) / D;
+      consigne = `Trace le losange ABCD de diagonales AC = ${d1} cm et BD = ${d2} cm.`;
+    } else {
+      let ab, ad, bd;
+      // Angle en A franchement aigu ou obtus : proche de 90°, on croirait
+      // devoir tracer un rectangle.
+      do {
+        ab = R(6, 8); ad = R(4, 5); bd = R(4, 10);
+        angA = (bd < ab + ad && bd > ab - ad)
+          ? Math.acos((ab * ab + ad * ad - bd * bd) / (2 * ab * ad)) / D : 0;
+      } while (angA < 45 || angA > 125 || Math.abs(angA - 90) < 10);
+      const A = [W / 2, H / 2], B = P(A[0], A[1], ab * K, th), Dd = P(A[0], A[1], ad * K, th + angA);
+      pts4 = [A, B, [B[0] + Dd[0] - A[0], B[1] + Dd[1] - A[1]], Dd];
+      consigne = `Trace le parallélogramme ABCD tel que AB = ${ab} cm, AD = ${ad} cm et BD = ${bd} cm.`;
+    }
+    const [A, B, C, Dd] = pts4;
+    const gx = (A[0] + C[0]) / 2, gy = (A[1] + C[1]) / 2;
+    const noms = ['A', 'B', 'C', 'D'];
+    let sol = '';
+    if (type === 'losange') {
+      sol += seg(A[0], A[1], C[0], C[1], CONSTR, 1.2) + seg(B[0], B[1], Dd[0], Dd[1], CONSTR, 1.2)
+           + equerre(gx, gy, th, th + 90, CONSTR);
+    } else {
+      sol += seg(B[0], B[1], Dd[0], Dd[1], CONSTR, 1.2);
+    }
+    const pts = [];
+    pts4.forEach((p, i) => {
+      const q = pts4[(i + 1) % 4];
+      sol += seg(p[0], p[1], q[0], q[1], SOL);
+      if (type === 'losange') sol += tick(p[0], p[1], q[0], q[1]);
+      const L = Math.hypot(p[0] - gx, p[1] - gy);
+      const lx = p[0] + (p[0] - gx) / L * 15, ly = p[1] + (p[1] - gy) / L * 15;
+      sol += txt(lx, ly + 5, noms[i], SOL);
+      pts.push(p, ...boite(lx, ly, 8, 9));
+    });
+    // Arrondi sur A seul : A = C, B = D et A + B = 180° restent vrais.
+    const dA = Math.round(angA), exact = Math.abs(angA - dA) < 1e-6;
+    const angles = [dA, 180 - dA, dA, 180 - dA].map(deg => ({ deg, exact }));
+    const [dx, dy] = centrage(W, H, pts);
+    return { fig: wrap(W, HC, '', dx, dy, ligneAngles(HC, noms)),
+             sol: wrap(W, HC, sol, dx, dy, ligneAngles(HC, noms, angles)), answer: '', consigne };
+  }
+
   // --- Carré, rectangle ou triangle rectangle construits sur un côté donné.
   // Le segment de départ est tracé à l'échelle 1 : l'élève reporte les mesures
   // au double décimètre et pose l'équerre sur ce segment.
   function polygoneEquerre() {
-    const W = 660, H = HC - LIGNE_ANGLES;    // le bas du cadre : les angles
     const K = INSTR.pxCm;
-    const type = choice(['carre', 'rectangle', 'triangle']);
+    const type = choice(['carre', 'rectangle', 'triangle', 'losange', 'parallelogramme']);
+    if (type === 'losange' || type === 'parallelogramme') return quadrilatereOblique(type);
+    // Angles à mesurer pour le SEUL triangle (v580) : ceux d'un carré ou d'un
+    // rectangle sont connus d'avance, la question n'y a pas de sens.
+    const W = 660, H = type === 'triangle' ? HC - LIGNE_ANGLES : HC;
     const th = R(-5, 5);                     // base presque horizontale
     const a = R(4, 6);                       // longueur de AB, en cm
     // Un « rectangle » dont les deux côtés sont égaux est un carré : on impose
@@ -23570,10 +23643,12 @@ function genInstrumentsExo(kind, consigne, hCadre) {
     }
     const pts = [...boite(ax - 14, ay, 12, 14), ...boite(bx + 14, by, 12, 14), ...ptsSol];
     const [dx, dy] = centrage(W, H, pts);
-    const noms = type === 'triangle' ? ['A', 'B', 'C'] : ['A', 'B', 'C', 'D'];
+    if (type !== 'triangle') {
+      return { fig: wrap(W, H, base, dx, dy), sol: wrap(W, H, sol, dx, dy), answer: '', consigne };
+    }
+    const noms = ['A', 'B', 'C'];
     const aA = Math.atan2(b, a) / D;
-    const angles = type === 'triangle' ? anglesTriangle([aA, 90, 90 - aA])
-                                       : noms.map(() => ({ deg: 90, exact: true }));
+    const angles = anglesTriangle([aA, 90, 90 - aA]);
     return { fig: wrap(W, HC, base, dx, dy, ligneAngles(HC, noms)),
              sol: wrap(W, HC, sol, dx, dy, ligneAngles(HC, noms, angles)), answer: '', consigne };
   }
