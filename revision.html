@@ -8,8 +8,30 @@ générant des exercices de mathématiques pour adultes (programme PAI, Suisse).
 Product owner : Aurelio (Onex/Genève). Répondre en FRANÇAIS.
 
 ───────────────────────────────────────────────────────────────────────────────
-0. OÙ ON EN EST (v581, 23.12.2026) — à lire en premier
+0. OÙ ON EN EST (v583, 23.12.2026) — à lire en premier
 ───────────────────────────────────────────────────────────────────────────────
+v583 — INSTRUMENTS : TROIS RETOUCHES (demandes d'Aurelio, 23.12).
+ · Parallélogramme : « à l'aide du compas » dans la consigne.
+ · Ligne « Mesure les angles » juste SOUS l'énoncé, au-dessus du tracé (et non
+   plus au bas du cadre) ; le trait témoin du corrigé passe à la verticale à droite.
+ · Figures agrandies : cercle 7-10 cm, carré 6-8, rectangle et triangle
+   rectangle 7-10 × 5-8, triangles au compas 5-10, losange (diagonales 7-12),
+   parallélogramme 8-10 × 5-7. Le cadre (437 px) n'a pas changé.
+ · Reporté dans revision.html (583-R).
+
+v582 — INSTRUMENTS : ÉCHELLE 1 ET CÔTÉ DU LOSANGE (demandes d'Aurelio,
+23.12 : « à l'impression 100 %, la figure du corrigé est un peu réduite » ;
+« dans l'énoncé du losange, en plus la mesure d'un côté »).
+ · MESURÉ sur les PDF : aucun n'est réduit. Le PDF du sous-domaine est exact ;
+   celui de la série à la carte était au contraire 1 % trop GRAND, corrigé
+   (`data-echelle1`, lu par rasteriser). La réduction vient donc de
+   l'impression : Firefox rétrécit les PDF même à 100 % (bug Mozilla 847049).
+ · Trait témoin « Contrôle : 5 cm une fois imprimé » au corrigé du cercle, du
+   polygone et du triangle ; PrintScaling None dans les PDF d'instruments.
+ · Losange : « côté 5 cm, diagonales… », douze triplets où le côté
+   tombe au millimètre.
+ · Reporté dans revision.html (582-R).
+
 v581 — INSTRUMENTS, « POLYGONE » : LOSANGE ET PARALLÉLOGRAMME (accord
 d'Aurelio, 23.12). quadrilatereOblique, tiré par polygoneEquerre (5 figures à
 chances égales) : losange par ses deux diagonales, parallélogramme par AB, AD
@@ -22297,7 +22319,7 @@ const ICONE_ENSEIGNANT = '<svg viewBox="0 0 24 24" width="21" height="21" fill="
 const ICONE_PDF = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJkAAACUCAMAAAC3HHtWAAAAk1BMVEXi5ef////xVkKwt73K0dji6OrxW0jyUDnG2eHlzczmgnrV2t/x8/T19vbxUTzwTDX4u7Xnvr28wsf+8/L84N3yYlD1jID1hXf1kYb4q6L4t7D96ujwQib1mY7++Pf70c3zcWHxSC/zeGn3pJv6ysX72dXy2Nbj1dXtgnfyaFf3sKj6w73UubvV4ebco6HkioPitLFLhhsqAAAElUlEQVR4nO3ca5eaOhQG4ICOtHUa7AAqIgiIbdVezv//dUcS7tlAXIYkq4v308xCzeNOCAEVZAzmKxKWj8Xi4324tVbQyGahsqdow7J3wbLFgp82LHsTLuOv2rBMIKyQ8dMGZQLHfyXjpsmX8dIUyDhpKmR8NCUyLpoa2eLjq64yjqqpko1XTZlstGrqZGM0hbIRmkrZME2pbJCmVjZEUywboKmW9dOUy3qnXPWyvqppIOupmg4yuGpayMCq6SGDqiZPthySAVWTJ1sPytiqyZMNdydbNYmykaJ1aRJlY0Xr0GTKnqNJlY3sn22aXBlaL4fr1qBJlpEsB/KmVDZEUywboKmW9dOUy3pp6mV9NA1kPTQdZDBNCxlI00MG0TSRATRdZCxNGxlD00fWpWkkQ/rKkL4ypK8M6StD+sqQvjKkrwzpK0P6ypC+MqSvDOkrQ/rKkL6ytbYyVF+tnWWiZW8T5jlZ4Lby/fN0+YFAGyxzw9hbyUoc/oBooOxi2tiUFmybEA2SRaklz5XH/slZs5PEgtGsPrNFg2R3W7YMf+OTbWbZLJtls2yWzbJWrORYJklaaxFs2WUsiznm1htpoIPySzK8PQVl3Oyc1gQrDX3/nMc/h/t0lbTb3vqthDGwkHlFhneO0YyTXYtHWdvWFsc9xA3b6m504nhs1V6R2QemhT192OrS3WJs4rLx7hvKcz8KlVkbpoWI9ovnMlsMN4ULSnJIJpA5gUNStL+qZRFN+RLBDvfJgpXY3qSy2zXOs/MpIbRLWeT/3OYJb0UFL7R9KnMOdXzRewCV+TYmsa8BKdqxku3oFsvGu4C+SFLL3MakwU4rgmTlv/u8ak5emEJWVcKOadmuuJYBmKlkmHpiQGZaMenrg61EZppknso9jMw8khnG9fSTWWletCjF9TizHnmMwsdInFqG6S4A9mY5keR7LpUFYRX4JFugLPHzf6OK0ZatTuWDmfnM2UO012XnI931zTMZ5KfGrNFsEGdkF0igmdaJgQ59XZaFZE1xO9GZlrx/QGYS2Q2UGdtJZO3c6+NmZ5yRg/wZ6k3j4rEvLlrm0h2NlRW7R17R4uh0qnIA1kCCZVF2pW2wMjvMH+BcG7MGmTbywBfmBMqcU2gWbQDzGSnZhfwpa6Y9nWn2qVm9d0ZGZxQyzOTJzkfaJc0+6cjwMSQ7bmRLrZkPbClkCSZoHG+iumQayIzs9lgV3g73YqYzsuJp6mWdXK7N1baMccYpy7xi2EmQ2ed8C3Q4Zs/qorA6CcFpLhu9WP7a1YNNFB3AdULqRjXKcU/bY+P5OHQiN51UhnG6gz/AsLxdndSz2s+249119IOPF68F9axHyZY6TzxNmGzCzLJZNstm2TSyTPpnwh7nZ8KBbBiOGVfPdw9u7DXeSWHHX785ZVGYJNV52ORJ8J/lmlP2WOv54b6VL5Pl73/LT0/Iunn/NF3yLzXyjjNAxvzkQWy0lQEwPWTAKOOXrScM5PoXvrM3y2bZLJtls+zfk3He90Do3TnFykTe0ZQr9Q8XRmTSi9a4zcyITOQNap+Djckk92fzbin/A8PQxx30Ei25AAAAAElFTkSuQmCC';
 
 // Numéro de version, affiché en pied de menu.
-const APP_VERSION = '581-R';
+const APP_VERSION = '583-R';
 
 const DOMAINS = [
   {
@@ -23286,7 +23308,7 @@ function genInstrumentsExo(kind, consigne, hCadre) {
   // Les cadres sont exprimés en PIXELS D'IMPRESSION (1 unité = 1 px sur la
   // page) : la figure est rendue à la taille de son cadre, à l'énoncé comme au
   // corrigé, sans facteur d'échelle à suivre.
-  const wrap = (w, h, body, dx, dy, fixe) => `<div class="perim-figure"><svg viewBox="0 0 ${w} ${h}" data-recadre="1"${fixe ? ' data-angles="1"' : ''} style="width:100%;max-width:100%;height:auto;display:block;"><g transform="translate(${f(dx || 0)} ${f(dy || 0)})">${body}</g>${fixe || ''}</svg></div>`;
+  const wrap = (w, h, body, dx, dy, fixe) => `<div class="perim-figure"><svg viewBox="0 0 ${w} ${h}" data-recadre="1"${/Mesure les angles/.test(fixe || '') ? ' data-angles="1"' : ''} data-echelle1="1" style="width:100%;max-width:100%;height:auto;display:block;"><g transform="translate(${f(dx || 0)} ${f(dy || 0)})">${body}</g>${fixe || ''}</svg></div>`;
   const seg = (x1, y1, x2, y2, col, w) => `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${col || TRAIT}" stroke-width="${w || 1.8}" stroke-linecap="round"/>`;
   const croix = (x, y, col) => {
     const s = 6;
@@ -23564,7 +23586,7 @@ function genInstrumentsExo(kind, consigne, hCadre) {
   function cercleDiametre() {
     const W = 660, H = HC;
     const K = INSTR.pxCm;
-    const d = R(5, 9);                       // diamètre en cm
+    const d = R(7, 10);                      // diamètre en cm
     const r = d / 2 * K;
     const cx = W / 2, cy = H / 2;
     // Rien n'est donné : l'élève choisit lui-même où planter la pointe du
@@ -23583,17 +23605,26 @@ function genInstrumentsExo(kind, consigne, hCadre) {
     const pts = [[cx - r, cy - r], [cx + r, cy + r]];
     const [dx, dy] = centrage(W, H, pts);
     return {
-      fig: wrap(W, H, base, dx, dy), sol: wrap(W, H, sol, dx, dy), answer: '',
+      fig: wrap(W, H, base, dx, dy), sol: wrap(W, H, sol, dx, dy, temoin()), answer: '',
       consigne: `Trace un cercle de diamètre ${d} cm.`
     };
   }
 
-  // Ligne « Mesure les angles : Â = …… » au bas du cadre (v579). Elle vit DANS
+  // Trait témoin de 5 cm au corrigé des figures à l'échelle 1 (v582) : il dit
+  // si l'imprimante ou le navigateur a réduit la page.
+  const temoin = () => {
+    // Vertical, le long du bord droit : en bas à gauche, il touchait les grands triangles.
+    const x = 654, y1 = HC - 8, y0 = y1 - 5 * INSTR.pxCm, g = '#6B7280';
+    return seg(x, y0, x, y1, g, 1.2) + seg(x - 4, y0, x + 4, y0, g, 1.2) + seg(x - 4, y1, x + 4, y1, g, 1.2)
+      + `<text transform="translate(${x - 9} ${f(y1)}) rotate(-90)" font-size="11" font-weight="600" fill="${g}">Contrôle : 5 cm une fois imprimé</text>`;
+  };
+  // Ligne « Mesure les angles : Â = …… » en HAUT du cadre, juste sous l'énoncé
+  // (v583 ; au bas du cadre de la v579 à la v582). Elle vit DANS
   // le dessin : toutes les sorties la reprennent sans traitement, et le corrigé
   // la remplit exactement au même endroit. `valeurs` nul → pointillés.
-  const LIGNE_ANGLES = 40;                 // hauteur réservée sous le tracé
-  const ligneAngles = (H, noms, valeurs) => {
-    const y = H - 12;
+  const LIGNE_ANGLES = 40;                 // hauteur réservée au-dessus du tracé
+  const ligneAngles = (noms, valeurs) => {
+    const y = 20;
     const t = (x, c, col, w, sz) => `<text x="${f(x)}" y="${f(y)}" font-size="${sz || 15}" font-weight="${w}" text-anchor="start" fill="${col}">${c}</text>`;
     let out = t(0, 'Mesure les angles :', TRAIT, 600);
     noms.forEach((n, i) => {
@@ -23630,6 +23661,8 @@ function genInstrumentsExo(kind, consigne, hCadre) {
     return deg.map((d, i) => ({ deg: d, exact: exact[i] }));
   };
 
+  const LOSANGES = [[9, 7, 5.7], [7, 9, 5.7], [9.5, 7, 5.9], [10, 7, 6.1], [10, 8, 6.4], [10.5, 8, 6.6],
+                    [11, 8, 6.8], [11.5, 8, 7], [11, 9, 7.1], [12, 9, 7.5]];
   // --- Losange (par ses diagonales) ou parallélogramme (deux côtés et une
   // diagonale) — v581. AUCUN angle n'est donné : c'est lui qu'on mesure ensuite.
   function quadrilatereOblique(type) {
@@ -23638,25 +23671,26 @@ function genInstrumentsExo(kind, consigne, hCadre) {
     const th = R(-4, 4);
     let pts4, angA, consigne;                // sommets A, B, C, D (px)
     if (type === 'losange') {
-      let d1, d2;                            // AC et BD, en cm
-      do { d1 = R(6, 10); d2 = R(4, 7); } while (d1 - d2 < 2);
-      if (Math.random() < 0.3 && d1 <= 8) [d1, d2] = [d2, d1];
+      // AC, BD et le côté, en cm. Triplets choisis pour que le côté tombe au
+      // millimètre (écart < 0,1 mm) : les trois mesures données s'accordent.
+      const [d1, d2, cote] = choice(LOSANGES);
+      const nb = n => String(n).replace('.', ',');
       pts4 = [P(W / 2, H / 2, d1 / 2 * K, th + 180), P(W / 2, H / 2, d2 / 2 * K, th - 90),
               P(W / 2, H / 2, d1 / 2 * K, th), P(W / 2, H / 2, d2 / 2 * K, th + 90)];
       angA = 2 * Math.atan2(d2, d1) / D;
-      consigne = `Trace le losange ABCD de diagonales AC = ${d1} cm et BD = ${d2} cm.`;
+      consigne = `Trace le losange ABCD : côté ${nb(cote)} cm, diagonales AC = ${nb(d1)} cm et BD = ${nb(d2)} cm.`;
     } else {
       let ab, ad, bd;
       // Angle en A franchement aigu ou obtus : proche de 90°, on croirait
       // devoir tracer un rectangle.
       do {
-        ab = R(6, 8); ad = R(4, 5); bd = R(4, 10);
+        ab = R(8, 10); ad = R(5, 7); bd = R(5, 13);
         angA = (bd < ab + ad && bd > ab - ad)
           ? Math.acos((ab * ab + ad * ad - bd * bd) / (2 * ab * ad)) / D : 0;
       } while (angA < 45 || angA > 125 || Math.abs(angA - 90) < 10);
       const A = [W / 2, H / 2], B = P(A[0], A[1], ab * K, th), Dd = P(A[0], A[1], ad * K, th + angA);
       pts4 = [A, B, [B[0] + Dd[0] - A[0], B[1] + Dd[1] - A[1]], Dd];
-      consigne = `Trace le parallélogramme ABCD tel que AB = ${ab} cm, AD = ${ad} cm et BD = ${bd} cm.`;
+      consigne = `Trace le parallélogramme ABCD à l'aide du compas : AB = ${ab} cm, AD = ${ad} cm, BD = ${bd} cm.`;
     }
     const [A, B, C, Dd] = pts4;
     const gx = (A[0] + C[0]) / 2, gy = (A[1] + C[1]) / 2;
@@ -23682,8 +23716,8 @@ function genInstrumentsExo(kind, consigne, hCadre) {
     const dA = Math.round(angA), exact = Math.abs(angA - dA) < 1e-6;
     const angles = [dA, 180 - dA, dA, 180 - dA].map(deg => ({ deg, exact }));
     const [dx, dy] = centrage(W, H, pts);
-    return { fig: wrap(W, HC, '', dx, dy, ligneAngles(HC, noms)),
-             sol: wrap(W, HC, sol, dx, dy, ligneAngles(HC, noms, angles)), answer: '', consigne };
+    return { fig: wrap(W, HC, '', dx, dy + LIGNE_ANGLES, ligneAngles(noms)),
+             sol: wrap(W, HC, sol, dx, dy + LIGNE_ANGLES, ligneAngles(noms, angles) + temoin()), answer: '', consigne };
   }
 
   // --- Carré, rectangle ou triangle rectangle construits sur un côté donné.
@@ -23697,11 +23731,12 @@ function genInstrumentsExo(kind, consigne, hCadre) {
     // rectangle sont connus d'avance, la question n'y a pas de sens.
     const W = 660, H = type === 'triangle' ? HC - LIGNE_ANGLES : HC;
     const th = R(-5, 5);                     // base presque horizontale
-    const a = R(4, 6);                       // longueur de AB, en cm
+    // v583 : figures agrandies (carré 6 à 8 cm, le reste AB 7 à 10, BC 5 à 8).
+    const a = type === 'carre' ? R(6, 8) : R(7, 10);   // longueur de AB, en cm
     // Un « rectangle » dont les deux côtés sont égaux est un carré : on impose
     // au moins 1 cm d'écart pour que la figure porte bien son nom.
     let b = a;
-    if (type !== 'carre') { do { b = R(3, 6); } while (Math.abs(b - a) < 1); }
+    if (type !== 'carre') { do { b = R(5, 8); } while (Math.abs(b - a) < 1); }
     const cote = Math.random() < 0.5 ? 1 : -1;   // au-dessus ou au-dessous
     const nb = n => String(n).replace('.', ',');
     const ax = W / 2 - a * K / 2, ay = H / 2 + (cote > 0 ? b * K / 2 : -b * K / 2);
@@ -23737,30 +23772,30 @@ function genInstrumentsExo(kind, consigne, hCadre) {
     const pts = [...boite(ax - 14, ay, 12, 14), ...boite(bx + 14, by, 12, 14), ...ptsSol];
     const [dx, dy] = centrage(W, H, pts);
     if (type !== 'triangle') {
-      return { fig: wrap(W, H, base, dx, dy), sol: wrap(W, H, sol, dx, dy), answer: '', consigne };
+      return { fig: wrap(W, H, base, dx, dy), sol: wrap(W, H, sol, dx, dy, temoin()), answer: '', consigne };
     }
     const noms = ['A', 'B', 'C'];
     const aA = Math.atan2(b, a) / D;
     const angles = anglesTriangle([aA, 90, 90 - aA]);
-    return { fig: wrap(W, HC, base, dx, dy, ligneAngles(HC, noms)),
-             sol: wrap(W, HC, sol, dx, dy, ligneAngles(HC, noms, angles)), answer: '', consigne };
+    return { fig: wrap(W, HC, base, dx, dy + LIGNE_ANGLES, ligneAngles(noms)),
+             sol: wrap(W, HC, sol, dx, dy + LIGNE_ANGLES, ligneAngles(noms, angles) + temoin()), answer: '', consigne };
   }
 
   // --- Triangle au compas : le côté AB est donné, les deux autres longueurs
   // sont dans la consigne. Le corrigé montre les deux arcs qui se croisent en C.
   function triangleCompas() {
-    const W = 660, H = HC - LIGNE_ANGLES;    // le bas du cadre : les angles
+    const W = 660, H = HC - LIGNE_ANGLES;    // le haut du cadre : les angles
     const K = INSTR.pxCm;
     const type = choice(['quelconque', 'isocele', 'equilateral']);
     let base_cm, ac, bc;
     if (type === 'equilateral') {
-      base_cm = R(5, 7); ac = base_cm; bc = base_cm;
+      base_cm = R(7, 9); ac = base_cm; bc = base_cm;
     } else if (type === 'isocele') {
-      base_cm = R(4, 6); ac = base_cm + R(1, 3); bc = ac;
+      base_cm = R(5, 7); ac = Math.min(9, base_cm + R(1, 3)); bc = ac;
     } else {
       // Inégalité triangulaire, et un triangle qui ne soit pas presque plat.
       do {
-        base_cm = R(6, 8); ac = R(4, 7); bc = R(4, 7);
+        base_cm = R(8, 10); ac = R(5, 9); bc = R(5, 9);
       } while (ac + bc < base_cm + 1.5 || Math.abs(ac - bc) > base_cm - 1.5
                || (ac === bc && ac === base_cm));   // pas d'équilatéral déguisé
     }
@@ -23804,8 +23839,8 @@ function genInstrumentsExo(kind, consigne, hCadre) {
     // Al-Kashi sur les longueurs de la consigne.
     const alk = (u, v, opp) => Math.acos((u * u + v * v - opp * opp) / (2 * u * v)) / D;
     const angles = anglesTriangle([alk(base_cm, ac, bc), alk(base_cm, bc, ac), alk(ac, bc, base_cm)]);
-    return { fig: wrap(W, HC, base, dx, dy, ligneAngles(HC, noms)),
-             sol: wrap(W, HC, sol, dx, dy, ligneAngles(HC, noms, angles)), answer: '', consigne };
+    return { fig: wrap(W, HC, base, dx, dy + LIGNE_ANGLES, ligneAngles(noms)),
+             sol: wrap(W, HC, sol, dx, dy + LIGNE_ANGLES, ligneAngles(noms, angles) + temoin()), answer: '', consigne };
   }
 
   const plans = {
@@ -25891,6 +25926,8 @@ async function downloadCartePdf(items) {
 
   const { jsPDF } = window.jspdf;
   const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  // Demande au lecteur PDF de ne pas proposer « ajuster à la page ».
+  if (groupes.some(g => g.subId === 'instruments')) pdf.viewerPreferences({ PrintScaling: 'None' });
   const LARGEUR = 210, HAUTEUR = 297;
   const MG = 14, MD = 12, MH = 14, MB = 14;
   const largeurUtile = LARGEUR - MG - MD;
@@ -25948,7 +25985,11 @@ async function downloadCartePdf(items) {
   // au lieu de leur donner une page chacun.
   const rasteriser = async (el) => {
     const canvas = await html2canvas(el, { scale: 1.5, useCORS: true, backgroundColor: '#FFFFFF' });
-    const wMm = largeurUtile;
+    // Instruments (v582) : ÉCHELLE 1 stricte. 689 px étirés sur 184 mm donnaient
+    // des figures 1 % trop grandes ; 794 px valent 210 mm, comme dans le PDF du
+    // sous-domaine.
+    const wMm = el.querySelector && el.querySelector('svg[data-echelle1]')
+      ? Math.min(largeurUtile, el.getBoundingClientRect().width * 210 / 794) : largeurUtile;
     const hMm = (canvas.height * wMm) / canvas.width;
     const blanc = Math.min(blancDeFin(el), hMm);
     const hUtile = hMm - blanc;
@@ -38808,7 +38849,7 @@ async function downloadPdf(opts) {
       } else if (found.sub.id === 'instruments') {
         const numDiv = dom.querySelector('.exercise-num');
         if (numDiv && ex._instrConsigne) {
-          numDiv.innerHTML = `Exercice ${idx + 1}. <span style="color:#6B7280; font-weight:600; font-size:14px; text-transform:none;">– ${ex._instrConsigne}</span>`;
+          numDiv.innerHTML = `Exercice ${idx + 1}. <span style="color:#6B7280; font-weight:600; font-size:${ex._instrConsigne.length > 78 ? 13 : 14}px; text-transform:none; letter-spacing:0;">– ${ex._instrConsigne}</span>`;
         }
       } else if (found.sub.id === 'perim-aire') {
         // Libellés spécifiques : « Calcule le périmètre et l'aire de ces
@@ -39348,6 +39389,7 @@ async function downloadPdf(opts) {
     // options, le comportement est celui d'avant, à l'identique.
     const pdf = opts.pdfPartage || new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
     const partage = !!opts.pdfPartage;
+    if (!partage && found.sub.id === 'instruments') pdf.viewerPreferences({ PrintScaling: 'None' });
     // Un document partagé porte déjà des pages : ce groupe ne commence donc pas
     // sur la première page mais sur une page neuve.
     const debutNeuf = (premier) => partage ? false : premier;
