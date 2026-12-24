@@ -8,8 +8,24 @@ générant des exercices de mathématiques pour adultes (programme PAI, Suisse).
 Product owner : Aurelio (Onex/Genève). Répondre en FRANÇAIS.
 
 ───────────────────────────────────────────────────────────────────────────────
-0. OÙ ON EN EST (v584, 23.12.2026) — à lire en premier
+0. OÙ ON EN EST (v585, 24.12.2026) — à lire en premier
 ───────────────────────────────────────────────────────────────────────────────
+v585 — « VALEUR D'UN NOMBRE - DROITE GRADUÉE » (demandes d'Aurelio, 24.12).
+ · Sous-domaine `droite` renommé (ancien : « Lire la valeur d'un nombre sur une
+   droite graduée »). Menu : « Droite graduée - Décimaux 1 »… « - Mélange 2 »
+   (noms proposés par Claude), puis Équivalences et Comparer.
+ · Équivalences et Comparer quittent frac-pct (2 et 3) pour `droite` (7 et 8) ;
+   frac-pct n'a plus qu'un niveau. Tout ce qui suit dans cette note et dit
+   « frac-pct niveau 2 / 3 » se lit désormais « droite niveau 7 / 8 ».
+ · titreParNiveau 7 et 8 : « Valeur d'un nombre - équivalences et
+   comparaisons » (PDF, série, test, accueil) — ces exercices n'ont pas de
+   droite. L'écran garde le titre du sous-domaine.
+ · droiteSansFigure(ex) les écarte des mises en page propres à la droite.
+ · PDF depuis Équivalences : Équivalences + Comparer ; depuis Comparer : deux
+   Comparer (inchangé). Le PDF de frac-pct a deux « Fraction ou % de ».
+ · Fichiers enregistrés avant : convertis à l'ouverture (compositionRestaurer).
+ · Reporté dans revision.html (585-R).
+
 v584 — INSTRUMENTS : LIGNE DES ANGLES (demandes d'Aurelio, 23.12 : « même
 police que l'énoncé », « aligner sous la consigne », « supprime le segment de
 contrôle »). La ligne quitte le dessin (un SVG photographié perd Nunito) et
@@ -9960,7 +9976,7 @@ function genPctInverseFractions() {
 //   9/25 et non 18/50 dans la première, 36/100 et non 9/25 dans la deuxième.
 // · Une question par case (`tableMode`, comme le tableau de proportionnalité),
 //   libellées « 1b », « 1c »… par ligne et colonne. Barème : 1/2 point par
-//   case (`frac-pct#2` : demi-champ) — 24 cases, 12 points depuis la v543.
+//   case (`droite#7` : demi-champ) — 24 cases, 12 points depuis la v543.
 // · Tirage : pourcentages tous différents ; une fraction donnée a un
 //   dénominateur de 4, 5, 10, 20, 25 ou 50 (jamais 1/2) ; une fraction sur 100
 //   donnée se simplifie toujours ; un seul pourcentage dont la fraction
@@ -10101,7 +10117,7 @@ function equivConstruire(exemple, lignes) {
     tableMode: true,
     _sansCalc: true,
     _niveauLibelle: 'Équivalences',
-    _realNiveau: 2,
+    _realNiveau: 7,
     _equivTableau: { exemple, lignes: lignes.map(l => ({ p: l.p, col: l.col })) },
     // Pas de commande par CASE dans l'atelier (le tableau vit dans `intro`) ;
     // l'atelier pose à la place des commandes par LIGNE (v544,
@@ -10136,10 +10152,6 @@ function equivCorrigeHtml(ex) {
 // 1 exercice, 8 questions a-h. Mélange de pourcentages et de fractions.
 // Les valeurs sont choisies pour que le résultat soit toujours un entier.
 function genFracPct() {
-  // Niveau 2 « Équivalences » (v542) : tableau fraction / % / nombre à virgule.
-  if (state.niveau === 2) return genFracPctEquivalences();
-  // Niveau 3 « Comparer » (v576) : <, > ou = entre décimaux, fractions et %.
-  if (state.niveau === 3) return genFracPctComparer();
   // Patrons : chacun retourne {text, answer, key?} où `key` est un identifiant
   // optionnel pour éviter qu'une même fraction (p/q) apparaisse plus d'une fois
   // dans la même série, indépendamment de la base.
@@ -10318,7 +10330,7 @@ function genFracPctComparer() {
       unitesTransform: true,
       pdfDouble: true,
       _niveauLibelle: 'Comparer',
-      _realNiveau: 3,
+      _realNiveau: 8,
       questions: out.map((c, i) => ({
         label: labels[i],
         text: c.g,
@@ -10410,7 +10422,13 @@ function genFracPctComparer() {
     .map(([g, d, sg]) => ({ g, d, sg, cle: `${g}|${d}` })));
 }
 
-// 1.9 Droite graduée – 2 niveaux
+// Exercices de `droite` SANS droite (Équivalences, Comparer) : les mises en page
+// propres à la figure (4 colonnes A B C D…) ne les concernent pas.
+function droiteSansFigure(ex) {
+  return !!(ex && (ex._equivTableau || ex.unitesTransform));
+}
+
+// 1.9 Droite graduée – 6 niveaux, puis Équivalences et Comparer
 function genDroite() {
   // Le niveau dépend du toggle global (state.niveau).
   // Niveaux 3 et 4 : les deux niveaux « Fractions » (v509).
@@ -10419,6 +10437,9 @@ function genDroite() {
   // Niveaux 5 et 6 : « Mélange » — nombres à virgule, fractions et % à placer (v563).
   if (state.niveau === 5) return genDroiteMelange(5);
   if (state.niveau === 6) return genDroiteMelange(6);
+  // Niveaux 7 et 8, sans droite (venus de frac-pct en v585).
+  if (state.niveau === 7) return genFracPctEquivalences();
+  if (state.niveau === 8) return genFracPctComparer();
   // v565 : les niveaux 1 et 2 s'appellent « Décimaux 1 » / « Décimaux 2 »
   // (menus et étiquette des exercices du PDF de sous-domaine).
   const ex = state.niveau === 2 ? genDroiteN2() : genDroiteN1();
@@ -22330,7 +22351,7 @@ const ICONE_ENSEIGNANT = '<svg viewBox="0 0 24 24" width="21" height="21" fill="
 const ICONE_PDF = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJkAAACUCAMAAAC3HHtWAAAAk1BMVEXi5ef////xVkKwt73K0dji6OrxW0jyUDnG2eHlzczmgnrV2t/x8/T19vbxUTzwTDX4u7Xnvr28wsf+8/L84N3yYlD1jID1hXf1kYb4q6L4t7D96ujwQib1mY7++Pf70c3zcWHxSC/zeGn3pJv6ysX72dXy2Nbj1dXtgnfyaFf3sKj6w73UubvV4ebco6HkioPitLFLhhsqAAAElUlEQVR4nO3ca5eaOhQG4ICOtHUa7AAqIgiIbdVezv//dUcS7tlAXIYkq4v308xCzeNOCAEVZAzmKxKWj8Xi4324tVbQyGahsqdow7J3wbLFgp82LHsTLuOv2rBMIKyQ8dMGZQLHfyXjpsmX8dIUyDhpKmR8NCUyLpoa2eLjq64yjqqpko1XTZlstGrqZGM0hbIRmkrZME2pbJCmVjZEUywboKmW9dOUy3qnXPWyvqppIOupmg4yuGpayMCq6SGDqiZPthySAVWTJ1sPytiqyZMNdydbNYmykaJ1aRJlY0Xr0GTKnqNJlY3sn22aXBlaL4fr1qBJlpEsB/KmVDZEUywboKmW9dOUy3pp6mV9NA1kPTQdZDBNCxlI00MG0TSRATRdZCxNGxlD00fWpWkkQ/rKkL4ypK8M6StD+sqQvjKkrwzpK0P6ypC+MqSvDOkrQ/rKkL6ytbYyVF+tnWWiZW8T5jlZ4Lby/fN0+YFAGyxzw9hbyUoc/oBooOxi2tiUFmybEA2SRaklz5XH/slZs5PEgtGsPrNFg2R3W7YMf+OTbWbZLJtls2yWzbJWrORYJklaaxFs2WUsiznm1htpoIPySzK8PQVl3Oyc1gQrDX3/nMc/h/t0lbTb3vqthDGwkHlFhneO0YyTXYtHWdvWFsc9xA3b6m504nhs1V6R2QemhT192OrS3WJs4rLx7hvKcz8KlVkbpoWI9ovnMlsMN4ULSnJIJpA5gUNStL+qZRFN+RLBDvfJgpXY3qSy2zXOs/MpIbRLWeT/3OYJb0UFL7R9KnMOdXzRewCV+TYmsa8BKdqxku3oFsvGu4C+SFLL3MakwU4rgmTlv/u8ak5emEJWVcKOadmuuJYBmKlkmHpiQGZaMenrg61EZppknso9jMw8khnG9fSTWWletCjF9TizHnmMwsdInFqG6S4A9mY5keR7LpUFYRX4JFugLPHzf6OK0ZatTuWDmfnM2UO012XnI931zTMZ5KfGrNFsEGdkF0igmdaJgQ59XZaFZE1xO9GZlrx/QGYS2Q2UGdtJZO3c6+NmZ5yRg/wZ6k3j4rEvLlrm0h2NlRW7R17R4uh0qnIA1kCCZVF2pW2wMjvMH+BcG7MGmTbywBfmBMqcU2gWbQDzGSnZhfwpa6Y9nWn2qVm9d0ZGZxQyzOTJzkfaJc0+6cjwMSQ7bmRLrZkPbClkCSZoHG+iumQayIzs9lgV3g73YqYzsuJp6mWdXK7N1baMccYpy7xi2EmQ2ed8C3Q4Zs/qorA6CcFpLhu9WP7a1YNNFB3AdULqRjXKcU/bY+P5OHQiN51UhnG6gz/AsLxdndSz2s+249119IOPF68F9axHyZY6TzxNmGzCzLJZNstm2TSyTPpnwh7nZ8KBbBiOGVfPdw9u7DXeSWHHX785ZVGYJNV52ORJ8J/lmlP2WOv54b6VL5Pl73/LT0/Iunn/NF3yLzXyjjNAxvzkQWy0lQEwPWTAKOOXrScM5PoXvrM3y2bZLJtls+zfk3He90Do3TnFykTe0ZQr9Q8XRmTSi9a4zcyITOQNap+Djckk92fzbin/A8PQxx30Ei25AAAAAElFTkSuQmCC';
 
 // Numéro de version, affiché en pied de menu.
-const APP_VERSION = '584-R';
+const APP_VERSION = '585-R';
 
 const DOMAINS = [
   {
@@ -22373,18 +22394,28 @@ const DOMAINS = [
       { id: 'puissances', title: "Calculer des puissances",                            gen: genPuissance, patrons: () => [genPuissance] },
       { id: 'racines',    title: "Calculer des racines",                               gen: genRacine, patrons: () => [genRacine] },
       { id: 'hierarchie', title: "Appliquer la hiérarchie des opérations",             gen: genHierarchie, patrons: () => [genHierarchie] },
-      { id: 'droite',     title: "Lire la valeur d'un nombre sur une droite graduée",  gen: genDroite, hasNiveau2: true, patrons: () => [genDroite],
+      { id: 'droite',     title: "Valeur d'un nombre - droite graduée",  gen: genDroite, hasNiveau2: true, patrons: () => [genDroite],
         // Niveaux « Fractions » (v509) : numéros 3 et 4. PAS de `niveauLabels`
         // — il ferait passer le PDF du sous-domaine à quatre exercices et
         // changerait l'étiquette des niveaux 1 et 2. `niveauMenu` suffit.
+        // v585 : « Droite graduée - … » dans les menus ; Équivalences (7) et
+        // Comparer (8), venus de frac-pct (2 et 3), après les six droites.
         niveauMenu: [
-          { niveau: 1, label: 'Décimaux 1' },
-          { niveau: 2, label: 'Décimaux 2' },
-          { niveau: 3, label: 'Fractions 1' },
-          { niveau: 4, label: 'Fractions 2' },
-          { niveau: 5, label: 'Mélange 1' },
-          { niveau: 6, label: 'Mélange 2' }
-        ] },
+          { niveau: 1, label: 'Droite graduée - Décimaux 1' },
+          { niveau: 2, label: 'Droite graduée - Décimaux 2' },
+          { niveau: 3, label: 'Droite graduée - Fractions 1' },
+          { niveau: 4, label: 'Droite graduée - Fractions 2' },
+          { niveau: 5, label: 'Droite graduée - Mélange 1' },
+          { niveau: 6, label: 'Droite graduée - Mélange 2' },
+          { niveau: 7, label: 'Équivalences' },
+          { niveau: 8, label: 'Comparer' }
+        ],
+        // Ces deux niveaux n'ont pas de droite : leur titre (PDF, série, test,
+        // vignette d'accueil) ne l'annonce pas.
+        titreParNiveau: {
+          7: "Valeur d'un nombre - équivalences et comparaisons",
+          8: "Valeur d'un nombre - équivalences et comparaisons"
+        } },
       { id: 'estimer',    title: "Estimer le résultat d'un calcul",                    gen: genEstimer, patrons: () => [genEstimer] }
     ]
   },
@@ -22394,16 +22425,8 @@ const DOMAINS = [
     icon: "%",
     color: "chip-rose",
     subdomains: [
-      { id: 'frac-pct',         title: "Calculer une fraction ou un pourcentage de …",    gen: genFracPct, hasNiveau2: true,
-        // v542 : niveau 2 « Équivalences », AFFICHÉ EN PREMIER (`niveauMenu`),
-        // le niveau 1 garde son numéro — PDF de domaine, test raccourci et
-        // séries existantes restent au niveau 1. PAS de `niveauLabels` : il
-        // renommerait le niveau 1 dans les titres du PDF de domaine et du test.
-        niveauMenu: [
-          { niveau: 2, label: 'Équivalences' },
-          { niveau: 1, label: 'Fraction ou % de' },
-          { niveau: 3, label: 'Comparer' }        // v576
-        ],
+      { id: 'frac-pct',         title: "Calculer une fraction ou un pourcentage de …",    gen: genFracPct,
+        // v585 : Équivalences et Comparer sont passés dans `droite` (7 et 8).
         patrons: () => [genFracPct] },
       { id: 'pct-inverse',      title: "Retrouver une grandeur dont on connaît un pourcentage", titreEcran: "Retrouver une grandeur", titrePdf: "Retrouver une grandeur", gen: genPctInverse, hasNiveau2: true, niveauLabels: ['%', 'Fractions'], patrons: () => [genPctInverse] },
       { id: 'proportion',       title: "Poser une proportion et la résoudre",             gen: genProportion, hasNiveau2: true, patrons: () => [genProportion] },
@@ -26342,6 +26365,14 @@ function reconstruireEx(ex) {
 function compositionRestaurer(data) {
   if (!data || !Array.isArray(data.items)) return null;
   const items = data.items.map(o => {
+    // Fichier d'avant la v585 : Équivalences et Comparer étaient les niveaux 2
+    // et 3 de frac-pct ; ce sont les niveaux 7 et 8 de `droite`.
+    const nivV585 = (o.subId === 'frac-pct' && o.ex)
+      ? (o.ex._equivTableau ? 7 : (o.ex.unitesTransform ? 8 : 0)) : 0;
+    if (nivV585) {
+      o = { ...o, subId: 'droite', niveau: nivV585, ex: { ...o.ex, _realNiveau: nivV585 },
+        ...(o.reglages ? { reglages: { ...o.reglages, niveau: nivV585 } } : {}) };
+    }
     const found = findSubdomain(o.subId);
     if (!found) return null;
     const it = { sub: found.sub, ex: reconstruireEx(o.ex), niveau: o.niveau };
@@ -28646,11 +28677,8 @@ function renderWelcome() {
       5: () => droiteMelangeApercu(1, 0.05, [[0.35, 'A'], [0.75, 'B'], [0.6, 'C']],
         ['0,35', FRAC(3, 4), '60&nbsp;%']),
       6: () => droiteMelangeApercu(2, 0.1, [[1.4, 'A'], [0.5, 'B'], [1.75, 'C']],
-        ['1,4', FRAC(1, 2), '175&nbsp;%'])
-    },
-    'frac-pct': {
-      1: 'natif',
-      2: () => `<div class="home-card-intro">Complète le tableau selon l'exemple :</div>
+        ['1,4', FRAC(1, 2), '175&nbsp;%']),
+      7: () => `<div class="home-card-intro">Complète le tableau selon l'exemple :</div>
         <div style="display:grid;grid-template-columns:repeat(4,auto);border-left:1px solid #D1D5DB;border-top:1px solid #D1D5DB;border-radius:4px;overflow:hidden;font-size:11px;width:fit-content;margin:2px auto;align-items:stretch;">
           ${CELL('Fraction', true)}${CELL('sur 100', true)}${CELL('Décimal', true)}${CELL('%', true)}
           ${CELL(FRAC(9, 25))}${CELL(FRAC(36, 100))}${CELL('<b>0,36</b>')}${CELL('<b>36 %</b>')}
@@ -28658,7 +28686,7 @@ function renderWelcome() {
           ${CELL(FRAC(13, 25))}${CELL(CASE_FRAC)}${CELL('?')}${CELL('?')}
         </div>`,
       // v576 « Comparer » : dessiné (l'aperçu natif ne montrait que le membre de gauche).
-      3: () => {
+      8: () => {
         const SIG = `<span style="display:inline-block;min-width:26px;padding:1px 4px;border:1px solid #9CA3AF;border-radius:4px;background:#fff;text-align:center;font-weight:700;">?</span>`;
         const L = (g, d) => `<div style="display:flex;align-items:center;gap:8px;margin:3px 0 3px 8px;font-size:13px;"><span style="min-width:34px;text-align:right;">${g}</span>${SIG}<span>${d}</span></div>`;
         return `<div class="home-card-intro">Complète avec &lt;, &gt; ou =.</div>`
@@ -32745,7 +32773,7 @@ const BAREME = {
   'vocab#3':          'groupe',       // Compléter
   reperage:           'reperage',
   'proportion#1':     'proportion',
-  'frac-pct#2':       'demi-champ',   // Équivalences : 1/2 point par case
+  'droite#7':         'demi-champ',   // Équivalences : 1/2 point par case
   'proportion#2':     'prop-table',   // 4 cases à remplir, dont la réponse
   'pb-equation':      'pb-equation',
 };
@@ -37052,7 +37080,7 @@ async function downloadDomainPdf(domainNum, compoImposee) {
       exoDiv.querySelectorAll('.prop-table span[style*="dotted"]').forEach(sp => { sp.style.borderBottom = 'none'; });
     }
     // Cas spécial droite : A= B= C= D= sur une ligne (4 colonnes)
-    if (sub.id === 'droite') {
+    if (sub.id === 'droite' && !droiteSansFigure(ex)) {
       exoDiv.querySelectorAll('.multi-grid').forEach(grid => {
         grid.style.gridTemplateColumns = 'repeat(4, 1fr)';
         grid.style.gap = '8px 20px';
@@ -37898,7 +37926,7 @@ async function downloadPdf(opts) {
       // Série à la carte : downloadPdf reçoit les exercices déjà composés, qui
       // portent leur niveau réel. Sinon, c'est le niveau affiché à l'écran.
       const nivDoc = (imposes && imposes.length)
-        ? (imposes.every(ex => ex && ex._realNiveau === imposes[0]._realNiveau)
+        ? (imposes.every(ex => ex && found.sub.titreParNiveau[ex._realNiveau] === found.sub.titreParNiveau[imposes[0]._realNiveau])
             ? imposes[0]._realNiveau : null)
         : state.niveau;
       if (nivDoc != null && found.sub.titreParNiveau[nivDoc]) {
@@ -38213,13 +38241,14 @@ async function downloadPdf(opts) {
       } finally {
         state.niveau = savedNiveau;
       }
-    } else if (found.sub.id === 'droite' && state.niveau >= 3) {
+    } else if (found.sub.id === 'droite' && state.niveau >= 3 && state.niveau !== 8) {
       // Droite graduée, niveaux « Fractions » : le PDF donne les DEUX niveaux
       // de fractions (3 puis 4), comme il donne 1 puis 2 depuis les niveaux
       // décimaux. Celui qui est à l'écran est repris tel quel. Idem pour les
-      // niveaux « Mélange » (5 puis 6, v563).
+      // niveaux « Mélange » (5 puis 6, v563), et Équivalences puis Comparer
+      // (7 puis 8, v585).
       const savedNiveau = state.niveau;
-      const paire = state.niveau >= 5 ? [5, 6] : [3, 4];
+      const paire = state.niveau === 7 ? [7, 8] : (state.niveau >= 5 ? [5, 6] : [3, 4]);
       try {
         exercisesForPdf = paire.map(niv => {
           const ck = `droite|_|${niv}`;
@@ -38230,12 +38259,12 @@ async function downloadPdf(opts) {
       } finally {
         state.niveau = savedNiveau;
       }
-    } else if (found.sub.id === 'frac-pct' && state.niveau === 3) {
+    } else if (found.sub.id === 'droite' && state.niveau === 8) {
       // « Comparer » (v576) : deux exercices de ce niveau, comme les nombres
       // entiers des décimaux. Le premier est celui de l'écran.
       const savedNiveau = state.niveau;
       try {
-        const ck = `frac-pct|_|3`;
+        const ck = `droite|_|8`;
         const src = (state.exercisesCache[ck] && state.exercisesCache[ck][0]) || genFracPctComparer();
         exercisesForPdf = [{ ...src }, genFracPctComparer()];
       } finally {
@@ -38374,7 +38403,10 @@ async function downloadPdf(opts) {
       developper:    '48px',   // une ligne
       factoriser:    '48px',   // une ligne
       traduire:      '40px',   // simple rapprochement (rien à poser sous la ligne)
-      unites:        '24px'   // tableaux collés, une ligne de séparation
+      unites:        '24px',  // tableaux collés, une ligne de séparation
+      // Équivalences et Comparer (niveaux 7 et 8 de `droite`) : empilés, comme
+      // ils l'étaient dans frac-pct. Les niveaux à figure restent répartis.
+      ...(exercisesForPdf.every(droiteSansFigure) ? { droite: '48px' } : {})
     };
     if (found.sub.id === 'instruments') {
       // Hauteurs imposées exercice par exercice : un simple empilement suffit.
@@ -38819,7 +38851,7 @@ async function downloadPdf(opts) {
         });
       });
       // Cas spécial "droite" : afficher A= B= C= D= sur une seule ligne (4 cols)
-      if (state.activeSubId === 'droite') {
+      if (state.activeSubId === 'droite' && !droiteSansFigure(ex)) {
         exoDiv.querySelectorAll('.multi-grid').forEach(grid => {
           grid.style.gridTemplateColumns = 'repeat(4, 1fr)';
           grid.style.gap = '8px 20px';
@@ -39003,7 +39035,7 @@ async function downloadPdf(opts) {
       const rubCor = ex._niveauLibelle || ((Array.isArray(found.sub.niveauLabels) && !SANS_RUBRIQUE.has(found.sub.id))
         ? found.sub.niveauLabels[(ex._realNiveau || (exIdx + 1)) - 1] : null);
       const _nivTagCor = ex._realNiveau || (exIdx + 1);
-      const niveauTag = (found.sub.titreParNiveau && found.sub.titreParNiveau[_nivTagCor])
+      const niveauTag = (!ex._niveauLibelle && found.sub.titreParNiveau && found.sub.titreParNiveau[_nivTagCor])
         ? ''                                   // le titre du document nomme déjà ce niveau
         : (found.sub.id === 'prop-concret')
         ? ` <span style="color:#6B7280; font-weight:600; font-size:13px;">– ${(['proportionnalité', 'fractions', '% - rabais'][(ex._propNiveau || (exIdx + 1)) - 1] || '')}</span>`
@@ -39323,8 +39355,10 @@ async function downloadPdf(opts) {
       // (« √90 / 3 ») dépasse son interligne et se retrouvait rognée par le
       // bas du bloc.
       const basSousExercice = STACK_ROWGAP[state.activeSubId];
-      Array.from(exoWrapper.children).forEach(ch => {
-        let bas = basSousExercice;
+      Array.from(exoWrapper.children).forEach((ch, iCh) => {
+        // Équivalences ou Comparer mêlés à une droite dans la série (v585).
+        let bas = basSousExercice
+          || ((state.activeSubId === 'droite' && droiteSansFigure(exercicesEnonce[iCh])) ? '48px' : undefined);
         if (!bas) {
           // Les grilles qui RÉPARTISSENT leurs questions sur une hauteur imposée
           // (perim-aire, volumes : space-between sur 780 ou 900 px) collent la
@@ -39843,8 +39877,9 @@ async function downloadPdf(opts) {
 
     // Nom de fichier
     const safeName = title.replace(/[^\w\sÀ-ÿ-]/g, '').replace(/\s+/g, '_').slice(0, 60);
-    // v576 : « Comparer » (frac-pct niveau 3) n'est pas « N1-N2 ».
-    const fileSuffix = (found.sub.id === 'frac-pct' && state.niveau === 3) ? '_Comparer'
+    // v576 : « Comparer » (droite, niveau 8) n'est pas « N1-N2 » ; v585 : les
+    // autres niveaux de la droite non plus.
+    const fileSuffix = (found.sub.id === 'droite') ? (['', '_Decimaux', '_Decimaux', '_Fractions', '_Fractions', '_Melange', '_Melange', '', '_Comparer'][state.niveau] || '')
       : (found.sub.hasNiveau2) ? `_N1-N2` : '';
     sauver(`${safeName}${fileSuffix}.pdf`);
 
