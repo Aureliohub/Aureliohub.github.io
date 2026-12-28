@@ -1,0 +1,1090 @@
+<!doctype html>
+<!--
+  Note pour Claude : « Division posée » (fichier autonome, aucune dépendance).
+  Coquille : en-tête, feuille de 900 × 560 px logiques au minimum, mise à l'échelle ; sa largeur W et sa hauteur H s'étirent
+  à tout l'écran disponible (zone de la division élastique, colonne de droite ancrée à droite).
+  Au-dessus de la feuille : bouton ☰ (repris de eva_maths.html) puis titre « Division assistée - <niveau> » (niveau en bleu).
+  Le ☰ déroule la liste des niveaux, sans numéros
+  (« Saisie libre… » en dernier) ; barre de titre à droite : boutons au style du ☰ (gris, sans cadre) : table (tous niveaux), nouvelle division, solution (2e clic = retour
+  à l'état d'avant) ; plein écran en bas à droite de la feuille ; table en haut à droite (sous la ligne du quotient si un long quotient atteint cette zone). Remarques (consigne, messages, résultat, table) dans une colonne à gauche de la feuille ;
+  division (et transformation) centrée dans la page sans empiéter sur cette colonne ni sur les boutons. Taille de case commune à tous les niveaux (Ccommun), 40 px dès que la place le permet.
+  Virgule tapée ou glissée : pause T.virgule (virgule du quotient verte) avant la descente du chiffre suivant.
+  Historique : Ctrl+Z / Retour arrière / bouton ← annulent la dernière action (y compris « Nouvelle division », un choix de niveau
+  ou une saisie libre : on retrouve la division d'avant, là où on l'avait laissée), Ctrl+Y / Ctrl+Maj+Z / bouton → la rétablissent.
+  Saisie libre : un seul champ « 73,584 : 1,2 » (ou ÷, /, espace) ; case « Avec reste » (décochée par défaut, grisée dès qu'un nombre décimal est saisi) ; « ,8 » = 0,8 ; dividende 9 chiffres au plus en tout ; diviseur décimal sans limite de décimales
+  (×10, ×100, ×1000…) tant que le diviseur obtenu a 3 chiffres au plus. Bouton « Encore un chiffre » quand la division s'arrête
+  avec ≈ (maxDec + 1). Table du diviseur : à tous les niveaux, en haut à droite, alignée à droite (masquée pendant la transformation).
+  Saisie au clavier uniquement : l'élève tape les chiffres du quotient (et la virgule).
+  Séquence après un chiffre : « 8 × 5 = » à gauche de la ligne du produit → 40 sous 43 → fondu de « 8 × 5 = » (40 immobile)
+  → signe − et trait en fondu → différence → courte pause → (0 encore à ajouter affichés en grisé dès que la virgule devient verte ; si le chiffre suivant est après la virgule, ou si un 0 doit être ajouté — le 0 n'est écrit qu'après la virgule : virgule du dividende en vert, sans consigne ; message seulement si l'élève tape un chiffre au lieu de la virgule ; la virgule verte peut aussi être glissée jusqu'au quotient) → le chiffre suivant descend (vue de l'étape : 1 à 5).
+  Pas de contrôle immédiat : l'erreur se voit dans le calcul (produit ou reste trop grand) ; le calcul reste affiché et le
+  chiffre faux et trait de saisie s'affichent en alternance dans la case bleue jusqu'au chiffre suivant (S.essai). Virgule toujours tapée.
+  Messages d'erreur : début en gras, explication dessous (séparateur \n). Résultat : une ligne, « reste r » dessous.
+  Niveaux : 1 diviseur à 1 ou 2 chiffres (tirages 1-4 : 1 chiffre croissant de 3 à 9 ; 5-6 : 12, 13 ou 14 ; ensuite au hasard ;
+  80 % avec reste), 2 entier → quotient décimal, 3 dividende décimal, 4 dividende et diviseur décimaux.
+  Diviseur décimal (niveau 4 et saisie libre) : phase « transfo », l'élève écrit la nouvelle division dans les deux champs, ou glisse les virgules dans les nombres affichés
+  (ce qui remplit les champs, sans 0 inutile, et affiche « × 10 » entre le nombre et son champ ; champ vide = valeur glissée ;
+  validation : les chiffres des champs glissent jusqu'à leur place dans la potence (qui apparaît en fondu à la fin du vol), le reste s'efface en fondu) (souris, doigt ou flèches ←/→ ;
+  0 ajoutés en gris, 0 inutiles en tête pâles) puis valide ; focus sur le champ du dividende à l'ouverture ;
+  diviseur obtenu ≤ 19 au niveau 4, 3 chiffres au plus en saisie libre ; note en tête de colonne, résultat écrit avec les nombres de départ.
+  Colonne de la table réservée au niveau 1 et en saisie libre : la division ne bouge pas quand on l'affiche.
+  Cases de 40 px pour tous les niveaux (réduites seulement si la division ne tient pas) ; colonnes des 0 ajoutés réservées dès le départ (le diviseur ne bouge pas).
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Division posée</title>
+<style>
+:root{
+  --papier:#f5f5f1;--encre:#151a2e;--gris:#6d7382;--trait:#d9dbe1;--bleu-fonce:#1f4fa8;
+  --vert:#1b7f3b;--vert-fond:#e2f2e6;--rouge:#d1123f;--rouge-fond:#fbe3e8;--surligne:#fff3c4;
+  --c:56px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--papier);color:var(--encre);
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:16px;
+  padding:14px 18px;height:100vh;overflow:hidden;
+}
+.page{height:100%;display:flex;flex-direction:column}
+.entete{flex:none;position:relative;z-index:30;display:flex;align-items:center;gap:10px;margin:-4px 0 8px}
+button{
+  font:inherit;font-weight:700;font-size:14px;padding:9px 12px;border-radius:9px;cursor:pointer;
+  border:1px solid #b9bec9;background:#fff;color:var(--encre);
+}
+button:focus-visible{outline:2px solid var(--bleu-fonce);outline-offset:2px}
+.plein,.ic{width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center}
+.plein svg,.ic svg{width:22px;height:22px}
+.ic[aria-pressed="true"],.txt[aria-pressed="true"],.txt[aria-expanded="true"]{background:#eef1f6}
+.txt{height:34px;padding:0 12px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.txt svg{width:14px;height:14px}
+/* --- menu de gauche --- */
+/* --- menu ☰ (en haut à gauche, comme eva_maths.html) et boutons à droite --- */
+.menu-niv{position:relative;z-index:30}
+.btn-menu{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;
+  border:none;border-radius:10px;color:#9AA3AF;cursor:pointer;transition:color .15s,background .15s}
+.btn-menu svg{width:31px;height:31px;display:block}
+.btn-menu:hover,.btn-menu[aria-expanded="true"]{color:var(--encre);background:#eef1f6}
+.outils-d{position:absolute;right:14px;top:14px;bottom:14px;display:flex;flex-direction:column;gap:10px;z-index:20}
+.outils-d .bas{margin-top:auto}
+.actions{margin-left:auto;display:flex;align-items:center;gap:6px}
+.actions .sep-a{width:1px;height:24px;background:var(--trait);margin:0 6px}
+.ic:disabled{opacity:.35;cursor:default;background:transparent!important;color:#9AA3AF!important}
+.ic,.outils-d .plein{width:40px;height:40px;background:transparent;border:none;border-radius:10px;color:#9AA3AF;
+  transition:color .15s,background .15s}
+.ic svg,.outils-d .plein svg{width:27px;height:27px}
+.ic:hover,.outils-d .plein:hover,.ic[aria-pressed="true"]{color:var(--encre);background:#eef1f6}
+#btn-niveau{font-size:18px;font-weight:800}
+.liste-niv{position:absolute;left:0;top:46px;background:#fff;border:1px solid #b9bec9;border-radius:12px;padding:6px;
+  min-width:330px;display:flex;flex-direction:column;gap:2px;box-shadow:0 8px 22px rgba(21,26,46,.14);text-align:left}
+.liste-niv button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:8px 10px;border-radius:8px;font-weight:600;font-size:18px;text-align:left}
+.liste-niv button:hover{background:#eef1f6}
+.liste-niv button.actif{color:var(--bleu-fonce);background:#eef1f6;font-weight:800}
+.liste-niv .num{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid #b9bec9;display:flex;align-items:center;justify-content:center;font-weight:800}
+.liste-niv button.actif .num{background:var(--bleu-fonce);border-color:var(--bleu-fonce);color:#fff}
+.liste-niv .num svg{width:16px;height:16px}
+.liste-niv hr{border:0;border-top:1px solid var(--trait);margin:4px 6px}
+.plein .sortir{display:none}
+body.pleinecran .plein .entrer{display:none}
+body.pleinecran .plein .sortir{display:block}
+
+.scene{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start}
+.boite{position:relative}
+.plateau{position:absolute;left:0;top:0;width:var(--W,900px);height:var(--H,560px);transform-origin:top left}
+.feuille{
+  position:absolute;left:0;top:0;width:var(--W,900px);height:var(--H,560px);
+  background:#fdfdfb;border:1px solid var(--trait);border-radius:12px;overflow:hidden;
+}
+
+/* --- division --- */
+.zone{position:absolute;left:24px;top:16px;right:70px;bottom:16px;pointer-events:none}   /* ne couvre pas le titre ni les remarques */
+.zone>*{pointer-events:auto}
+.division{position:absolute;display:flex;align-items:flex-start}
+.gauche{display:grid;position:relative}
+.calcul{position:absolute;white-space:nowrap;font-size:max(15px,calc(var(--c)*.5));font-weight:600;color:var(--gris);
+  height:var(--c);line-height:var(--c);font-variant-numeric:tabular-nums}
+.calcul.faux{color:var(--rouge)}
+.calcul.apparait{animation:fondu-in .35s ease-out both}
+.calcul.disparait{animation:fondu-out .4s ease-in both}
+.cell.fondu{animation:fondu-in .4s ease-out both}
+.cell.trait-app{animation:trait-app .35s ease-out both}
+@keyframes fondu-in{from{opacity:0}to{opacity:1}}
+@keyframes fondu-out{from{opacity:1}to{opacity:0}}
+@keyframes trait-app{from{border-bottom-color:transparent}to{border-bottom-color:var(--encre)}}
+.cell{width:var(--c);height:var(--c);line-height:var(--c);text-align:center;position:relative;
+  font-size:calc(var(--c)*.62);font-weight:600;font-variant-numeric:tabular-nums}
+.cell.ajoute{color:var(--gris);font-style:italic;font-weight:500}
+.cell.zero-attente{color:#cdd0d7;font-style:italic;font-weight:500}
+.cell.zero-doux{animation:fondu-in .6s ease-out both}   /* les 0 grisés apparaissent l'un après l'autre */
+.cell.q{color:var(--bleu-fonce);font-weight:700}
+.cell.trait{border-bottom:2.5px solid var(--encre)}
+.cell.faux{color:var(--rouge)}
+.cell.trait.faux{border-bottom-color:var(--rouge)}
+.cell.virg::after,.cell.virg-att::after{content:",";position:absolute;right:-.1em;bottom:-.04em;line-height:1;z-index:2}
+.cell.virg-att::after{color:var(--bleu-fonce);animation:clignote 1s steps(1) infinite}
+.cell.virg-verte::after{color:var(--vert);font-weight:800}
+.cell.virg-verte{cursor:grab;touch-action:none}
+.cell.virg-prise::after{opacity:.25}
+.virg-vol{position:absolute;z-index:45;pointer-events:none;color:var(--vert);font-weight:800;line-height:1;transform:translate(-50%,-70%)}
+.cell.abaisse,.cell.ajoute.abaisse{color:var(--vert)}
+.cell.surl{background:var(--surligne)}
+.cell.saisie{background:#e8eefa;border-radius:8px}
+.cell.saisie.essai span{animation:alt-chiffre 1.2s steps(1) infinite}
+.cell.saisie.essai::after{animation:alt-trait 1.2s steps(1) infinite}
+@keyframes alt-chiffre{0%{opacity:1}50%{opacity:0}}
+@keyframes alt-trait{0%{opacity:0}50%{opacity:1}}
+.cell.saisie::after{content:"";position:absolute;left:50%;top:20%;height:60%;width:2.5px;margin-left:-1.25px;background:var(--bleu-fonce);animation:clignote 1s steps(1) infinite}
+.cell.apparait{animation:apparait .35s ease-out both}
+.cell.descend{animation:descend .6s cubic-bezier(.3,.7,.3,1) both;z-index:3}
+.cell.descend span{animation:vertflash 1.4s ease-out}
+.cell.refus{animation:refus .35s}
+@keyframes clignote{50%{opacity:0}}
+@keyframes apparait{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes descend{from{transform:translateY(var(--dy))}to{transform:none}}
+@keyframes vertflash{0%,55%{color:var(--vert)}100%{color:inherit}}
+@keyframes refus{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.droite{border-left:3px solid var(--encre);margin-left:calc(var(--c)*.25);min-height:calc(var(--c)*2.4)}
+.diviseur,.quotient{display:flex;padding:0 calc(var(--c)*.25)}
+.diviseur{border-bottom:3px solid var(--encre)}
+.quotient{min-height:var(--c)}
+@media (prefers-reduced-motion:reduce){.cell.apparait,.cell.descend{animation:none}}
+
+/* --- consigne et messages (bande du bas) --- */
+.titre{margin:0;font-size:20px;font-weight:800;line-height:1.3;white-space:nowrap;color:var(--encre)}
+.titre .var{color:var(--bleu-fonce)}
+.panneau{position:absolute;left:22px;top:66px;width:230px;text-align:left;display:flex;flex-direction:column;gap:14px}
+.consigne{font-size:20px;font-weight:700;line-height:1.25}
+.consigne .question{white-space:nowrap}
+.note{font-size:16px;font-weight:600;color:var(--gris);line-height:1.35}
+.note b{color:var(--encre);font-weight:800}
+.consigne kbd{font:inherit;display:inline-block;min-width:1.2em;padding:0 .25em;border:1.5px solid #b9bec9;border-radius:7px;text-align:center;background:#fff;line-height:1.15}
+.retour{font-size:18px;font-weight:600;line-height:1.3}
+.retour.err{color:var(--rouge)}
+.retour strong{display:block;font-size:18px;font-weight:800;margin-bottom:3px}
+.retour.ok{color:var(--vert);font-size:20px;font-weight:800}
+#btn-continuer{align-self:flex-start;height:38px;font-size:16px}
+.resultat{font-size:20px;font-weight:800;color:var(--bleu-fonce);line-height:1.3;white-space:nowrap}
+.table{position:absolute;right:22px;top:24px;text-align:right;z-index:4;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--gris)}
+.table h3{margin:0 0 10px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase}
+.table ul{list-style:none;margin:0;padding:0}
+.table li{padding:3px 0;white-space:nowrap}
+[hidden]{display:none!important}
+
+
+
+.voile{position:absolute;inset:0;background:rgba(21,26,46,.28);display:flex;align-items:center;justify-content:center;z-index:10}
+.voile form{background:#fff;border:1px solid var(--trait);border-radius:12px;padding:24px 28px;width:400px;display:flex;flex-direction:column;gap:14px;box-shadow:0 12px 30px rgba(21,26,46,.18)}
+.voile h2{margin:0;font-size:24px;font-weight:800}
+.voile label{display:flex;flex-direction:column;gap:5px;font-size:15px;font-weight:700;color:var(--gris)}
+.voile label.chk{flex-direction:row;align-items:center;gap:10px;color:var(--encre);font-weight:600}
+.voile label.chk.grise{color:#b9bec9}
+.voile label.chk input{width:18px;height:18px;margin:0;accent-color:var(--bleu-fonce)}
+.voile input[type=text]{font:inherit;font-size:24px;font-weight:600;color:var(--encre);padding:8px 12px;border:1px solid #b9bec9;border-radius:9px;user-select:text}
+.voile .erreur{color:var(--rouge);margin:0;min-height:1.3em;font-size:14px;font-weight:600}
+.voile .rangee{display:flex;gap:10px;justify-content:flex-end}
+.transfo{position:absolute;left:0;top:56px;display:flex;flex-direction:column;align-items:center;gap:22px;z-index:3}
+.transfo .t-grille{display:grid;grid-template-columns:auto auto auto auto;align-items:center;justify-items:center;column-gap:12px;
+  font-size:32px;font-weight:600;font-variant-numeric:tabular-nums}
+.transfo .t-mult{font-size:20px;font-weight:700;color:var(--gris);min-height:34px;line-height:34px}
+.transfo.sortie{transition:opacity .35s;opacity:0}
+.division.entree{animation:fondu-in .5s ease-out both}
+#m-dvd,#m-dsr{justify-self:center}   /* « × 10 » centré au-dessus du champ */
+/* arrivée dans la potence : les chiffres volent depuis les champs, la potence apparaît en fondu */
+.division.arrivee .cell span,.division.arrivee .cell::after,.division.arrivee #quotient{visibility:hidden}
+.division.arrivee .cell{background:transparent!important}
+.division.arrivee .droite{border-left-color:transparent}
+.division.arrivee .diviseur{border-bottom-color:transparent}
+.division.potence-in .droite{animation:bord-g .4s ease-out both}
+.division.potence-in .diviseur{animation:bord-b .4s ease-out both}
+@keyframes bord-g{from{border-left-color:transparent}to{border-left-color:var(--encre)}}
+@keyframes bord-b{from{border-bottom-color:transparent}to{border-bottom-color:var(--encre)}}
+.vol{position:absolute;inset:0;pointer-events:none;z-index:40}
+.vol-g{position:absolute;display:flex;font-size:32px;font-weight:600;color:var(--bleu-fonce);font-variant-numeric:tabular-nums;white-space:pre}
+.vol-g span{display:inline-block;will-change:transform}
+/* nombres dont on glisse la virgule */
+.nb{position:relative;display:inline-flex;--nbw:24px;padding:4px 6px;border-radius:10px;
+  cursor:pointer;touch-action:none;font-size:32px;font-weight:600;color:var(--encre);user-select:none;-webkit-user-select:none}
+.nb:focus{outline:none;background:#eef1f6}
+.nb.faux{box-shadow:inset 0 0 0 2px var(--rouge)}
+.nb-c{width:var(--nbw);height:46px;line-height:46px;text-align:center;font-variant-numeric:tabular-nums}
+.nb-c.nb-ajoute{color:var(--gris)}
+.nb-c.nb-inutile{color:#c6cad3}
+.nb-c.nb-vide{position:relative}
+.nb-virg{position:absolute;top:4px;width:22px;height:46px;line-height:46px;text-align:center;font-weight:800;color:var(--encre);
+  border-radius:6px;cursor:grab;z-index:2}
+.nb-virg{transition:color .12s}
+.nb-virg:hover,.nb.glisse .nb-virg{color:var(--bleu-fonce)}
+.nb.glisse .nb-virg{cursor:grabbing}
+.nb-virg.nb-fin{color:#b9bec9}
+.transfo button{font-size:18px;padding:10px 26px}
+.transfo input{font:inherit;font-size:32px;font-weight:600;width:200px;padding:6px 12px;border:1.5px solid #b9bec9;border-radius:10px;color:var(--bleu-fonce);text-align:center;font-variant-numeric:tabular-nums}
+.transfo input:focus{outline:2px solid var(--bleu-fonce);outline-offset:1px}
+.transfo input.faux{border-color:var(--rouge);color:var(--rouge)}
+.principal{background:var(--bleu-fonce);border-color:var(--bleu-fonce);color:#fff}
+.voile .principal{background:var(--bleu-fonce);border-color:var(--bleu-fonce);color:#fff}
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="entete">
+    <div class="menu-niv">
+      <button class="btn-menu" id="btn-niveau" type="button" aria-haspopup="true" aria-expanded="false" title="Menu des niveaux" aria-label="Menu des niveaux">
+        <svg viewBox="0 0 180 180" aria-hidden="true"><g stroke="currentColor" stroke-width="10" stroke-linecap="round"><line x1="47" y1="59.5" x2="132" y2="59.5"/><line x1="47" y1="91.5" x2="132" y2="91.5"/><line x1="47" y1="123.5" x2="132" y2="123.5"/></g></svg>
+      </button>
+      <div class="liste-niv" id="liste-niv" hidden></div>
+    </div>
+    <h1 class="titre" id="titre">Division assistée</h1>
+    <div class="actions">
+      <button id="btn-annuler" class="ic" title="Annuler (Ctrl+Z)" aria-label="Annuler">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12h-15"/><path d="M10.5 6l-6 6 6 6"/></svg>
+      </button>
+      <button id="btn-refaire" class="ic" title="Rétablir (Ctrl+Y)" aria-label="Rétablir">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg>
+      </button>
+      <span class="sep-a"></span>
+      <button id="btn-table" class="ic" title="Afficher la table du diviseur" aria-label="Table du diviseur" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.8" stroke-width="1"/><path d="M8.67 2v20M15.33 2v20M2 8.67h20M2 15.33h20" stroke-width=".6"/><path d="M3.83 3.83l3.0 3.0M6.83 3.83l-3.0 3.0" stroke-width=".8"/><text x="12.00" y="6.99" font-size="4.6" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700" font-family="Helvetica,Arial,sans-serif">2</text><text x="18.67" y="6.99" font-size="4.6" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700" font-family="Helvetica,Arial,sans-serif">3</text><text x="5.33" y="13.66" font-size="4.6" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700" font-family="Helvetica,Arial,sans-serif">2</text><text x="12.00" y="13.66" font-size="4.6" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700" font-family="Helvetica,Arial,sans-serif">4</text><text x="18.67" y="13.66" font-size="4.6" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700" font-family="Helvetica,Arial,sans-serif">6</text><text x="5.33" y="20.32" font-size="4.6" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700" font-family="Helvetica,Arial,sans-serif">3</text><text x="12.00" y="20.32" font-size="4.6" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700" font-family="Helvetica,Arial,sans-serif">6</text><text x="18.67" y="20.32" font-size="4.6" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700" font-family="Helvetica,Arial,sans-serif">9</text></svg>
+      </button>
+      <button id="btn-nouveau" class="ic" title="Nouvelle division" aria-label="Nouvelle division">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.6 6.7A7 7 0 1 0 18.6 14.4" stroke-width="2.2"/><path d="M14 10h5.8V4.2z" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button id="btn-solution" class="ic" title="Afficher la solution" aria-label="Solution">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+  </div>
+
+
+  <div class="scene" id="scene">
+    <div class="boite" id="boite">
+      <div class="plateau" id="stage">
+        <div class="feuille" id="feuille">
+
+          <div class="table" id="table" hidden><h3 id="table-titre"></h3><ul id="table-liste"></ul></div>
+          <div class="outils-d">
+            <div class="bas">
+      <button id="btn-plein" class="plein" title="Plein écran" aria-label="Plein écran">
+        <svg class="entrer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 3H5.5A2.5 2.5 0 0 0 3 5.5V9"/><path d="M15 3h3.5A2.5 2.5 0 0 1 21 5.5V9"/>
+          <path d="M9 21H5.5A2.5 2.5 0 0 1 3 18.5V15"/><path d="M15 21h3.5a2.5 2.5 0 0 0 2.5-2.5V15"/>
+        </svg>
+        <svg class="sortir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3.5 9H9V3.5"/><path d="M20.5 9H15V3.5"/><path d="M3.5 15H9v5.5"/><path d="M20.5 15H15v5.5"/>
+        </svg>
+      </button>
+            </div>
+          </div>
+          <div class="zone" id="zone">
+            <form class="transfo" id="transfo" autocomplete="off" hidden>
+              <div class="t-grille">
+                <span></span><div class="nb" id="t-dvd" tabindex="0" role="slider" aria-label="Dividende : déplace la virgule"></div><span>:</span><div class="nb" id="t-dsr" tabindex="0" role="slider" aria-label="Diviseur : déplace la virgule"></div>
+                <span></span><div class="t-mult" id="m-dvd"></div><span></span><div class="t-mult" id="m-dsr"></div>
+                <span>=</span><input type="text" id="t-in-dvd" inputmode="decimal" aria-label="Nouveau dividende"><span>:</span><input type="text" id="t-in-dsr" inputmode="decimal" aria-label="Nouveau diviseur">
+              </div>
+              <button type="submit" class="principal">Valider</button>
+            </form>
+            <div class="division" id="division">
+              <div class="gauche" id="gauche"></div>
+              <div class="droite"><div class="diviseur" id="diviseur"></div><div class="quotient" id="quotient"></div></div>
+            </div>
+          </div>
+
+          <div class="panneau" id="panneau">
+            <div class="note" id="note" hidden></div>
+            <div class="consigne" id="consigne" aria-live="polite"></div>
+            <div class="retour" id="retour" aria-live="polite"></div>
+            <button class="txt" id="btn-continuer" hidden>Encore un chiffre</button>
+          </div>
+
+
+
+          <div class="voile" id="voile" hidden>
+            <form id="form-libre" autocomplete="off">
+              <h2>Saisie libre</h2>
+              <label>Division <input type="text" id="f-division" placeholder="73,584 : 1,2"></label>
+              <label class="chk" id="l-reste"><input type="checkbox" id="f-reste"> Avec reste</label>
+              <p class="erreur" id="f-erreur"></p>
+              <div class="rangee"><button type="button" id="f-annuler">Annuler</button><button type="submit" class="principal">Commencer</button></div>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+  const pick = a => a[Math.floor(Math.random()*a.length)];
+  const milliers = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+  const fmt = s => { const [i,f] = String(s).split(","); return milliers(i) + (f !== undefined ? "," + f : ""); };
+  const insec = s => s.replace(/ /g, " ");
+
+  /* ---------- réglages ---------- */
+  const T = { lat: 500, prod: 650, efface: 800, moins: 450, rem: 650, down: 1000, virgule: 1600, retour: 2000 };   // temps en ms
+  const NIVEAUX = {
+    1: "Entier avec reste",
+    2: "Entier quotient décimal",
+    3: "Dividende décimal",
+    4: "Dividende et diviseur décimaux"
+  };
+  const S = { niveau: 1, libre: false, opts: { table: false } };
+  let minuteur = null, avantSolution = null;
+  const attendre = (ms, f) => { minuteur = setTimeout(() => { minuteur = null; f(); }, ms); };
+  const annuler = () => {
+    if(minuteur){ clearTimeout(minuteur); minuteur = null; } S.occupe = false;
+    if(S.arrivee){                                       // vol vers la potence interrompu
+      S.arrivee = false; document.querySelectorAll(".vol").forEach(v => v.remove());
+      $("transfo").classList.remove("sortie"); $("t-in-dvd").style.color = $("t-in-dsr").style.color = "";
+    }
+  };
+
+  // Niveau 1 : tirages 1 à 4 = diviseur à 1 chiffre croissant (3 à 9), 5 et 6 = 12, 13 ou 14, ensuite au hasard.
+  let rang1 = 0, suite1 = [];
+  function generer(n){
+    let dv, d, maxDec = 0;
+    if(n === 1){
+      if(rang1 === 0){ const t = [3,4,5,6,7,8,9]; suite1 = []; while(suite1.length < 4) suite1.push(t.splice(rnd(0, t.length - 1), 1)[0]); suite1.sort((a,b) => a - b); }
+      d = rang1 < 4 ? suite1[rang1] : rang1 < 6 ? pick([12,13,14]) : (Math.random() < .5 ? rnd(3,9) : pick([12,13,14]));
+      rang1++;
+      const [lo, hi] = d < 10 ? [100, 2999] : [300, 9999];
+      if(Math.random() < .2) dv = String(rnd(Math.ceil(lo/d), Math.floor(hi/d)) * d);   // 20 % sans reste, 80 % avec reste
+      else { let x; do{ x = rnd(lo, hi); }while(x % d === 0); dv = String(x); }
+    }
+    else if(n === 4){                               // dividende et diviseur décimaux : l'élève transforme d'abord la division
+      let T, k, o;
+      for(;;){
+        d = rnd(2,19); if(d === 10) continue;
+        k = pick([1,1,2]);
+        T = rnd(100,9999) * d;                       // dividende transformé, en centièmes
+        if(Math.floor(T/100) < d || T % 100 === 0) continue;
+        const s = String(T).padStart(3 + k, "0");    // dividende saisi, en 10^-(2+k)
+        const oi = String(+s.slice(0, -(2 + k))), of = s.slice(-(2 + k)).replace(/0+$/, "");
+        if(!of || of.length > 3) continue;
+        o = oi + "," + of; break;
+      }
+      const dvs = (d / Math.pow(10, k)).toFixed(k).replace(".", ",");
+      return { dividende: Math.floor(T/100) + "," + String(T % 100).padStart(2,"0").replace(/0+$/,""), d, maxDec: 3,
+        orig: { dividende: o, diviseur: dvs, facteur: k === 1 ? 10 : 100 } };
+    }
+    else if(n === 2){ d = pick([4,4,5,8,8,20,25]); let x; do{ x = rnd(Math.max(d,10),999); }while(x % d === 0); dv = String(x); maxDec = 3; }
+    else { d = rnd(3,9); let D; do{ D = rnd(100,9999) * d; }while(Math.floor(D/100) < d || D % 100 === 0);
+      dv = Math.floor(D/100) + "," + String(D % 100).padStart(2,"0").replace(/0+$/,""); maxDec = 3; }
+    return { dividende: dv, d, maxDec };
+  }
+
+  /* ---------- calcul ---------- */
+  const nouvelleEtape = (fin, cour) => ({ fin, cour, q: null, prod: null, reste: null, zero: false, faux: null });
+  const derniere = () => S.etapes[S.etapes.length - 1];
+
+  function premierGroupe(chiffres, nEnt, d){
+    let v = 0;
+    for(let i = 0; i < nEnt; i++){ v = v*10 + chiffres[i]; if(v >= d) return { fin: i, cour: v }; }
+    return null;
+  }
+  // Simulation complète : sert à fixer la taille des cases dès le départ.
+  function simuler(src){
+    const [ip, fp = ""] = src.dividende.split(",");
+    const ch = (ip + fp).split("").map(Number), nEnt = ip.length;
+    let g = premierGroupe(ch, nEnt, src.d), fin = g.fin, cour = g.cour, lignes = 1, minCol = 0, nq = 0;
+    for(let garde = 0; garde < 40; garde++){
+      const q = Math.floor(cour / src.d), p = q * src.d, r = cour - p; nq++;
+      if(q > 0){ lignes += 2; minCol = Math.min(minCol, fin - Math.max(String(cour).length, String(p).length) - 1); }
+      const decs = Math.max(0, fin - nEnt + 1);
+      if(fin + 1 < ch.length){}
+      else if(r !== 0 && src.maxDec > 0 && decs < src.maxDec) ch.push(0);
+      else break;
+      fin++; cour = r*10 + ch[fin];
+    }
+    const place = Math.ceil((String(src.d).length + 6) * .29 + .4);
+    return { lignes, colonnes: ch.length, decal: Math.max(-minCol + 1, place), nq, d: src.d };
+  }
+
+  const C = 40;                           // taille de case visée, la même pour tous les niveaux
+  const BOUTONS = 24, MARGE = 22, ECART = 18, PANNEAU = 230;   // remarques à gauche ; la table se place à droite, sous le quotient
+  const tableAutorisee = () => true;              // table du diviseur proposée à tous les niveaux
+  let W = 900;                                   // largeur logique de la feuille (hauteur fixe 560)
+  const zoneL = () => W - (MARGE + PANNEAU + ECART) - BOUTONS - ECART;   // largeur dont dispose la division
+  // taille commune : la division la plus large (niveau 2, 15,85 cases) et la plus haute (13 lignes) doivent tenir
+  const Ccommun = () => Math.min(C, Math.floor((zoneL() - 4) / 15.85), Math.floor(($("zone").clientHeight - 4) / 13.1));
+  const unites = P => ({ l: P.decal + P.colonnes + .25 + Math.max(String(P.d).length, P.nq) + .5 + .1, h: P.lignes + .1 });
+  const taille = P => { const u = unites(P); return Math.max(22, Math.floor(Math.min(Ccommun(), (zoneL() - 4) / u.l, ($("zone").clientHeight - 4) / u.h))); };
+
+  function demarrer(src){
+    annuler(); avantSolution = null; $("transfo").classList.remove("sortie");
+    S.src = src;
+    const [ip, fp = ""] = src.dividende.split(",");
+    S.chiffres = (ip + fp).split("").map(Number); S.nEnt = ip.length; S.nOrig = S.chiffres.length;
+    S.d = src.d; S.maxDec = src.maxDec;
+    S.plan = simuler(src);
+    S.virgule = -1; S.erreurs = 0; S.solution = false; S.retour = ""; S.typeRetour = "";
+    S.anim = null; S.refus = null; S.peutContinuer = false; S.essai = null;
+    const g = premierGroupe(S.chiffres, S.nEnt, S.d);
+    S.etapes = [nouvelleEtape(g.fin, g.cour)];
+    S.phase = src.orig ? "transfo" : "q";
+    if(src.orig){
+      initNb("t-dvd", src.orig.dividende, Math.max(3, String(src.orig.facteur).length));
+      initNb("t-dsr", src.orig.diviseur, 3);
+    }
+    rendre();
+    if(src.orig) setTimeout(() => $("t-in-dvd").focus(), 30);
+  }
+
+  function erreur(msg, cible){
+    if(!S.solution) S.erreurs++;
+    S.retour = msg; S.typeRetour = "err"; S.refus = cible || null;
+  }
+
+  function effacerEssai(){
+    if(!S.essai) return;
+    const e = S.essai; e.q = e.prod = e.reste = e.faux = null; delete e.vue; S.essai = null;
+  }
+  function taper(n){
+    if(S.occupe || S.phase === "fini" || S.phase === "transfo") return;
+    if(S.phase === "q") pousser();
+    effacerEssai();
+    const e = derniere();
+    if(S.phase === "virgule"){
+      erreur("Tape d'abord la virgule.\nLe prochain chiffre à abaisser est après la virgule.", "qder"); rendre(); return;
+    }
+    const p = n * S.d;
+    e.q = n; S.retour = ""; S.occupe = true; rendre();
+    if(n === 0){
+      attendre(T.lat, () => {
+        if(e.cour >= S.d){ erreur(`0 est trop petit.\n${S.d} va au moins une fois dans ${e.cour}.`); e.faux = "zero"; S.essai = e; S.occupe = false; rendre(); return; }
+        e.zero = true; e.prod = 0; e.reste = e.cour; suivante();
+      });
+      return;
+    }
+    attendre(T.lat, () => {                       // « 8 × 5 = » à gauche
+      e.prod = p; e.vue = 1; S.anim = "calc"; rendre();
+      attendre(T.prod, () => {                    // 40 sous 43
+        e.vue = 2; S.anim = "prod";
+        if(p > e.cour){
+          e.faux = "prod";
+          erreur(`${n} est trop grand.\n${n} × ${S.d} = ${p}, c'est plus que ${e.cour} : on ne peut pas enlever ${p} de ${e.cour}.`);
+          S.essai = e; S.occupe = false;              // le calcul reste affiché jusqu'au prochain chiffre
+          rendre(); return;
+        }
+        rendre();
+        attendre(T.efface, () => {                // « 8 × 5 = » s'efface en fondu, 40 ne bouge pas
+          e.vue = 3; S.anim = "efface"; rendre();
+         attendre(T.moins, () => {                // le signe − et le trait apparaissent
+          e.vue = 4; S.anim = "moins"; rendre();
+          attendre(T.rem, () => {                 // la différence
+            e.reste = e.cour - p; e.vue = 5; S.anim = "reste";
+            if(e.reste >= S.d){
+              e.faux = "reste";
+              erreur(`${n} est trop petit.\nIl reste ${e.reste}, c'est ${e.reste > S.d ? "plus grand que le" : "égal au"} diviseur.`);
+              S.essai = e; S.occupe = false;          // le calcul reste affiché jusqu'au prochain chiffre
+              rendre(); return;
+            }
+            rendre();
+            attendre(T.down, suivante);
+          });
+         });
+        });
+      });
+    });
+  }
+  function retirer(e){ e.q = e.prod = e.reste = e.faux = null; delete e.vue; S.occupe = false; rendre(); }
+
+  function virgule(){
+    if(S.occupe || S.phase === "fini" || S.phase === "transfo") return;
+    if(S.phase === "virgule"){ pousser(); poserVirgule(); return; }
+    erreur("Pas de virgule ici.\nOn n'a pas encore abaissé de chiffre après la virgule.", "qcase"); rendre();
+  }
+
+  function suivante(){
+    const e = derniere(), fin = e.fin;
+    const decs = S.etapes.filter(t => t.fin >= S.nEnt).length;
+    S.zeroAttente = false;
+    if(fin + 1 < S.chiffres.length){}
+    else if(e.reste !== 0 && S.maxDec > 0 && decs < S.maxDec) S.zeroAttente = true;   // un 0 à écrire puis abaisser
+    else { S.phase = "fini"; S.occupe = false; return terminer(); }
+    if(fin + 1 >= S.nEnt && S.virgule < 0){         // la virgule se place AVANT d'écrire le 0 et d'abaisser
+      if(S.solution) return poserVirgule();
+      S.phase = "virgule"; S.occupe = false; S.zerosApparaissent = true; rendre(); return;
+    }
+    if(S.zeroAttente){ S.chiffres.push(0); S.zeroAttente = false; }
+    abaisser();
+  }
+  function abaisser(){
+    const e = derniere();
+    S.etapes.push(nouvelleEtape(e.fin + 1, e.reste*10 + S.chiffres[e.fin + 1]));
+    S.anim = "descend"; S.phase = "q"; S.occupe = false;
+    rendre();
+  }
+  function poserVirgule(){
+    S.virgule = S.etapes.length - 1; S.retour = "";
+    const suite = () => { if(S.zeroAttente){ S.chiffres.push(0); S.zeroAttente = false; } abaisser(); };
+    if(S.solution) return suite();
+    S.phase = "pauseVirgule"; S.occupe = true; rendre();   // temps d'arrêt : la virgule du quotient reste verte
+    attendre(T.virgule, suite);
+  }
+
+  function quotientTexte(){
+    let s = "";
+    S.etapes.forEach((t,k) => { if(t.q !== null){ s += t.q; if(k === S.virgule) s += ","; } });
+    return s;
+  }
+  function terminer(){
+    const q = quotientTexte(), r = derniere().reste, o = S.src.orig;
+    const gauche = o && (r === 0 || S.maxDec > 0) ? `${fmt(o.dividende)} : ${fmt(o.diviseur)}` : `${fmt(S.src.dividende)} : ${S.d}`;
+    S.resultat = { ligne: `${gauche} ${r !== 0 && S.maxDec > 0 ? "≈" : "="} ${fmt(q)}`, reste: r !== 0 && S.maxDec === 0 ? `reste ${r}` : "" };
+    S.peutContinuer = r !== 0 && S.maxDec > 0;
+    S.retour = S.solution ? (S.peutContinuer ? `Division arrêtée à la ${S.maxDec}e décimale.` : "")
+      : "Bravo !";
+    S.typeRetour = "ok";
+    rendre();
+  }
+
+  function continuer(){                    // une décimale de plus au quotient
+    if(S.phase !== "fini" || !S.peutContinuer) return;
+    pousser(); annuler(); avantSolution = null; S.solution = false; S.peutContinuer = false;
+    S.maxDec++; S.plan = simuler({ dividende: S.src.dividende, d: S.d, maxDec: S.maxDec });
+    S.retour = ""; S.typeRetour = "";
+    suivante();
+  }
+  // ---------- historique : Ctrl+Z / Retour arrière annulent, Ctrl+Y (ou Ctrl+Maj+Z) rétablit ----------
+  const histo = [], refaire = [];
+  function etat(){                          // état complet, y compris la division elle-même (retour après « Nouvelle division »)
+    const o = JSON.parse(JSON.stringify({ etapes: S.etapes, chiffres: S.chiffres, virgule: S.virgule, phase: S.phase, retour: S.retour,
+      typeRetour: S.typeRetour, zeroAttente: S.zeroAttente, essai: S.essai ? S.etapes.indexOf(S.essai) : -1, maxDec: S.maxDec,
+      plan: S.plan, peutContinuer: S.peutContinuer, solution: S.solution, resultat: S.resultat,
+      src: S.src, nEnt: S.nEnt, nOrig: S.nOrig, d: S.d, niveau: S.niveau, libre: S.libre, erreurs: S.erreurs }));
+    // une action en cours d'animation est enregistrée comme non faite
+    const e = o.etapes[o.etapes.length - 1];
+    if(e && e.q !== null && e.reste === null && o.essai < 0){ e.q = e.prod = e.faux = null; delete e.vue; }
+    if(o.phase === "pauseVirgule"){ o.phase = "virgule"; o.virgule = -1; }
+    return JSON.stringify(o);
+  }
+  function retablirEtat(j){
+    const o = JSON.parse(j), ess = o.essai; delete o.essai;
+    Object.assign(S, o); S.essai = ess >= 0 ? S.etapes[ess] : null; S.anim = null; S.refus = null; S.occupe = false;
+    $("transfo").classList.remove("sortie");
+    if(S.phase === "transfo" && S.src.orig){
+      initNb("t-dvd", S.src.orig.dividende, Math.max(3, String(S.src.orig.facteur).length));
+      initNb("t-dsr", S.src.orig.diviseur, 3);
+    }
+  }
+  function pousser(){ histo.push(etat()); if(histo.length > 300) histo.shift(); refaire.length = 0; }
+  function annulerAction(){
+    if(!histo.length) return;
+    const enCours = S.occupe;                 // action interrompue en pleine animation : elle n'est pas « rétablissable »
+    annuler(); avantSolution = null;
+    if(!enCours) refaire.push(etat());
+    retablirEtat(histo.pop()); rendre();
+  }
+  function refaireAction(){
+    if(!refaire.length) return;
+    annuler(); avantSolution = null;
+    histo.push(etat()); retablirEtat(refaire.pop()); rendre();
+  }
+  function basculerSolution(){
+    if(!avantSolution && S.phase !== "fini") pousser();
+    effacerEssai();
+    if(avantSolution){                       // 2e clic : retour à l'état d'avant la solution
+      annuler(); Object.assign(S, JSON.parse(avantSolution)); avantSolution = null;
+      S.solution = false; S.anim = null; rendre(); return;
+    }
+    if(S.phase === "fini") return;
+    annuler();
+    if(S.phase === "pauseVirgule"){ if(S.zeroAttente){ S.chiffres.push(0); S.zeroAttente = false; } abaisser(); }   // pause interrompue
+    const e0 = derniere(); if(e0.q !== null && e0.reste === null){ e0.q = e0.prod = e0.faux = null; delete e0.vue; }
+    avantSolution = JSON.stringify({ etapes: S.etapes, chiffres: S.chiffres, virgule: S.virgule, phase: S.phase, zeroAttente: S.zeroAttente,
+      retour: S.retour, typeRetour: S.typeRetour, erreurs: S.erreurs });
+    solution();
+  }
+  function solution(){
+    effacerEssai();
+    if(S.phase === "fini") return;
+    annuler(); S.solution = true;
+    if(S.phase === "transfo") S.phase = "q";
+    const e0 = derniere(); if(e0.q !== null && e0.reste === null){ e0.q = e0.prod = e0.faux = null; delete e0.vue; }
+    for(let g = 0; g < 60 && S.phase !== "fini"; g++){
+      const e = derniere();
+      if(S.phase === "virgule"){ poserVirgule(); continue; }
+      e.q = Math.floor(e.cour / S.d); e.prod = e.q * S.d; e.reste = e.cour - e.prod; e.zero = e.q === 0;
+      suivante();
+    }
+    S.anim = null; rendre();
+  }
+
+  /* ---------- rendu ---------- */
+  function cellule(t, cls, id){
+    const el = document.createElement("div");
+    el.className = "cell " + (cls || "");
+    if(t !== "") { const s = document.createElement("span"); s.textContent = t; el.append(s); }
+    if(id) el.id = id;
+    return el;
+  }
+
+  function rendre(){
+    const D = S.d, et = S.etapes, L = et.length - 1, e = et[L], OFF = S.plan.decal;
+    const lignes = [{}];
+    const mettre = (r,c,t,cls) => { lignes[r][c] = { t, cls }; };
+    const ajCls = (r,c,cls) => { (lignes[r][c] = lignes[r][c] || { t:"", cls:"" }).cls += " " + cls; };
+    const aDroite = (r,fin,txt,cls) => [...txt].forEach((ch,i) => mettre(r, fin - txt.length + 1 + i, ch, cls));
+
+    S.chiffres.forEach((v,i) => mettre(0, i, String(v),
+      (i >= S.nOrig ? "ajoute" : "") + (i === S.nEnt - 1 && (S.chiffres.length > S.nEnt || S.phase === "virgule" || S.phase === "pauseVirgule") ? " virg" + (S.phase === "virgule" ? " virg-verte" : "") : "")));
+    // dès que la virgule devient verte : les 0 encore à ajouter s'affichent en grisé, à leur place
+    if(S.phase !== "fini" && (S.phase === "virgule" || S.virgule >= 0))
+      for(let i = S.chiffres.length; i < S.plan.colonnes; i++)
+        mettre(0, i, "0", "zero-attente" + (S.zerosApparaissent ? " zero-doux" : ""));
+    let lc = 0, descente = null, calcul = null;
+    et.forEach((t,k) => {
+      if(k > 0){
+        const neuf = k === L && S.anim === "descend";
+        mettre(lc, t.fin, String(S.chiffres[t.fin]), neuf ? "descend" : "");
+        if(k === L && S.phase !== "fini" && S.phase !== "virgule") ajCls(0, t.fin, "abaisse");   // chiffre du dividende en vert tant qu'il est utilisé
+        if(neuf) descente = { r: lc, c: t.fin };
+      }
+      t.ligne = lc;
+      if(t.zero || t.prod === null) return;
+      const lp = lignes.push({}) - 1, ptxt = String(t.prod);
+      const w = Math.max(String(t.cour).length, ptxt.length);
+      const v = t.vue === undefined ? 5 : t.vue, dern = k === L;
+      const fx = t.faux === "prod" ? " faux" : "";
+      if(v <= 3) calcul = { r: lp, c: t.fin - ptxt.length + 1, txt: `${t.q} × ${D} =`, cls: v === 3 ? " disparait" : (dern && S.anim === "calc" ? " apparait" : "") };
+      if(v >= 2) aDroite(lp, t.fin, ptxt, (dern && S.anim === "prod" ? " apparait" : "") + fx);
+      if(v >= 4){
+        const am = dern && S.anim === "moins";
+        mettre(lp, t.fin - w, "−", am ? "fondu" : "");
+        for(let c = t.fin - w + 1; c <= t.fin; c++) ajCls(lp, c, "trait" + (am ? " trait-app" : ""));
+      }
+      if(t.reste === null) return;
+      const lr = lignes.push({}) - 1;
+      aDroite(lr, t.fin, String(t.reste), ((k === L && S.anim === "reste") ? " apparait" : "") + (t.faux === "reste" ? " faux" : ""));
+      lc = lr;
+    });
+    if(S.phase === "q" || S.phase === "virgule"){
+      if(e.q === null){
+        let a = e.fin;
+        if(e.ligne === 0) a = e.fin - String(e.cour).length + 1;
+        else while(lignes[e.ligne][a-1] && lignes[e.ligne][a-1].t !== "") a--;
+        for(let c = a; c <= e.fin; c++) ajCls(e.ligne, c, "surl");
+      }
+    }
+
+    // taille des cases, fixée par le plan de la division complète
+    const P = S.plan, nCol = OFF + P.colonnes;        // place des 0 ajoutés réservée : le diviseur ne bouge pas
+    const c = taille(P);                               // 40 px, réduit seulement si la division ne tient pas
+    const div = $("division");
+    div.style.setProperty("--c", c + "px");
+    if(S.anim === "entree"){ div.classList.remove("entree"); void div.offsetWidth; div.classList.add("entree"); }
+    div.classList.toggle("arrivee", !!S.arrivee);
+    // Remarques dans la colonne de gauche ; division centrée dans la page, sans empiéter sur les remarques ni les boutons.
+    const largeur = unites(P).l * c, xMin = MARGE + PANNEAU + ECART, xMax = W - BOUTONS - ECART;
+    const centrer = w => Math.round(Math.min(Math.max((W - w) / 2, xMin), Math.max(xMin, xMax - w)));
+    div.style.left = (centrer(largeur) - MARGE) + "px";
+    const xDroiteDiv = centrer(largeur) + largeur;     // bord droit de la division (pour placer la table)
+    div.style.top = "0px";
+    $("transfo").hidden = S.phase !== "transfo";
+    if(S.phase === "transfo"){ const t = $("transfo"); t.style.left = (centrer(t.offsetWidth) - MARGE) + "px"; }
+
+    const g = $("gauche"); g.innerHTML = "";
+    g.style.gridTemplateColumns = `repeat(${nCol}, var(--c))`;
+    g.style.gridTemplateRows = `repeat(${Math.max(lignes.length, 1)}, var(--c))`;
+    lignes.forEach((ligne, r) => Object.keys(ligne).forEach(k => {
+      const cel = ligne[k], el = cellule(cel.t, cel.cls);
+      el.style.gridRow = r + 1; el.style.gridColumn = (+k) + OFF + 1;
+      if(descente && descente.r === r && descente.c === +k) el.style.setProperty("--dy", (-r * c) + "px");
+      if(cel.cls.includes("zero-doux")) el.style.animationDelay = ((+k - S.chiffres.length) * 350) + "ms";
+      g.append(el);
+    }));
+
+    if(calcul && S.phase !== "fini"){
+      const el = document.createElement("div");
+      el.className = "calcul" + calcul.cls; el.textContent = insec(calcul.txt);
+      el.style.top = (calcul.r * c) + "px";
+      el.style.right = Math.round((nCol - (calcul.c + OFF) + .15) * c) + "px";
+      g.append(el);
+    }
+    const dv = $("diviseur"); dv.innerHTML = ""; [...String(D)].forEach(ch => dv.append(cellule(ch, "")));
+    const qz = $("quotient"); qz.innerHTML = "";
+    let der = null;
+    et.forEach((t,k) => {
+      if(t.q === null){ if(k === L && S.phase === "q") qz.append(cellule("", "saisie", "qcase")); return; }
+      der = cellule(String(t.q), "q" + (k === S.virgule ? " virg" + (S.phase === "pauseVirgule" ? " virg-verte" : "") : "") + (t.faux ? " faux" : "") + (S.essai === t ? " saisie essai" : ""), S.essai === t ? "qcase" : null);
+      qz.append(der);
+    });
+    if(S.phase === "virgule" && der) der.id = "qder";       // la virgule verte du dividende suffit comme signal
+
+    // panneau
+    const note = $("note"), o = S.src.orig;
+    const enTransfo = S.phase === "transfo";
+    $("transfo").hidden = !enTransfo;
+    $("division").style.visibility = enTransfo ? "hidden" : "visible";
+    note.hidden = !o || enTransfo;
+    if(o) note.innerHTML = insec(`${fmt(o.dividende)} : ${fmt(o.diviseur)}`) + " = <b>" + insec(`${fmt(S.src.dividende)} : ${D}`) +
+      "</b><br>Les deux nombres ont été multipliés par " + o.facteur + ".";
+    const cons = $("consigne");
+    $("btn-continuer").hidden = !(S.phase === "fini" && S.peutContinuer);
+    if(S.phase === "fini"){
+      cons.innerHTML = '<div class="resultat"><span id="res-l"></span></div>' + (S.resultat.reste ? '<div class="resultat">' + insec(S.resultat.reste) + "</div>" : "");
+      const sp = $("res-l"); sp.textContent = insec(S.resultat.ligne);
+      const lw = cons.clientWidth, w = sp.offsetWidth;          // la ligne du résultat tient sur une ligne
+      if(w > lw) cons.querySelectorAll(".resultat").forEach(el => el.style.fontSize = Math.floor(20 * lw / w) + "px");
+    }
+    else if(S.phase === "transfo") cons.textContent = "Écris la division avec un diviseur entier ou déplace les virgules.";
+    else if(S.phase === "virgule" || S.phase === "pauseVirgule") cons.textContent = "";   // pas de consigne : message seulement si l'élève tape un chiffre
+    else {                                               // la question tient sur une ligne (police réduite si besoin)
+      cons.innerHTML = '<span class="question"></span>';
+      const q = cons.firstChild; q.textContent = `Combien de fois ${D} dans ${e.cour} ?`.replace(/ \?/, "\u00a0?");
+      const lw = cons.clientWidth, w = q.offsetWidth;
+      if(w > lw) q.style.fontSize = Math.floor(20 * lw / w) + "px";
+    }
+    const ret = $("retour"); ret.className = "retour " + S.typeRetour; ret.textContent = "";
+    if(S.retour){
+      const [t1, ...t2] = S.retour.split("\n");
+      if(t2.length){ const st = document.createElement("strong"); st.textContent = t1; ret.append(st, t2.join(" ").replace(/ (?=\d)/g, "\u00a0")); }
+      else ret.textContent = t1;
+    }
+    $("table").hidden = !(S.opts.table && tableAutorisee()) || S.phase === "transfo";
+    $("btn-table").hidden = !tableAutorisee() || S.phase === "transfo";
+    // table en haut à droite ; si un long quotient atteint cette zone, elle passe juste sous la ligne du quotient
+    { const t = $("table"), libre = xDroiteDiv + 16 <= W - 22 - (t.offsetWidth || 130);
+      t.style.top = (libre ? 20 : Math.round(16 + 2.6 * c + 20)) + "px"; }
+    $("btn-table").title = S.opts.table ? "Masquer la table du diviseur" : "Afficher la table du diviseur";
+    $("btn-table").setAttribute("aria-pressed", S.opts.table ? "true" : "false");
+    if(S.opts.table && tableAutorisee()){
+      $("table-titre").textContent = "Table de " + D;
+      $("table-liste").innerHTML = [1,2,3,4,5,6,7,8,9].map(k => "<li>" + insec(`${k} × ${D} = ${milliers(String(k*D))}`) + "</li>").join("");
+    }
+    $("btn-solution").setAttribute("aria-pressed", avantSolution ? "true" : "false");
+    $("btn-annuler").disabled = !histo.length; $("btn-refaire").disabled = !refaire.length;
+    $("btn-solution").title = avantSolution ? "Masquer la solution" : "Afficher la solution";
+    $("titre").innerHTML = 'Division assistée - <span class="var"></span>';
+    $("titre").lastChild.textContent = S.libre ? "Saisie libre" : NIVEAUX[S.niveau];    // partie variable en bleu
+    $("panneau").style.top = "28px";
+    $("btn-niveau").title = "Menu des niveaux — " + (S.libre ? "saisie libre" : "niveau " + S.niveau + " · " + NIVEAUX[S.niveau]);
+    document.querySelectorAll("#liste-niv button").forEach(b => b.classList.toggle("actif", b.dataset.n === (S.libre ? "libre" : String(S.niveau))));
+
+    if(S.refus){ const el = $(S.refus); if(el) el.classList.add("refus"); S.refus = null; }
+    // la 1re ligne des remarques est alignée sur la 1re ligne de la division (ou sur les nombres à transformer)
+    {
+      const f = $("feuille").getBoundingClientRect(), k = f.width / W || 1, pan = $("panneau"), cons = $("consigne");
+      const ref = S.phase === "transfo" ? $("t-dvd") : $("diviseur").firstElementChild;
+      if(ref){
+        const r = ref.getBoundingClientRect(), centre = (r.top + r.height / 2 - f.top) / k;
+        const premiere = cons.firstElementChild || cons, lh = Math.min(premiere.offsetHeight || 0, parseFloat(getComputedStyle(premiere).fontSize) * 1.35) || 25;
+        const mini = 12;
+        let top = Math.max(mini, centre - cons.offsetTop - lh / 2);
+        pan.style.top = Math.round(top) + "px";
+        const rp = premiere.getBoundingClientRect(), ecart = centre - (rp.top + Math.min(rp.height, lh * k) / 2 - f.top) / k;
+        if(Math.abs(ecart) > .5) pan.style.top = Math.round(Math.max(mini, top + ecart)) + "px";   // correction fine
+      }
+    }
+    S.anim = null; S.zerosApparaissent = false;
+  }
+
+  /* ---------- interface ---------- */
+  const liste = $("liste-niv");
+  function fermerMenus(){
+    liste.hidden = true; $("btn-niveau").setAttribute("aria-expanded","false");
+  }
+  for(let n = 1; n <= 4; n++){
+    const b = document.createElement("button");
+    b.dataset.n = n; b.textContent = NIVEAUX[n];
+    b.addEventListener("click", () => { fermerMenus(); pousser(); S.niveau = n; S.libre = false; if(n === 1) rang1 = 0; demarrer(generer(n)); });
+    liste.append(b);
+  }
+  liste.append(document.createElement("hr"));
+  const bl = document.createElement("button");
+  bl.dataset.n = "libre";
+  bl.textContent = "Saisie libre…";
+  bl.addEventListener("click", () => { fermerMenus(); ouvrirLibre(); });
+  liste.append(bl);
+  $("btn-niveau").addEventListener("click", e => {
+    const ouvrir = liste.hidden; fermerMenus();
+    liste.hidden = !ouvrir; $("btn-niveau").setAttribute("aria-expanded", ouvrir ? "true" : "false");
+    e.stopPropagation(); $("btn-niveau").blur();
+  });
+  document.addEventListener("click", e => { if(!e.target.closest(".menu-niv")) fermerMenus(); });
+  $("btn-nouveau").addEventListener("click", () => { if(S.libre) ouvrirLibre(); else { pousser(); demarrer(generer(S.niveau)); } });
+  $("btn-solution").addEventListener("click", basculerSolution);
+  $("btn-annuler").addEventListener("click", annulerAction);
+  $("btn-refaire").addEventListener("click", refaireAction);
+  $("btn-continuer").addEventListener("click", () => { continuer(); $("btn-continuer").blur(); });
+  $("btn-table").addEventListener("click", () => { S.opts.table = !S.opts.table; rendre(); setTimeout(() => $("btn-table").blur(), 0); });
+  document.querySelectorAll(".actions .ic").forEach(b => b.addEventListener("click", () => setTimeout(() => b.blur(), 0)));
+
+  document.addEventListener("keydown", e => {
+    if(!$("voile").hidden){ if(e.key === "Escape") fermerLibre(); return; }
+    if(e.target.closest && e.target.closest(".transfo")){       // dans les champs de la transformation
+      const vide = e.target.tagName !== "INPUT" || e.target.value === "";
+      if(vide && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z"){ e.preventDefault(); annulerAction(); }   // champ vide : retour à l'action précédente
+      return;                                                    // sinon : annulation native du texte
+    }
+    if((e.ctrlKey || e.metaKey) && !e.altKey){
+      const k = e.key.toLowerCase();
+      if(k === "z" && !e.shiftKey){ e.preventDefault(); annulerAction(); }
+      else if(k === "y" || (k === "z" && e.shiftKey)){ e.preventDefault(); refaireAction(); }
+      return;
+    }
+    if(e.altKey) return;
+    if(e.key === "Backspace"){ e.preventDefault(); annulerAction(); return; }
+    if(/^[0-9]$/.test(e.key)){ e.preventDefault(); taper(+e.key); }
+    else if(e.key === "," || e.key === "." || e.code === "NumpadDecimal"){ e.preventDefault(); virgule(); }
+    else if(e.key === "Escape") fermerMenus();
+  });
+
+  function ouvrirLibre(){
+    $("voile").hidden = false; $("f-erreur").textContent = "";
+    $("f-division").value = ""; $("f-reste").checked = false;     // « Avec reste » décoché par défaut
+    majReste();
+    setTimeout(() => $("f-division").focus(), 30);
+  }
+  // « Avec reste » grisé dès qu'un nombre décimal est saisi (la division continue alors après la virgule)
+  function majReste(){
+    const decimal = /\d[.,]\d*[1-9]|(^|[^\d])[.,]\d*[1-9]/.test($("f-division").value);
+    $("f-reste").disabled = decimal; $("l-reste").classList.toggle("grise", decimal);
+    if(decimal) $("f-reste").checked = false;
+  }
+  $("f-division").addEventListener("input", majReste);
+  function fermerLibre(){ $("voile").hidden = true; }
+  $("f-annuler").addEventListener("click", fermerLibre);
+  $("form-libre").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const err = m => { $("f-erreur").textContent = m; };
+    // un seul champ : « 73,584 : 1,2 », « 73,584 ÷ 1,2 », « 73,584 / 1,2 » ou « 73,584 1,2 »
+    const brut = $("f-division").value.trim().replace(/['’]/g, "");
+    let parts = brut.split(/\s*[:÷\/]\s*/);
+    if(parts.length !== 2) parts = brut.split(/\s+/);
+    if(parts.length !== 2 || !parts[0] || !parts[1]) return err("Écris deux nombres, par exemple 73,584 : 1,2.");
+    const nb = t => t.replace(/\s/g, "").replace(".", ",").replace(/^,/, "0,");   // « ,8 » = 0,8
+    let a = nb(parts[0]), b = nb(parts[1]);
+    if(!/^\d+(,\d+)?$/.test(a)) return err("Dividende : écris un nombre, par exemple 4725 ou 47,25.");
+    if(!/^\d+(,\d+)?$/.test(b)) return err("Diviseur : écris un nombre, par exemple 3 ou 0,15.");
+    let [ip, fp = ""] = a.split(","); ip = ip.replace(/^0+(?=\d)/, ""); fp = fp.replace(/0+$/,"");
+    let [bi, bf = ""] = b.split(","); bi = bi.replace(/^0+(?=\d)/, ""); bf = bf.replace(/0+$/,"");
+    if((ip === "0" ? "" : ip).length + fp.length > 9) return err("Dividende : 9 chiffres au plus en tout.");
+    if(bi.length > 3) return err("Diviseur : un nombre de 2 à 999.");
+    const aTxt = fp ? ip + "," + fp : ip, bTxt = bf ? bi + "," + bf : bi;
+    let orig = null, d;
+    if(bf){                                   // diviseur décimal : on multiplie les deux nombres par 10, 100, 1000…
+      const k = bf.length;
+      d = +(bi + bf);
+      if(d === 0) return err("Le diviseur ne peut pas être nul.");
+      if(d > 999) return err("Une fois les décimales supprimées, le diviseur doit avoir 3 chiffres au plus (9,99, 0,999… au plus).");
+      const dec = fp.padEnd(k, "0");
+      ip = String(+(ip + dec.slice(0, k))); fp = dec.slice(k);
+      orig = { dividende: aTxt, diviseur: bTxt, facteur: Math.pow(10, k) };
+    } else {
+      d = +bi;
+      if(d < 2) return err("Diviseur : un nombre de 2 à 999.");
+    }
+    if(+ip < d) return err(orig
+      ? `Après multiplication par ${orig.facteur}, la partie entière du dividende (${ip}) doit être au moins égale au diviseur (${d}).`
+      : "La partie entière du dividende doit être au moins égale au diviseur.");
+    pousser(); S.libre = true; fermerLibre();
+    demarrer({ dividende: fp ? ip + "," + fp : ip, d, maxDec: (!$("f-reste").checked || fp || orig) ? 3 : 0, orig });   // « Avec reste » : arrêt aux unités (dividende entier)
+  });
+
+  /* ---------- la virgule verte du dividende peut être glissée jusqu'au quotient ---------- */
+  $("gauche").addEventListener("pointerdown", ev => {
+    const cel = ev.target.closest(".virg-verte");
+    if(!cel || S.phase !== "virgule" || S.occupe) return;
+    ev.preventDefault();
+    const f = $("feuille"), fr = f.getBoundingClientRect(), k = fr.width / W;
+    const c = parseFloat($("division").style.getPropertyValue("--c")) || 40;
+    const vol = document.createElement("div"); vol.className = "virg-vol"; vol.textContent = ",";
+    vol.style.fontSize = Math.round(c * .62 * 1.3) + "px"; f.append(vol);
+    cel.classList.add("virg-prise");
+    const placer = e => { vol.style.left = ((e.clientX - fr.left) / k) + "px"; vol.style.top = ((e.clientY - fr.top) / k) + "px"; };
+    placer(ev);
+    const bouger = e => placer(e);
+    const lacher = e => {
+      document.removeEventListener("pointermove", bouger); document.removeEventListener("pointerup", lacher); document.removeEventListener("pointercancel", lacher);
+      vol.remove(); cel.classList.remove("virg-prise");
+      const r = document.querySelector("#division .droite").getBoundingClientRect(), m = c * k * .6;
+      if(e.type === "pointerup" && e.clientX >= r.left - m && e.clientX <= r.right + m && e.clientY >= r.top - m && e.clientY <= r.bottom + m) virgule();
+    };
+    document.addEventListener("pointermove", bouger); document.addEventListener("pointerup", lacher); document.addEventListener("pointercancel", lacher);
+  });
+
+  /* ---------- nombres à virgule glissante (transformation) ---------- */
+  const NB = {}, CHAMP = { "t-dvd": "t-in-dvd", "t-dsr": "t-in-dsr" };   // virgule glissée → champ rempli
+  function initNb(id, txt, extra){
+    const [i, f = ""] = txt.split(",");
+    NB[id] = { ch: i + f, base: (i + f).length, pos: i.length, pos0: i.length, extra };
+    majMult(id);
+    $(id).classList.remove("faux"); dessinerNb(id);
+    const ch = $(CHAMP[id]); ch.value = ""; ch.classList.remove("faux");
+  }
+  function chiffresNb(n){ return n.ch + "0".repeat(Math.max(0, n.pos - n.base)); }
+  function valeurNb(id){
+    const n = NB[id], ch = chiffresNb(n);
+    return n.pos < ch.length ? ch.slice(0, n.pos) + "," + ch.slice(n.pos) : ch;
+  }
+  function dessinerNb(id){
+    const n = NB[id], el = $(id), ch = chiffresNb(n), total = ch.length;   // pas de cases vides : le nombre garde sa largeur
+    el.innerHTML = "";
+    for(let i = 0; i < total; i++){
+      const c = document.createElement("span"); c.className = "nb-c";
+      if(i < ch.length){
+        c.textContent = ch[i];
+        if(i >= n.base) c.classList.add("nb-ajoute");                          // 0 ajouté en glissant la virgule
+        if(i < n.pos - 1 && /^0+$/.test(ch.slice(0, i + 1))) c.classList.add("nb-inutile");   // 0 inutile en tête
+      }
+      el.append(c);
+    }
+    const v = document.createElement("span");
+    v.className = "nb-virg" + (n.pos >= ch.length ? " nb-fin" : ""); v.textContent = ",";
+    v.style.left = `calc(6px + ${n.pos} * var(--nbw) - 11px)`;
+    el.append(v);
+    el.setAttribute("aria-valuetext", valeurNb(id));
+  }
+  function majMult(id){                    // « × 10 » entre le nombre et son champ
+    const k = NB[id].pos - NB[id].pos0, m = $(id === "t-dvd" ? "m-dvd" : "m-dsr");
+    m.textContent = k > 0 ? "× " + milliers(String(Math.pow(10, k))) : k < 0 ? ": " + milliers(String(Math.pow(10, -k))) : "";
+  }
+  function placerNb(id, pos){
+    const n = NB[id]; pos = Math.max(1, Math.min(n.base + n.extra, pos));
+    if(pos !== n.pos){ n.pos = pos; $(id).classList.remove("faux"); dessinerNb(id); }
+    const ch = $(CHAMP[id]); ch.value = normal(valeurNb(id)); ch.classList.remove("faux");   // 0,7 → 7 (sans le 0)
+    majMult(id);
+  }
+  ["t-dvd", "t-dsr"].forEach(id => {
+    const el = $(id);
+    const versPos = ev => {
+      const r = el.getBoundingClientRect(), cases = el.querySelectorAll(".nb-c");
+      const r0 = cases[0].getBoundingClientRect(), w = r0.width;
+      return Math.round((ev.clientX - r0.left) / w);
+    };
+    let depart = null;                       // glissement mesuré depuis le point de départ (le nombre peut s'élargir)
+    el.addEventListener("pointerdown", ev => {
+      if(!NB[id]) return;
+      ev.preventDefault(); el.focus();
+      el.setPointerCapture(ev.pointerId); el.classList.add("glisse");
+      if(!ev.target.classList.contains("nb-virg")) placerNb(id, versPos(ev));   // clic dans le nombre : la virgule y va
+      depart = { x: ev.clientX, pos: NB[id].pos, w: el.querySelector(".nb-c").getBoundingClientRect().width };
+    });
+    el.addEventListener("pointermove", ev => {
+      if(el.classList.contains("glisse") && depart) placerNb(id, depart.pos + Math.round((ev.clientX - depart.x) / depart.w));
+    });
+    const fin = () => el.classList.remove("glisse");
+    el.addEventListener("pointerup", fin); el.addEventListener("pointercancel", fin);
+    el.addEventListener("keydown", ev => {
+      if(ev.key === "ArrowRight"){ ev.preventDefault(); placerNb(id, NB[id].pos + 1); }
+      else if(ev.key === "ArrowLeft"){ ev.preventDefault(); placerNb(id, NB[id].pos - 1); }
+      else if(ev.key === "Enter"){ ev.preventDefault(); $("transfo").requestSubmit(); }
+    });
+  });
+
+  // Les chiffres de la division modifiée (les champs) glissent jusqu'à leur place dans la potence.
+  function volerVersPotence(){
+    const f = $("feuille"), fr = f.getBoundingClientRect(), k = fr.width / W;
+    const couche = document.createElement("div"); couche.className = "vol"; f.append(couche);
+    const groupe = (idChamp, txt) => {
+      const r = $(idChamp).getBoundingClientRect(), g = document.createElement("div"); g.className = "vol-g";
+      [...txt].forEach(ch => { const sp = document.createElement("span"); sp.textContent = ch; g.append(sp); });
+      couche.append(g);
+      g.style.left = Math.round((r.left + r.width / 2 - fr.left) / k - g.offsetWidth / 2) + "px";
+      g.style.top = Math.round((r.top + r.height / 2 - fr.top) / k - g.offsetHeight / 2) + "px";
+      return [...g.children];
+    };
+    const sDvd = groupe("t-in-dvd", S.src.dividende), sDsr = groupe("t-in-dsr", String(S.d));
+    $("t-in-dvd").style.color = $("t-in-dsr").style.color = "transparent";
+    $("transfo").classList.add("sortie");
+    $("division").classList.remove("potence-in");
+    S.phase = "q"; S.arrivee = true; rendre();
+    $("transfo").hidden = false;                          // la transformation s'efface en fondu pendant le vol
+    // cibles : cases du dividende (ligne 1) et du diviseur
+    const OFF = S.plan.decal, c = parseFloat($("division").style.getPropertyValue("--c"));
+    const caseDvd = i => [...$("gauche").children].find(el => el.style.gridRow === "1" && el.style.gridColumn === String(OFF + i + 1));
+    const cibles = [];
+    let i = 0;
+    sDvd.forEach(sp => {
+      if(sp.textContent === ","){ const r = caseDvd(i - 1).getBoundingClientRect(); cibles.push([sp, r.right, r.top + r.height * .62]); }
+      else { const r = caseDvd(i).getBoundingClientRect(); cibles.push([sp, r.left + r.width / 2, r.top + r.height / 2]); i++; }
+    });
+    const cd = [...$("diviseur").children];
+    sDsr.forEach((sp, j) => { const r = cd[j].getBoundingClientRect(); cibles.push([sp, r.left + r.width / 2, r.top + r.height / 2]); });
+    const echelle = (c * .62) / 32, duree = 750;
+    // la potence apparaît en fondu pendant que les chiffres se posent (fin du vol), pas avant
+    setTimeout(() => { if(S.arrivee) $("division").classList.add("potence-in"); }, duree - 300);
+    cibles.forEach(([sp, x, y], n) => {
+      const r = sp.getBoundingClientRect();
+      const dx = (x - (r.left + r.width / 2)) / k, dy = (y - (r.top + r.height / 2)) / k;
+      sp.animate([{ transform: "translate(0,0) scale(1)", color: "#1f4fa8" },
+                  { transform: `translate(${dx}px,${dy}px) scale(${echelle})`, color: "#151a2e" }],
+                 { duration: duree, easing: "cubic-bezier(.45,.05,.2,1)", fill: "forwards" });
+    });
+    attendre(duree + 60, () => {
+      couche.remove(); S.arrivee = false;
+      $("transfo").classList.remove("sortie"); $("transfo").hidden = true;
+      $("t-in-dvd").style.color = $("t-in-dsr").style.color = "";
+      S.occupe = false; rendre();
+    });
+  }
+
+  const normal = v => {                      // « 004725,50 » → « 4725,5 »
+    let [i, f = ""] = v.split(","); i = i.replace(/^0+(?=\d)/, ""); f = f.replace(/0+$/, "");
+    return f ? i + "," + f : i;
+  };
+  $("transfo").addEventListener("submit", ev => {
+    ev.preventDefault();
+    if(S.phase !== "transfo" || S.occupe) return;
+    const o = S.src.orig;
+    // on lit les champs ; un champ resté vide prend la valeur de la proposition (virgules glissées)
+    const lire = id => { const v = $(CHAMP[id]).value.trim().replace(/['’\s]/g, "").replace(".", ",").replace(/^,/, "0,"); return v || valeurNb(id); };
+    const a = lire("t-dvd"), b = lire("t-dsr");
+    ["t-dvd", "t-dsr"].forEach(id => { $(id).classList.remove("faux"); $(CHAMP[id]).classList.remove("faux"); });
+    const ko = (msg, id) => { erreur(msg); $(id).classList.add("faux"); $(CHAMP[id]).classList.add("faux"); $(CHAMP[id]).focus(); rendre(); };
+    if(!/^\d+(,\d+)?$/.test(b)) return ko("Écris le nouveau diviseur.\nOu glisse sa virgule dans la division.", "t-dsr");
+    if(normal(b).includes(",")) return ko("Le diviseur doit devenir un nombre entier.\nDéplace sa virgule vers la droite.", "t-dsr");
+    if(normal(b) !== String(S.d)) return ko("Le diviseur n'est pas juste.\nDéplace sa virgule juste assez pour obtenir un nombre entier.", "t-dsr");
+    if(!/^\d+(,\d+)?$/.test(a) || normal(a) !== S.src.dividende)
+      return ko("Le dividende n'est pas juste.\nDéplace sa virgule d'autant de rangs que celle du diviseur.", "t-dvd");
+    S.retour = ""; S.occupe = true; document.activeElement.blur();
+    pousser(); volerVersPotence();
+  });
+
+  /* ---------- mise à l'échelle ---------- */
+  const scene = $("scene"), boite = $("boite"), stage = $("stage"), LARGE = 900, HAUT = 560;
+  function enPleinEcran(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function ajuster(){
+    const dw = scene.clientWidth, dh = scene.clientHeight;
+    if(dw <= 0 || dh <= 0) return;
+    const echelle = Math.min(dw / LARGE, dh / HAUT);           // la feuille occupe tout l'écran disponible
+    W = Math.max(LARGE, Math.floor(dw / echelle));
+    const H = Math.max(HAUT, Math.floor(dh / echelle));
+    stage.style.setProperty("--W", W + "px"); stage.style.setProperty("--H", H + "px");
+    stage.style.transform = "scale(" + echelle + ")";
+    boite.style.width  = Math.round(W * echelle) + "px";
+    boite.style.height = Math.round(H * echelle) + "px";
+    if(S.src) rendre();
+  }
+  window.addEventListener("resize", ajuster);
+  const btnPlein = $("btn-plein");
+  btnPlein.addEventListener("click", () => {
+    const el = document.documentElement;
+    if(enPleinEcran()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+    btnPlein.blur();
+  });
+  function majPleinEcran(){
+    document.body.classList.toggle("pleinecran", enPleinEcran());
+    btnPlein.title = enPleinEcran() ? "Quitter le plein écran" : "Plein écran";
+    setTimeout(ajuster, 60);
+  }
+  document.addEventListener("fullscreenchange", majPleinEcran);
+  document.addEventListener("webkitfullscreenchange", majPleinEcran);
+
+  window.__div = { S, demarrer, generer, solution, quotientTexte, T, simuler, taille };   // pour les tests
+  demarrer(generer(1));
+  ajuster();
+})();
+</script>
+</body>
+</html>
