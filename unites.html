@@ -945,34 +945,40 @@ function genEXS(){
   return exs;
 }
 
-// Cibles : limiter l'écart pour éviter des résultats à trop de chiffres.
-// Écart compté en "pas d'unité usable" (en sautant le '-').
-// dir : +1 = vers la droite (unité plus petite), -1 = vers la gauche (unité plus grande).
-// Renvoie null si aucune unité n'existe de ce côté.
-function pickTgt(srcUi,dir){
-  const usable=usableUiList();
-  const srcIdx=usable.indexOf(srcUi);
-  // Écart de 1 ou 2 (donne une variété raisonnable)
-  const candidates=[srcIdx+dir,srcIdx+2*dir].filter(i=>i>=0&&i<usable.length);
-  if(!candidates.length)return null;
-  return usable[candidates[rnd(0,candidates.length-1)]];
-}
-
-// Tire les cibles des lignes : autant de conversions vers la droite que vers la gauche
-// (3 et 3 pour 6 lignes), dans un ordre aléatoire.
-// Renvoie null si c'est impossible (trop de sources au même bord du tableau).
+// Tire les unités cibles des 6 lignes. Règles :
+//  - autant de conversions vers la droite que vers la gauche (3 et 3) ;
+//  - jamais plus de 2 conversions de suite dans le même sens ;
+//  - écarts de 1, 2 et 3 colonnes du tableau (2 fois chacun), jamais le même écart deux fois de suite ;
+//  - jamais deux fois la même conversion (ex : hm → dam) dans la série.
+// L'écart compte les colonnes visibles, y compris la colonne '-' des masses (q → kg = 2 colonnes).
+// Renvoie null si les unités sources ne le permettent pas (build() retire alors une autre série).
 function pickTgts(exs){
-  const n=exs.length,usable=usableUiList();
-  const src=exs.map(ex=>U.indexOf(ex.u));
-  const dirs=src.map(ui=>ui===usable[0]?1:(ui===usable[usable.length-1]?-1:0)); // sens imposé au bord
-  let right=Math.floor(n/2)+(n%2?rnd(0,1):0)-dirs.filter(d=>d===1).length;
-  const free=dirs.map((d,i)=>i).filter(i=>dirs[i]===0);
-  if(right<0||right>free.length)return null;
-  while(free.length){
-    const i=free.splice(rnd(0,free.length-1),1)[0];
-    dirs[i]=right-->0?1:-1;
-  }
-  return src.map((ui,i)=>pickTgt(ui,dirs[i]));
+  const n=exs.length,src=exs.map(ex=>U.indexOf(ex.u));
+  const maxDir=Math.ceil(n/2),maxGap=Math.ceil(n/3);
+  const moves=[]; // déplacements choisis : signe = sens, valeur absolue = écart
+  const ok=(i,m)=>{
+    const t=src[i]+m;
+    if(t<0||t>=U.length||U[t]==='-')return false;
+    const same=x=>(x>0)===(m>0);
+    if(moves.filter(same).length>=maxDir)return false;
+    if(i>1&&same(moves[i-1])&&same(moves[i-2]))return false;
+    if(moves.filter(x=>Math.abs(x)===Math.abs(m)).length>=maxGap)return false;
+    if(i>0&&Math.abs(moves[i-1])===Math.abs(m))return false;
+    return !moves.some((x,j)=>x===m&&src[j]===src[i]);
+  };
+  const place=i=>{
+    if(i===n)return true;
+    const opts=[-3,-2,-1,1,2,3];
+    while(opts.length){
+      const m=opts.splice(rnd(0,opts.length-1),1)[0];
+      if(!ok(i,m))continue;
+      moves.push(m);
+      if(place(i+1))return true;
+      moves.pop();
+    }
+    return false;
+  };
+  return place(0)?src.map((ui,i)=>ui+moves[i]):null;
 }
 
 var EXS=genEXS();
@@ -1092,8 +1098,11 @@ function computeConv(li,tgtUi){
   // Pour surface/volume : chaque pas d'unité = 10^SC (×100 pour m², ×1000 pour m³)
   const factorExp=diff*SC;
   const res=val*Math.pow(10,factorExp);
-  const str=parseFloat(res.toPrecision(10)).toString().replace('.',',');
   const srcDecCount=ex.s.includes(',')?ex.s.split(',')[1].length:0;
+  // toFixed et non toString : les très petits résultats s'afficheraient en "2,4e-9"
+  let str=parseFloat(res.toPrecision(10)).toFixed(Math.max(0,srcDecCount-factorExp));
+  if(str.includes('.'))str=str.replace(/\.?0+$/,'');
+  str=str.replace('.',',');
   const addedRight=Math.max(0,factorExp-srcDecCount);
   const commaPos=str.indexOf(',');const strClean=str.replace(',','');
   const total=strClean.length;const digits=[];
