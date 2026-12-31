@@ -677,6 +677,17 @@ function setActiveGrandeur(g){
 /* ── GÉNÉRATION ── */
 function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
 function rndNZ(a,b){var v=0;while(!v)v=rnd(a,b);return v;}
+// Tire n chiffres tous différents (pas de doublon comme 733 ou 1,1).
+// Le premier est non nul ; le dernier aussi si lastNZ (décimaux : éviter "2,0").
+function rndDigits(n,lastNZ){
+  let d;
+  do{
+    const pool=[0,1,2,3,4,5,6,7,8,9];
+    d=[];
+    for(let i=0;i<n;i++)d.push(pool.splice(rnd(0,pool.length-1),1)[0]);
+  }while(d[0]===0||(lastNZ&&d[n-1]===0));
+  return d;
+}
 
 function genEXS(){
   const usable=usableUiList(); // indices d'unités utilisables (exclut '-')
@@ -699,37 +710,37 @@ function genEXS(){
     // L1 : "XY q" entier 2 chiffres source q → chiffres en [t, q]
     (function(){
       const u=ui('q');
-      const d1=rndNZ(1,9),d2=rnd(0,9);
+      const [d1,d2]=rndDigits(2,false);
       exs.push({s:''+d1+d2,u:'q',d:[{c:g(u)-1,v:d1},{c:g(u),v:d2}]});
     })();
     // L2 : "XYZ kg" entier 3 chiffres (centaines de kg) source kg → chiffres en [q, -, kg]
     (function(){
       const u=ui('kg');
-      const d1=rndNZ(1,9),d2=rnd(0,9),d3=rnd(0,9);
+      const [d1,d2,d3]=rndDigits(3,false);
       exs.push({s:''+d1+d2+d3,u:'kg',d:[{c:g(u)-2,v:d1},{c:g(u)-1,v:d2},{c:g(u),v:d3}]});
     })();
     // L3 : "XYZT hg" entier 4 chiffres (milliers de hg) source hg → chiffres en [q, -, kg, hg]
     (function(){
       const u=ui('hg');
-      const d1=rndNZ(1,9),d2=rnd(0,9),d3=rnd(0,9),d4=rnd(0,9);
+      const [d1,d2,d3,d4]=rndDigits(4,false);
       exs.push({s:''+d1+d2+d3+d4,u:'hg',d:[{c:g(u)-3,v:d1},{c:g(u)-2,v:d2},{c:g(u)-1,v:d3},{c:g(u),v:d4}]});
     })();
     // L4 : "X,Y t" décimal source t → chiffres en [t, q]
     (function(){
       const u=ui('t');
-      const d1=rndNZ(1,9),d2=rndNZ(1,9);
+      const [d1,d2]=rndDigits(2,true);
       exs.push({s:d1+','+d2,u:'t',d:[{c:g(u),v:d1},{c:g(u)+1,v:d2}]});
     })();
     // L5 : "X,YZ kg" décimal source kg → [kg, hg, dag]
     (function(){
       const u=ui('kg');
-      const d1=rndNZ(1,9),d2=rnd(0,9),d3=rndNZ(1,9);
+      const [d1,d2,d3]=rndDigits(3,true);
       exs.push({s:d1+','+d2+d3,u:'kg',d:[{c:g(u),v:d1},{c:g(u)+1,v:d2},{c:g(u)+2,v:d3}]});
     })();
     // L6 : "XYZ,T g" décimal 3+1 source g → [hg, dag, g, dg]
     (function(){
       const u=ui('g');
-      const d1=rndNZ(1,9),d2=rnd(0,9),d3=rnd(0,9),d4=rndNZ(1,9);
+      const [d1,d2,d3,d4]=rndDigits(4,true);
       exs.push({s:''+d1+d2+d3+','+d4,u:'g',d:[{c:g(u)-2,v:d1},{c:g(u)-1,v:d2},{c:g(u),v:d3},{c:g(u)+1,v:d4}]});
     })();
     return exs;
@@ -783,17 +794,13 @@ function genEXS(){
       return leftMost>=0&&rightMost<totalSubCols;
     };
     const mkInt=(nDigits,srcU)=>{
-      let s=''+rndNZ(1,9);
-      for(let i=1;i<nDigits;i++)s+=rnd(0,9);
+      const s=rndDigits(nDigits,false).join('');
       return {s,u:srcU,d:placeDigits(s,srcU)};
     };
     // Génère un décimal avec nInt chiffres avant et nDec chiffres après la virgule
     const mkDec=(nInt,nDec,srcU)=>{
-      let s=''+rndNZ(1,9);
-      for(let i=1;i<nInt;i++)s+=rnd(0,9);
-      s+=',';
-      for(let i=0;i<nDec-1;i++)s+=rnd(0,9);
-      s+=rndNZ(1,9); // dernier décimal non-nul pour éviter "2,0"
+      const ch=rndDigits(nInt+nDec,true).join(''); // dernier décimal non nul pour éviter "2,0"
+      const s=ch.slice(0,nInt)+','+ch.slice(nInt);
       return {s,u:srcU,d:placeDigits(s,srcU)};
     };
     // Plan 6 lignes pour SURFACE : mix entiers + décimaux, valeurs réalistes
@@ -900,13 +907,13 @@ function genEXS(){
   // L1 : entier 2 chiffres
   (function(){
     const uii=pickUi(1,0);if(uii===null)return;
-    const d1=rndNZ(1,9),d2=rnd(0,9);
+    const [d1,d2]=rndDigits(2,false);
     exs.push({s:''+d1+d2,u:U[uii],d:[{c:g(uii)-1,v:d1},{c:g(uii),v:d2}]});
   })();
   // L2 : entier 3 chiffres
   (function(){
     const uii=pickUi(2,0);if(uii===null)return;
-    const d1=rndNZ(1,9),d2=rnd(0,9),d3=rnd(0,9);
+    const [d1,d2,d3]=rndDigits(3,false);
     exs.push({s:''+d1+d2+d3,u:U[uii],d:[{c:g(uii)-2,v:d1},{c:g(uii)-1,v:d2},{c:g(uii),v:d3}]});
   })();
   // L3 : 3 chiffres avec ui le plus à gauche possible
@@ -914,43 +921,64 @@ function genEXS(){
     const valid=allowedSrc.filter(uii=>colsValid(g(uii)-2,g(uii)));
     if(!valid.length)return;
     const uii=valid[0];
-    const d1=rndNZ(1,9),d2=rnd(0,9),d3=rnd(0,9);
+    const [d1,d2,d3]=rndDigits(3,false);
     exs.push({s:''+d1+d2+d3,u:U[uii],d:[{c:g(uii)-2,v:d1},{c:g(uii)-1,v:d2},{c:g(uii),v:d3}]});
   })();
   // L4 : décimal X,Y
   (function(){
     const uii=pickUi(0,1);if(uii===null)return;
-    const d1=rndNZ(1,9),d2=rndNZ(1,9);
+    const [d1,d2]=rndDigits(2,true);
     exs.push({s:d1+','+d2,u:U[uii],d:[{c:g(uii),v:d1},{c:g(uii)+1,v:d2}]});
   })();
   // L5 : décimal X,YZ
   (function(){
     const uii=pickUi(0,2);if(uii===null)return;
-    const d1=rndNZ(1,9),d2=rnd(0,9),d3=rndNZ(1,9);
+    const [d1,d2,d3]=rndDigits(3,true);
     exs.push({s:d1+','+d2+d3,u:U[uii],d:[{c:g(uii),v:d1},{c:g(uii)+1,v:d2},{c:g(uii)+2,v:d3}]});
   })();
   // L6 : décimal XYZ,T
   (function(){
     const uii=pickUi(2,1);if(uii===null)return;
-    const d1=rndNZ(1,9),d2=rnd(0,9),d3=rnd(0,9),d4=rndNZ(1,9);
+    const [d1,d2,d3,d4]=rndDigits(4,true);
     exs.push({s:''+d1+d2+d3+','+d4,u:U[uii],d:[{c:g(uii)-2,v:d1},{c:g(uii)-1,v:d2},{c:g(uii),v:d3},{c:g(uii)+1,v:d4}]});
   })();
   return exs;
 }
 
-// Cibles : limiter l'écart pour éviter des résultats à trop de chiffres.
-// Écart compté en "pas d'unité usable" (en sautant le '-').
-function pickTgt(srcUi){
-  const usable=usableUiList();
-  const srcIdx=usable.indexOf(srcUi);
-  // Écart ±2 partout (donne une variété raisonnable)
-  const range=2;
-  const minI=Math.max(0,srcIdx-range);
-  const maxI=Math.min(usable.length-1,srcIdx+range);
-  const candidates=[];
-  for(let i=minI;i<=maxI;i++)if(i!==srcIdx)candidates.push(usable[i]);
-  if(!candidates.length)return usable[0]===srcUi?usable[1]:usable[0];
-  return candidates[Math.floor(Math.random()*candidates.length)];
+// Tire les unités cibles des 6 lignes. Règles :
+//  - autant de conversions vers la droite que vers la gauche (3 et 3) ;
+//  - jamais plus de 2 conversions de suite dans le même sens ;
+//  - écarts de 1, 2 et 3 colonnes du tableau (2 fois chacun), jamais le même écart deux fois de suite ;
+//  - jamais deux fois la même conversion (ex : hm → dam) dans la série.
+// L'écart compte les colonnes visibles, y compris la colonne '-' des masses (q → kg = 2 colonnes).
+// Renvoie null si les unités sources ne le permettent pas (build() retire alors une autre série).
+function pickTgts(exs){
+  const n=exs.length,src=exs.map(ex=>U.indexOf(ex.u));
+  const maxDir=Math.ceil(n/2),maxGap=Math.ceil(n/3);
+  const moves=[]; // déplacements choisis : signe = sens, valeur absolue = écart
+  const ok=(i,m)=>{
+    const t=src[i]+m;
+    if(t<0||t>=U.length||U[t]==='-')return false;
+    const same=x=>(x>0)===(m>0);
+    if(moves.filter(same).length>=maxDir)return false;
+    if(i>1&&same(moves[i-1])&&same(moves[i-2]))return false;
+    if(moves.filter(x=>Math.abs(x)===Math.abs(m)).length>=maxGap)return false;
+    if(i>0&&Math.abs(moves[i-1])===Math.abs(m))return false;
+    return !moves.some((x,j)=>x===m&&src[j]===src[i]);
+  };
+  const place=i=>{
+    if(i===n)return true;
+    const opts=[-3,-2,-1,1,2,3];
+    while(opts.length){
+      const m=opts.splice(rnd(0,opts.length-1),1)[0];
+      if(!ok(i,m))continue;
+      moves.push(m);
+      if(place(i+1))return true;
+      moves.pop();
+    }
+    return false;
+  };
+  return place(0)?src.map((ui,i)=>ui+moves[i]):null;
 }
 
 var EXS=genEXS();
@@ -1070,8 +1098,11 @@ function computeConv(li,tgtUi){
   // Pour surface/volume : chaque pas d'unité = 10^SC (×100 pour m², ×1000 pour m³)
   const factorExp=diff*SC;
   const res=val*Math.pow(10,factorExp);
-  const str=parseFloat(res.toPrecision(10)).toString().replace('.',',');
   const srcDecCount=ex.s.includes(',')?ex.s.split(',')[1].length:0;
+  // toFixed et non toString : les très petits résultats s'afficheraient en "2,4e-9"
+  let str=parseFloat(res.toPrecision(10)).toFixed(Math.max(0,srcDecCount-factorExp));
+  if(str.includes('.'))str=str.replace(/\.?0+$/,'');
+  str=str.replace('.',',');
   const addedRight=Math.max(0,factorExp-srcDecCount);
   const commaPos=str.indexOf(',');const strClean=str.replace(',','');
   const total=strClean.length;const digits=[];
@@ -1092,14 +1123,14 @@ function computeConv(li,tgtUi){
 
 /* ── BUILD ── */
 function build(){
-  EXS=genEXS();
+  let newTgts;
+  do{EXS=genEXS();newTgts=pickTgts(EXS);}while(!newTgts);
   if(checkUnitsTimer){clearTimeout(checkUnitsTimer);checkUnitsTimer=null;}
   if(checkLineTimer){clearTimeout(checkLineTimer);checkLineTimer=null;}
   const wasPhase0Done=phase0Done;
-  convIdx=0;outilCol=EX;isDrag=false;tgts=[];phase=1;lineIdx=0;
+  convIdx=0;outilCol=EX;isDrag=false;tgts=newTgts;phase=1;lineIdx=0;
   if(!wasPhase0Done)phase0Done=false; // garde phase0Done si déjà true
   dragPastille=null;dragOrigin=null;dragUnit=null;dragUnitOrigin=null;
-  EXS.forEach(ex=>tgts.push(pickTgt(U.indexOf(ex.u))));
 
   document.getElementById('msg').textContent='';document.getElementById('msg').className='msg';
   document.getElementById('btn-conv').style.cssText='display:none;opacity:0;';
@@ -2705,18 +2736,12 @@ function genExerciseVirgule(){
   let sourceStr;
   if(Math.random()<0.6){
     const nDigits=1+exRandom(4);
-    let s=''+exRndNZ(1,9);
-    for(let i=1;i<nDigits;i++)s+=exRandom(10);
-    sourceStr=s;
+    sourceStr=rndDigits(nDigits,false).join('');
   } else {
     const nInt=1+exRandom(3);
     const nDec=1+exRandom(2);
-    let s=''+exRndNZ(1,9);
-    for(let i=1;i<nInt;i++)s+=exRandom(10);
-    s+=',';
-    for(let i=0;i<nDec-1;i++)s+=exRandom(10);
-    s+=exRndNZ(1,9);
-    sourceStr=s;
+    const ch=rndDigits(nInt+nDec,true).join('');
+    sourceStr=ch.slice(0,nInt)+','+ch.slice(nInt);
   }
   const srcDigitsOnly=sourceStr.replace(',','');
   const srcCommaPos=sourceStr.includes(',')?sourceStr.indexOf(','):sourceStr.length;
@@ -2743,21 +2768,23 @@ function genExerciseUnite(){
   const candidates=usable.filter(i=>i!==srcI&&Math.abs(i-srcI)<=maxStep);
   const tgtI=candidates[exRandom(candidates.length)];
   const tgtU=cols[tgtI];
-  // Valeur source : entier ou décimal simple
-  let srcVal;
-  if(Math.random()<0.5){
-    // Entier
-    srcVal=exRndNZ(1,9999);
-  } else {
-    // Décimal 1-2 chiffres après virgule
-    const nDec=1+exRandom(2);
-    const intPart=exRndNZ(1,999);
-    const decMax=Math.pow(10,nDec);
-    const decPart=exRndNZ(1,decMax-1);
-    srcVal=intPart+decPart/decMax;
-    srcVal=parseFloat(srcVal.toFixed(nDec));
-  }
-  const sourceStr=fmtFr(srcVal);
+  // Valeur source : entier ou décimal simple (chiffres tous différents)
+  let srcVal,sourceStr;
+  do{
+    if(Math.random()<0.5){
+      // Entier
+      srcVal=exRndNZ(1,9999);
+    } else {
+      // Décimal 1-2 chiffres après virgule
+      const nDec=1+exRandom(2);
+      const intPart=exRndNZ(1,999);
+      const decMax=Math.pow(10,nDec);
+      const decPart=exRndNZ(1,decMax-1);
+      srcVal=intPart+decPart/decMax;
+      srcVal=parseFloat(srcVal.toFixed(nDec));
+    }
+    sourceStr=fmtFr(srcVal);
+  }while(/(\d).*\1/.test(sourceStr));
   // Valeur cible (calculée) — affichée comme chiffres figés
   const factor=Math.pow(10,(tgtI-srcI)*SC);
   const tgtVal=srcVal*factor;
@@ -2784,12 +2811,11 @@ function genExerciseComp(){
   const i2=cands[exRandom(cands.length)];
   const u1=cols[i1], u2=cols[i2];
   const disp=u=>(grandeur.display&&grandeur.display[u])||u;
-  // 3) Tirer une suite de 1 à 3 chiffres significatifs (sans 0 inutile au début/fin)
+  // 3) Tirer une suite de 1 à 3 chiffres significatifs, tous différents et non nuls
+  // (les seuls 0 affichés sont ceux qui servent à placer la virgule)
   const nDig=1+exRandom(3); // 1..3 chiffres
-  let digits=''+exRndNZ(1,9);
-  for(let i=1;i<nDig;i++)digits+=exRandom(10);
-  // Retirer les 0 de queue éventuels (pour éviter "350" qui fait doublon avec "35" + zéro)
-  while(digits.length>1&&digits[digits.length-1]==='0')digits=digits.slice(0,-1);
+  let digits;
+  do{digits=rndDigits(nDig,true).join('');}while(digits.includes('0'));
   // 4) Choisir deux placements de virgule.
   // Bornes : on autorise au plus 1 zéro ajouté à gauche (p=-1) et au plus 1 à droite (p=length+1).
   const lo=-1, hi=digits.length+1;
