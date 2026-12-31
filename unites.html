@@ -947,17 +947,32 @@ function genEXS(){
 
 // Cibles : limiter l'écart pour éviter des résultats à trop de chiffres.
 // Écart compté en "pas d'unité usable" (en sautant le '-').
-function pickTgt(srcUi){
+// dir : +1 = vers la droite (unité plus petite), -1 = vers la gauche (unité plus grande).
+// Renvoie null si aucune unité n'existe de ce côté.
+function pickTgt(srcUi,dir){
   const usable=usableUiList();
   const srcIdx=usable.indexOf(srcUi);
-  // Écart ±2 partout (donne une variété raisonnable)
-  const range=2;
-  const minI=Math.max(0,srcIdx-range);
-  const maxI=Math.min(usable.length-1,srcIdx+range);
-  const candidates=[];
-  for(let i=minI;i<=maxI;i++)if(i!==srcIdx)candidates.push(usable[i]);
-  if(!candidates.length)return usable[0]===srcUi?usable[1]:usable[0];
-  return candidates[Math.floor(Math.random()*candidates.length)];
+  // Écart de 1 ou 2 (donne une variété raisonnable)
+  const candidates=[srcIdx+dir,srcIdx+2*dir].filter(i=>i>=0&&i<usable.length);
+  if(!candidates.length)return null;
+  return usable[candidates[rnd(0,candidates.length-1)]];
+}
+
+// Tire les cibles des lignes : autant de conversions vers la droite que vers la gauche
+// (3 et 3 pour 6 lignes), dans un ordre aléatoire.
+// Renvoie null si c'est impossible (trop de sources au même bord du tableau).
+function pickTgts(exs){
+  const n=exs.length,usable=usableUiList();
+  const src=exs.map(ex=>U.indexOf(ex.u));
+  const dirs=src.map(ui=>ui===usable[0]?1:(ui===usable[usable.length-1]?-1:0)); // sens imposé au bord
+  let right=Math.floor(n/2)+(n%2?rnd(0,1):0)-dirs.filter(d=>d===1).length;
+  const free=dirs.map((d,i)=>i).filter(i=>dirs[i]===0);
+  if(right<0||right>free.length)return null;
+  while(free.length){
+    const i=free.splice(rnd(0,free.length-1),1)[0];
+    dirs[i]=right-->0?1:-1;
+  }
+  return src.map((ui,i)=>pickTgt(ui,dirs[i]));
 }
 
 var EXS=genEXS();
@@ -1099,14 +1114,14 @@ function computeConv(li,tgtUi){
 
 /* ── BUILD ── */
 function build(){
-  EXS=genEXS();
+  let newTgts;
+  do{EXS=genEXS();newTgts=pickTgts(EXS);}while(!newTgts);
   if(checkUnitsTimer){clearTimeout(checkUnitsTimer);checkUnitsTimer=null;}
   if(checkLineTimer){clearTimeout(checkLineTimer);checkLineTimer=null;}
   const wasPhase0Done=phase0Done;
-  convIdx=0;outilCol=EX;isDrag=false;tgts=[];phase=1;lineIdx=0;
+  convIdx=0;outilCol=EX;isDrag=false;tgts=newTgts;phase=1;lineIdx=0;
   if(!wasPhase0Done)phase0Done=false; // garde phase0Done si déjà true
   dragPastille=null;dragOrigin=null;dragUnit=null;dragUnitOrigin=null;
-  EXS.forEach(ex=>tgts.push(pickTgt(U.indexOf(ex.u))));
 
   document.getElementById('msg').textContent='';document.getElementById('msg').className='msg';
   document.getElementById('btn-conv').style.cssText='display:none;opacity:0;';
