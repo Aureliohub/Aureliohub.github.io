@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grandeurs et mesures – Périmètre et aire</title>
+<style>
+:root{
+  --encre:#1a1a1a;--navy:#1F3A5F;--bleu:#2E75B6;--magenta:#E6007E;--filet:#c9c9c9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:#e9e9e9;color:var(--encre);
+  font-family:"Avenir Next","Avenir","Segoe UI","Trebuchet MS",Verdana,sans-serif;
+  font-size:0;line-height:1.5;
+}
+.barre{
+  position:sticky;top:0;z-index:10;
+  display:flex;gap:10px;align-items:center;justify-content:center;
+  padding:8px;background:var(--navy);color:#fff;font-size:10pt;
+}
+.barre button{font:inherit;font-weight:600;cursor:pointer;background:#fff;color:var(--navy);border:none;border-radius:3px;
+  padding:0;width:30px;height:30px;line-height:1;display:inline-flex;align-items:center;justify-content:center;font-size:13pt}
+.barre button svg{display:block}
+.barre button:focus-visible{outline:2px solid var(--magenta);outline-offset:2px}
+.barre span{opacity:.8}
+.barre .zoom-outils{opacity:1}
+.zoom-outils{display:flex;gap:6px;align-items:center}
+.zoom-taux{font-variant-numeric:tabular-nums;min-width:44px;text-align:center;opacity:.9}
+
+.page{
+  position:relative;zoom:var(--z,1);width:210mm;height:292mm;
+  margin:14px auto;padding:12mm 12mm 18mm 20mm;
+  background:#fff;overflow:hidden;font-size:11.5pt;
+}
+h1{font-size:15pt;font-weight:700;text-align:center;margin:0 0 1mm;letter-spacing:.1px}
+.sur-titre{text-align:center;font-size:11.5pt;margin:0 0 6mm}
+.etiquette-corrige{
+  display:none;position:absolute;top:13mm;right:12mm;margin:0;
+  color:var(--magenta);font-weight:700;font-size:11pt;letter-spacing:1px;
+}
+body.corrige .etiquette-corrige{display:block}
+p{margin:0 0 4mm}
+
+.exo-titre{display:flex;gap:3mm;align-items:flex-start;margin-bottom:2mm}
+.exo-titre .consigne{font-weight:700}
+.pastille{flex:0 0 auto;width:15px;height:15px;margin-top:2px}
+.item{margin:0 0 2mm 8mm}
+
+.fig{display:block;margin:2mm auto 0;width:170mm;height:auto}
+.sol{visibility:hidden}
+body.corrige .sol{visibility:visible}
+
+.pied{
+  position:absolute;left:20mm;right:12mm;bottom:10mm;
+  padding-top:2.5mm;border-top:1px solid var(--filet);
+  display:flex;justify-content:space-between;font-size:9.5pt;color:#333;
+}
+
+@page{size:A4;margin:0}
+@media print{
+  html,body{width:210mm;margin:0;padding:0;overflow:hidden}
+  body{background:#fff}
+  .barre{display:none}
+  .page{zoom:1;margin:0;page-break-after:always}
+  .page:last-of-type{page-break-after:auto}
+}
+@media screen{ .page{box-shadow:0 1px 6px rgba(0,0,0,.18)} }
+
+.page-corrige{display:none}
+@media print{
+  body.corrige .page:not(.page-corrige) .etiquette-corrige{display:none}
+  body.corrige .page:not(.page-corrige) .sol{visibility:hidden}
+  .page-corrige{display:block}
+  .page-corrige .etiquette-corrige{display:block}
+  .page-corrige .sol{visibility:visible}
+}
+</style>
+
+<!-- Propre à cette fiche -->
+<style>
+h1{margin-bottom:7mm}
+.figures{position:relative;width:178mm;height:232mm}
+.figures svg{overflow:visible;position:absolute;left:0;top:0;width:178mm;height:232mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.figures text{font-size:3.9px;fill:#1a1a1a}
+.figures .sol text{fill:var(--magenta)}
+.exo-titre .consigne{font-weight:400}
+.pied{bottom:3mm;padding-top:1.2mm;line-height:1.3}
+.figures .rep{position:absolute;left:120mm;width:58mm}
+.rep p{margin:0 0 9mm;height:7mm;line-height:7mm;white-space:nowrap}
+.rep .sol{color:var(--magenta);font-weight:700}
+</style>
+<style>
+/* écran : agrandissement par transform plutôt que par zoom CSS — Firefox pour Android (écran i3TOUCH)
+   ne dessine pas certains tracés SVG quand la page est agrandie avec zoom. L'impression n'est pas touchée. */
+@media screen{
+  .page{
+    zoom:1 !important;
+    transform:scale(var(--z,1));transform-origin:top left;
+    margin-left:max(14px, calc((100% - var(--pw,210mm) * var(--z,1)) / 2));margin-right:0;
+    margin-bottom:calc(14px + (var(--z,1) - 1) * var(--ph,292mm));
+  }
+  /* empêche la marge négative de la dernière page de sortir du body (sinon vide sous la page en réduction) */
+  body{display:flow-root}
+}
+</style>
+<style>
+/* en-tête de série, hors du flux : n'en décale pas le contenu */
+.entete{position:absolute;top:6mm;right:12mm;margin:0;font-size:9.5pt;font-weight:700;color:#ababab;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.etiquette-corrige{left:20mm;right:auto;top:6mm}
+</style>
+</head>
+<body>
+
+<div class="barre">
+  <button id="btn" type="button" title="Afficher le corrigé" aria-label="Afficher le corrigé"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.3 8S3.6 3.8 8 3.8 14.7 8 14.7 8 12.4 12.2 8 12.2 1.3 8 1.3 8z"></path><circle cx="8" cy="8" r="2.1"></circle></svg></button>
+  <span class="zoom-outils">
+    <button id="zoom-moins" type="button" title="Réduire">−</button>
+    <span class="zoom-taux" id="zoom-taux">100 %</span>
+    <button id="zoom-plus" type="button" title="Agrandir">+</button>
+    <button id="zoom-page" type="button" title="Page entière" aria-label="Page entière"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="1.6" width="9.6" height="12.8" rx="1.2"></rect><path d="M8 4.6v6.8"></path><path d="M6.3 6.3L8 4.6l1.7 1.7"></path><path d="M6.3 9.7L8 11.4l1.7-1.7"></path></svg></button>
+    <button id="plein-ecran" type="button" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4"></path><path d="M10 2h4v4"></path><path d="M14 10v4h-4"></path><path d="M6 14H2v-4"></path></svg></button>
+  </span>
+</div>
+
+<!-- ══════════════════ PAGE 1 ══════════════════ -->
+<section class="page" data-corrige="">
+  <p class="entete">Grandeurs et mesures · Pythagore</p>
+  <h1>Périmètre et aire</h1>
+  <p class="etiquette-corrige">CORRIGÉ</p>
+
+  <div class="exo-titre">
+    <svg class="pastille" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="2" fill="#1F3A5F"></rect><text x="8" y="12" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Verdana,sans-serif">1</text></svg>
+    <span class="consigne">Calculez le périmètre et l’aire de chaque figure.</span>
+  </div>
+  <!-- figures en vraie grandeur : 1 unité du dessin = 1 mm, 1 carré = 1 cm -->
+  <div class="figures">
+    <svg viewBox="0 0 178 232" role="img" aria-label="Figures de la série 1">
+      <path d="M118 -6h10" stroke="#d1123f" stroke-width=".6"/><text x="130" y="-6" dominant-baseline="central">1 cm</text>
+      <rect x="146" y="-11" width="10" height="10" fill="#d9e6fa" stroke="#7f9fd4" stroke-width=".25"/><text x="158" y="-6" dominant-baseline="central">1 cm²</text>
+      <text class="nom" x="0" y="6.6">a)</text><path d="M10 3L90 3L90 43L10 43Z" fill="#d9e6fa" fill-rule="evenodd"/><path d="M20 3v10M10 13h10M30 3v10M20 13h10M40 3v10M30 13h10M50 3v10M40 13h10M60 3v10M50 13h10M70 3v10M60 13h10M80 3v10M70 13h10M80 13h10M20 13v10M10 23h10M30 13v10M20 23h10M40 13v10M30 23h10M50 13v10M40 23h10M60 13v10M50 23h10M70 13v10M60 23h10M80 13v10M70 23h10M80 23h10M20 23v10M10 33h10M30 23v10M20 33h10M40 23v10M30 33h10M50 23v10M40 33h10M60 23v10M50 33h10M70 23v10M60 33h10M80 23v10M70 33h10M80 33h10M20 33v10M30 33v10M40 33v10M50 33v10M60 33v10M70 33v10M80 33v10" fill="none" stroke="#7f9fd4" stroke-width=".25"/><path d="M10 3L90 3L90 43L10 43Z" fill="none" stroke="#d1123f" stroke-width=".6" stroke-linejoin="miter"/>
+      <text class="nom" x="0" y="63.6">b)</text><path d="M10 60L60 60L60 80L90 80L90 100L10 100Z" fill="#d9e6fa" fill-rule="evenodd"/><path d="M20 60v10M10 70h10M30 60v10M20 70h10M40 60v10M30 70h10M50 60v10M40 70h10M50 70h10M20 70v10M10 80h10M30 70v10M20 80h10M40 70v10M30 80h10M50 70v10M40 80h10M50 80h10M20 80v10M10 90h10M30 80v10M20 90h10M40 80v10M30 90h10M50 80v10M40 90h10M60 80v10M50 90h10M70 80v10M60 90h10M80 80v10M70 90h10M80 90h10M20 90v10M30 90v10M40 90v10M50 90v10M60 90v10M70 90v10M80 90v10" fill="none" stroke="#7f9fd4" stroke-width=".25"/><path d="M10 60L60 60L60 80L90 80L90 100L10 100Z" fill="none" stroke="#d1123f" stroke-width=".6" stroke-linejoin="miter"/>
+      <text class="nom" x="0" y="119.6">c)</text><path d="M10 116L70 116L70 176L10 176Z" fill="#d9e6fa" fill-rule="evenodd"/><path d="M20 116v10M10 126h10M30 116v10M20 126h10M40 116v10M30 126h10M50 116v10M40 126h10M60 116v10M50 126h10M60 126h10M20 126v10M10 136h10M30 126v10M20 136h10M40 126v10M30 136h10M50 126v10M40 136h10M60 126v10M50 136h10M60 136h10M20 136v10M10 146h10M30 136v10M20 146h10M40 136v10M30 146h10M50 136v10M40 146h10M60 136v10M50 146h10M60 146h10M20 146v10M10 156h10M30 146v10M20 156h10M40 146v10M30 156h10M50 146v10M40 156h10M60 146v10M50 156h10M60 156h10M20 156v10M10 166h10M30 156v10M20 166h10M40 156v10M30 166h10M50 156v10M40 166h10M60 156v10M50 166h10M60 166h10M20 166v10M30 166v10M40 166v10M50 166v10M60 166v10" fill="none" stroke="#7f9fd4" stroke-width=".25"/><path d="M10 116L70 116L70 176L10 176Z" fill="none" stroke="#d1123f" stroke-width=".6" stroke-linejoin="miter"/>
+      <text class="nom" x="0" y="195.6">d)</text><path d="M10 192L90 192L90 232L10 232ZM30 202L30 222L60 222L60 202Z" fill="#d9e6fa" fill-rule="evenodd"/><path d="M20 192v10M10 202h10M30 192v10M20 202h10M40 192v10M50 192v10M60 192v10M70 192v10M60 202h10M80 192v10M70 202h10M80 202h10M20 202v10M10 212h10M20 212h10M70 202v10M60 212h10M80 202v10M70 212h10M80 212h10M20 212v10M10 222h10M20 222h10M70 212v10M60 222h10M80 212v10M70 222h10M80 222h10M20 222v10M30 222v10M40 222v10M50 222v10M60 222v10M70 222v10M80 222v10" fill="none" stroke="#7f9fd4" stroke-width=".25"/><path d="M10 192L90 192L90 232L10 232ZM30 202L30 222L60 222L60 202Z" fill="none" stroke="#d1123f" stroke-width=".6" stroke-linejoin="miter"/>
+    </svg>
+    <div class="rep" style="top:8mm"><p>Périmètre = <span class="sol">24 cm</span></p>
+      <p>Aire = <span class="sol">32 cm²</span></p></div>
+    <div class="rep" style="top:65mm"><p>Périmètre = <span class="sol">24 cm</span></p>
+      <p>Aire = <span class="sol">26 cm²</span></p></div>
+    <div class="rep" style="top:131mm"><p>Périmètre = <span class="sol">24 cm</span></p>
+      <p>Aire = <span class="sol">36 cm²</span></p></div>
+    <div class="rep" style="top:197mm"><p>Périmètre = <span class="sol">34 cm</span></p>
+      <p>Aire = <span class="sol">26 cm²</span></p></div>
+  </div>
+
+  <div class="pied"><span>Grandeurs et mesures · Pythagore - Périmètre et aire - UOG/AM</span><span>1</span></div>
+</section>
+
+<!-- ══════════════════ PAGE 2 ══════════════════ -->
+<section class="page" data-corrige="">
+  <p class="entete">Grandeurs et mesures · Pythagore</p>
+  <h1>Périmètre et aire</h1>
+  <p class="etiquette-corrige">CORRIGÉ</p>
+
+  <div class="exo-titre">
+    <svg class="pastille" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="2" fill="#1F3A5F"></rect><text x="8" y="12" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Verdana,sans-serif">2</text></svg>
+    <span class="consigne">Calculez le périmètre et l’aire de chaque figure.</span>
+  </div>
+  <!-- figures en vraie grandeur : 1 unité du dessin = 1 mm, 1 carré = 1 cm -->
+  <div class="figures">
+    <svg viewBox="0 0 178 232" role="img" aria-label="Figures de la série 2">
+      <text class="nom" x="0" y="10.6">a)</text><path d="M20 7L110 7L110 37L20 37Z" fill="#d9e6fa" fill-rule="evenodd"/><path d="M20 7L110 7L110 37L20 37Z" fill="none" stroke="#d1123f" stroke-width=".6" stroke-linejoin="miter"/><text x="65" y="3" text-anchor="middle" dominant-baseline="central">9 cm</text><text x="13" y="22" text-anchor="middle" dominant-baseline="central">3 cm</text>
+      <text class="nom" x="0" y="56.6">b)</text><path d="M20 53L50 53L50 73L80 73L80 103L20 103Z" fill="#d9e6fa" fill-rule="evenodd"/><path d="M20 53L50 53L50 73L80 73L80 103L20 103Z" fill="none" stroke="#d1123f" stroke-width=".6" stroke-linejoin="miter"/><text x="35" y="49" text-anchor="middle" dominant-baseline="central">3 cm</text><text x="87" y="88" text-anchor="middle" dominant-baseline="central">3 cm</text><text x="50" y="107" text-anchor="middle" dominant-baseline="central">6 cm</text><text x="13" y="78" text-anchor="middle" dominant-baseline="central">5 cm</text>
+      <text class="nom" x="0" y="124.6">c)</text><path d="M20 121L50 121L50 141L80 141L80 121L100 121L100 161L20 161Z" fill="#d9e6fa" fill-rule="evenodd"/><path d="M20 121L50 121L50 141L80 141L80 121L100 121L100 161L20 161Z" fill="none" stroke="#d1123f" stroke-width=".6" stroke-linejoin="miter"/><text x="35" y="117" text-anchor="middle" dominant-baseline="central">3 cm</text><text x="57" y="131" text-anchor="middle" dominant-baseline="central">2 cm</text><text x="65" y="137" text-anchor="middle" dominant-baseline="central">3 cm</text><text x="60" y="165" text-anchor="middle" dominant-baseline="central">8 cm</text><text x="13" y="141" text-anchor="middle" dominant-baseline="central">4 cm</text>
+      <text class="nom" x="0" y="183.6">d)</text><path d="M20 180L100 180L100 210L70 210L70 230L20 230ZM30 190L30 220L60 220L60 190Z" fill="#d9e6fa" fill-rule="evenodd"/><path d="M20 180L100 180L100 210L70 210L70 230L20 230ZM30 190L30 220L60 220L60 190Z" fill="none" stroke="#d1123f" stroke-width=".6" stroke-linejoin="miter"/><text x="107" y="195" text-anchor="middle" dominant-baseline="central">3 cm</text><text x="85" y="214" text-anchor="middle" dominant-baseline="central">3 cm</text><text x="45" y="234" text-anchor="middle" dominant-baseline="central">5 cm</text><text x="13" y="205" text-anchor="middle" dominant-baseline="central">5 cm</text><text x="37" y="205" text-anchor="middle" dominant-baseline="central">3 cm</text><text x="45" y="216" text-anchor="middle" dominant-baseline="central">3 cm</text>
+    </svg>
+    <div class="rep" style="top:7mm"><p>Périmètre = <span class="sol">24 cm</span></p>
+      <p>Aire = <span class="sol">27 cm²</span></p></div>
+    <div class="rep" style="top:63mm"><p>Périmètre = <span class="sol">22 cm</span></p>
+      <p>Aire = <span class="sol">24 cm²</span></p></div>
+    <div class="rep" style="top:126mm"><p>Périmètre = <span class="sol">28 cm</span></p>
+      <p>Aire = <span class="sol">26 cm²</span></p></div>
+    <div class="rep" style="top:190mm"><p>Périmètre = <span class="sol">38 cm</span></p>
+      <p>Aire = <span class="sol">25 cm²</span></p></div>
+  </div>
+
+  <div class="pied"><span>Grandeurs et mesures · Pythagore - Périmètre et aire - UOG/AM</span><span>2</span></div>
+</section>
+
+<!-- ══════════════════ PAGE 3 ══════════════════ -->
+<section class="page" data-corrige="">
+  <p class="entete">Grandeurs et mesures · Pythagore</p>
+  <h1>Périmètre et aire</h1>
+  <p class="etiquette-corrige">CORRIGÉ</p>
+
+  <div class="exo-titre">
+    <svg class="pastille" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="2" fill="#1F3A5F"></rect><text x="8" y="12" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Verdana,sans-serif">3</text></svg>
+    <span class="consigne">Mesurez, puis calculez le périmètre et l’aire de chaque figure.</span>
+  </div>
+  <!-- figures en vraie grandeur : 1 unité du dessin = 1 mm, 1 carré = 1 cm -->
+  <div class="figures">
+    <svg viewBox="0 0 178 232" role="img" aria-label="Figures de la série 3">
+      <text class="nom" x="0" y="9.6">a)</text><path d="M20 6L60 6L60 26L85 26L85 71L20 71Z" fill="#d9e6fa" fill-rule="evenodd" stroke="#d1123f" stroke-width=".6"/><g class="sol"><text x="40" y="2" text-anchor="middle" dominant-baseline="central">4 cm</text><text x="67" y="16" text-anchor="middle" dominant-baseline="central">2 cm</text><text x="72.5" y="22" text-anchor="middle" dominant-baseline="central">2,5 cm</text><text x="93.5" y="48.5" text-anchor="middle" dominant-baseline="central">4,5 cm</text><text x="52.5" y="75" text-anchor="middle" dominant-baseline="central">6,5 cm</text><text x="11.5" y="38.5" text-anchor="middle" dominant-baseline="central">6,5 cm</text></g>
+      <text class="nom" x="0" y="91.6">b)</text><path d="M20 88L50 88L50 118L95 118L95 138L20 138Z" fill="#d9e6fa" fill-rule="evenodd" stroke="#d1123f" stroke-width=".6"/><g class="sol"><text x="35" y="84" text-anchor="middle" dominant-baseline="central">3 cm</text><text x="57" y="103" text-anchor="middle" dominant-baseline="central">3 cm</text><text x="72.5" y="114" text-anchor="middle" dominant-baseline="central">4,5 cm</text><text x="102" y="128" text-anchor="middle" dominant-baseline="central">2 cm</text><text x="57.5" y="142" text-anchor="middle" dominant-baseline="central">7,5 cm</text><text x="13" y="113" text-anchor="middle" dominant-baseline="central">5 cm</text></g>
+      <text class="nom" x="0" y="159.6">c)</text><path d="M20 156L90 156L90 226L20 226ZM35 166L50 166L50 196L75 196L75 211L35 211Z" fill="#d9e6fa" fill-rule="evenodd" stroke="#d1123f" stroke-width=".6"/><g class="sol"><text x="55" y="152" text-anchor="middle" dominant-baseline="central">7 cm</text><text x="97" y="191" text-anchor="middle" dominant-baseline="central">7 cm</text><text x="55" y="230" text-anchor="middle" dominant-baseline="central">7 cm</text><text x="13" y="191" text-anchor="middle" dominant-baseline="central">7 cm</text><text x="42.5" y="162" text-anchor="middle" dominant-baseline="central">1,5 cm</text><text x="57" y="181" text-anchor="middle" dominant-baseline="central">3 cm</text><text x="62.5" y="192" text-anchor="middle" dominant-baseline="central">2,5 cm</text><text x="82.5" y="203.5" text-anchor="middle" dominant-baseline="central">1,5 cm</text><text x="55" y="215" text-anchor="middle" dominant-baseline="central">4 cm</text><text x="27.5" y="188.5" text-anchor="middle" dominant-baseline="central">4,5 cm</text></g>
+    </svg>
+    <div class="rep" style="top:23.5mm"><p>Périmètre = <span class="sol">26 cm</span></p>
+      <p>Aire = <span class="sol">37,25 cm²</span></p></div>
+    <div class="rep" style="top:98mm"><p>Périmètre = <span class="sol">25 cm</span></p>
+      <p>Aire = <span class="sol">24 cm²</span></p></div>
+    <div class="rep" style="top:176mm"><p>Périmètre = <span class="sol">45 cm</span></p>
+      <p>Aire = <span class="sol">38,5 cm²</span></p></div>
+  </div>
+
+  <div class="pied"><span>Grandeurs et mesures · Pythagore - Périmètre et aire - UOG/AM</span><span>3</span></div>
+</section>
+
+<script>
+document.querySelectorAll('.page[data-corrige]').forEach(p => {
+  const c = p.cloneNode(true);          /* le corrigé garde le numéro de la page d'origine */
+  c.removeAttribute('data-corrige');
+  c.classList.add('page-corrige');
+  document.body.appendChild(c);
+});
+
+const btn = document.getElementById('btn');
+const OEIL = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.3 8S3.6 3.8 8 3.8 14.7 8 14.7 8 12.4 12.2 8 12.2 1.3 8 1.3 8z"/><circle cx="8" cy="8" r="2.1"/></svg>';
+const OEIL_B = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.3 8S3.6 3.8 8 3.8 14.7 8 14.7 8 12.4 12.2 8 12.2 1.3 8 1.3 8z"/><circle cx="8" cy="8" r="2.1"/><path d="M2.5 13.5L13.5 2.5"/></svg>';
+btn.addEventListener('click', () => {
+  const on = document.body.classList.toggle('corrige');
+  btn.innerHTML = on ? OEIL_B : OEIL;
+  btn.title = on ? 'Masquer le corrigé' : 'Afficher le corrigé';
+  btn.setAttribute('aria-label', btn.title);
+});
+
+(function(){
+  const racine = document.documentElement;
+  const barre = document.querySelector('.barre');
+  const taux = document.getElementById('zoom-taux');
+  let z = 1;
+  function applique(v){
+    z = Math.max(0.15, Math.min(v, 4));
+    racine.style.setProperty('--z', z);
+    if (taux) taux.textContent = Math.round(z * 100) + ' %';
+  }
+  function pageEntiere(){
+    racine.style.setProperty('--z', 1);
+    const p = document.querySelector('.page');
+    if (!p) return;
+    const r = p.getBoundingClientRect();
+    const hBarre = barre ? barre.getBoundingClientRect().height : 0;
+    applique(Math.min((document.documentElement.clientWidth - 36) / r.width,
+                      (document.documentElement.clientHeight - hBarre - 36) / r.height));
+  }
+  /* largeur de l'écran : page calée sur la largeur, défilement vertical.
+     clientWidth et offsetWidth ne sont pas faussés si le navigateur du téléphone a dézoomé. */
+  function largeur(){
+    const p = document.querySelector('.page');
+    if (!p) return;
+    applique((document.documentElement.clientWidth - 28) / p.offsetWidth);
+  }
+  /* téléphone (côté court de l'écran < 600 px) : 100 % y est plus large que l'écran */
+  const petitEcran = Math.min(screen.width, screen.height) < 600;
+  let cale = pageEntiere;   /* recalage automatique en cours */
+  /* auto = la page suit la taille de la fenêtre ; un zoom manuel coupe ce suivi
+     jusqu'au prochain clic sur « Page entière ». À l'ouverture : 100 %, sans suivi. */
+  let auto = false, lw = window.innerWidth, lh = window.innerHeight;
+  document.getElementById('zoom-moins').addEventListener('click', () => { auto = false; applique(z / 1.15); });
+  document.getElementById('zoom-plus').addEventListener('click', () => { auto = false; applique(z * 1.15); });
+  document.getElementById('zoom-page').addEventListener('click', () => { auto = true; cale = pageEntiere; pageEntiere(); });
+  let t; window.addEventListener('resize', () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      const w = window.innerWidth, h = window.innerHeight;
+      /* le défilement tactile fait apparaître ou disparaître des barres du navigateur :
+         seule la hauteur bouge un peu, ce n'est pas un vrai redimensionnement */
+      const vrai = Math.abs(w - lw) > 2 || Math.abs(h - lh) > 150;
+      lw = w; lh = h;
+      if (auto && vrai) cale();
+    }, 150);
+  });
+  /* téléphone : ouverture calée sur la largeur, et la page suit les rotations ;
+     ailleurs : 100 %, sans suivi */
+  if (petitEcran) { auto = true; cale = largeur; largeur(); } else applique(1);
+
+  /* position de lecture, mémorisée hors passage en plein écran pour être restituée ensuite */
+  let posY = 0, posH = 1, tPos, transition = false;
+  const notePos = () => { posY = window.scrollY; posH = document.documentElement.scrollHeight || 1; };
+  window.addEventListener('scroll', () => {
+    if (transition) return;
+    clearTimeout(tPos); tPos = setTimeout(notePos, 200);
+  }, { passive: true });
+
+  const bpe = document.getElementById('plein-ecran');
+  if (bpe) {
+    bpe.addEventListener('click', () => {
+      clearTimeout(tPos); notePos();
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    });
+    document.addEventListener('fullscreenchange', () => {
+      const plein = !!document.fullscreenElement;
+      bpe.innerHTML = plein
+        ? '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v4H2"/><path d="M14 6h-4V2"/><path d="M10 14v-4h4"/><path d="M2 10h4v4"/></svg>'
+        : '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4"/><path d="M10 2h4v4"/><path d="M14 10v4h-4"/><path d="M6 14H2v-4"/></svg>';
+      bpe.title = plein ? 'Quitter le plein écran' : 'Plein écran';
+      /* le zoom choisi avec + ou − est conservé ; sans zoom manuel, la page se recale en page entière.
+         La même portion de page reste à l'écran. */
+      clearTimeout(tPos); transition = true;
+      setTimeout(() => {
+        lw = window.innerWidth; lh = window.innerHeight;
+        if (auto) cale();
+        window.scrollTo(0, posY / posH * document.documentElement.scrollHeight);
+        setTimeout(() => { transition = false; notePos(); }, 400);
+      }, 120);
+    });
+  }
+})();
+</script>
+</body>
+</html>
